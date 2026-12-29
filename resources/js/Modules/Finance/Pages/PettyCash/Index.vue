@@ -482,7 +482,7 @@ async function destroy(e) {
                                 </select>
                                 <div class="invalid-feedback">{{ form.errors.billed_tenant_id }}</div>
                             </div>
-                            <div v-if="vehicles.length" class="col-sm-6">
+                            <div v-if="vehicles.length && $page.props.features?.fleet" class="col-sm-6">
                                 <label class="form-label" for="pc-plate">Placa</label>
                                 <select id="pc-plate" v-model="form.vehicle_id" class="form-select" :class="{ 'is-invalid': form.errors.vehicle_id }">
                                     <option value="">— No es de un vehículo —</option>

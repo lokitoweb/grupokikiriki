@@ -62,7 +62,7 @@ class AssetsAndVehicleCostsTest extends TestCase
         $count("&branch={$north->id}", 2);
         $count("&branch={$north->id}&box=" . urlencode(PettyCashExpense::CASH_BOXES[1]), 1);
         // Lo que no tiene agencia se ve aparte: los saldos suman todo lo registrado
-        $this->get('/petty-cash?month=2026-08')->assertInertia(fn ($p) => $p->where('balances', fn ($b) => (float) collect($b)->sum('balance') === -50.0 && (float) collect($b)->firstWhere('branch', 'Sin agencia')['balance'] === -10.0));
+        $this->get('/petty-cash?month=2026-08')->assertInertia(fn ($p) => $p->where('balances', fn ($b) => (float) collect($b)->sum('balance') === -50.0 && (float) collect($b)->firstWhere('branch', 'Sin sede')['balance'] === -10.0));
     }
 
     public function test_fixed_costs_are_imported_from_the_template_with_their_installments_and_never_twice(): void

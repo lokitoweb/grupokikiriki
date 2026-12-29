@@ -1760,7 +1760,7 @@ const catalogDetail = (catalog, row) => {
                                 </div>
 
                                 <!-- Control por viajes (choferes): no marcan; sus días trabajados salen de la Bitácora de viajes -->
-                                <div class="org-modal-section-card mb-3 d-flex align-items-center justify-content-between">
+                                <div v-if="$page.props.features?.trips || catalogForm.trip_control" class="org-modal-section-card mb-3 d-flex align-items-center justify-content-between">
                                     <div class="d-flex align-items-center" style="gap: 12px !important;">
                                         <div class="d-flex align-items-center justify-content-center bg-warning-subtle text-warning rounded-circle" style="width: 32px; height: 32px; flex-shrink: 0;">
                                             <i class="bi bi-signpost-split fs-6"></i>

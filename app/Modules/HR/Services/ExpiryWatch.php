@@ -67,7 +67,7 @@ class ExpiryWatch
                 ]));
         }
 
-        if (ModuleRegistry::enabledFor($tenant, 'Finance')) {
+        if (ModuleRegistry::enabledFor($tenant, 'Fleet')) {
             Vehicle::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('is_active', true)
                 ->where(fn ($q) => $q->whereBetween('soat_expires_at', [$from, $to])->orWhereBetween('technical_review_expires_at', [$from, $to]))
                 ->get(['id', 'plate', 'soat_expires_at', 'technical_review_expires_at'])

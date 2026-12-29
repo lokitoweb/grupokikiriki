@@ -255,7 +255,7 @@ const err = (k) => form.errors[k];
                             <option v-for="p in options.priorities" :key="p" :value="p">{{ p }}</option>
                         </select>
                     </div>
-                    <div class="col-sm-6 col-lg-3">
+                    <div v-if="$page.props.features?.fleet || form.vehicle_id || form.plate" class="col-sm-6 col-lg-3">
                         <label class="form-label small fw-semibold" for="rq-vehicle">Vehículo</label>
                         <select v-if="vehicles.length" id="rq-vehicle" v-model="form.vehicle_id" class="form-select" :class="{ 'is-invalid': err('vehicle_id') }">
                             <option value="">— Sin vehículo —</option>
@@ -263,7 +263,7 @@ const err = (k) => form.errors[k];
                         </select>
                         <input v-else id="rq-vehicle" v-model="form.plate" class="form-control text-uppercase" maxlength="50" placeholder="Regístralo en Vehículos" />
                     </div>
-                    <div class="col-sm-6 col-lg-3">
+                    <div v-if="$page.props.features?.fleet || form.km" class="col-sm-6 col-lg-3">
                         <label class="form-label small fw-semibold" for="rq-km">Kilometraje</label>
                         <input id="rq-km" v-model="form.km" class="form-control" maxlength="50" />
                     </div>

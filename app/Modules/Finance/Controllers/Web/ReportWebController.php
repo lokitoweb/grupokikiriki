@@ -44,7 +44,8 @@ class ReportWebController extends Controller
 
     public function index(Request $request): Response
     {
-        $reports = collect(self::REPORTS)->filter(fn ($r) => $request->user()->hasPermission($r[3]));
+        $reports = collect(self::REPORTS)->filter(fn ($r, $key) => $request->user()->hasPermission($r[3])
+            && ($key !== 'cost_center' || \App\Modules\ModuleRegistry::enabledFor(app(\App\Modules\Core\Services\TenantContext::class)->getOrNull(), 'Fleet')));
         abort_if($reports->isEmpty(), 403);
 
         return Inertia::render('Finance/Pages/Reports/Index', [

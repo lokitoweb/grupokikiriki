@@ -41,6 +41,9 @@ class RolePermissions
         'payslips' => 'Payroll', 'attendance' => 'Attendance', 'shifts' => 'HR', 'leave' => 'HR', 'profiles' => 'HR',
     ];
 
+    /** Permisos de una parte que se apaga por separado (ModuleRegistry::FEATURES) */
+    private const PERMISSION_FEATURE = ['fleet.manage' => 'Fleet', 'fuel.manage' => 'Fleet', 'attendance.trips' => 'Trips'];
+
     /** Nombre de cada grupo en la pantalla */
     public const GROUP_LABELS = [
         'tenants' => 'Empresa', 'roles' => 'Roles', 'users' => 'Colaboradores', 'branches' => 'Sucursales',
@@ -131,6 +134,7 @@ class RolePermissions
 
         return Permission::whereNotIn('slug', $hidden)->orderBy('id')->get(['slug', 'name', 'group'])
             ->filter(fn ($p) => ! isset(self::GROUP_MODULE[$p->group]) || ModuleRegistry::enabledFor($tenant, self::GROUP_MODULE[$p->group]))
+            ->filter(fn ($p) => ! isset(self::PERMISSION_FEATURE[$p->slug]) || ModuleRegistry::enabledFor($tenant, self::PERMISSION_FEATURE[$p->slug]))
             ->groupBy('group')
             ->map(fn ($g) => $g->map(fn ($p) => ['slug' => $p->slug, 'name' => $p->name])->values()->all())
             ->all();

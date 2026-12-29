@@ -426,7 +426,7 @@
                                                 <small class="text-secondary" style="font-size: 0.775rem;">Habilita el módulo de {{ strtolower($moduleLabelsList[$mod] ?? $mod) }} para los colaboradores.</small>
                                             </div>
                                             <div class="form-check form-switch mb-0 fs-5">
-                                                <input class="form-check-input module-checkbox" type="checkbox" name="modules[]" value="{{ $mod }}" id="module_{{ $mod }}" checked>
+                                                <input class="form-check-input module-checkbox" type="checkbox" name="modules[]" value="{{ $mod }}" id="module_{{ $mod }}" data-default="{{ isset(\App\Modules\ModuleRegistry::FEATURES[$mod]) ? 0 : 1 }}" @checked(! isset(\App\Modules\ModuleRegistry::FEATURES[$mod]))>
                                             </div>
                                         </div>
                                     </div>
@@ -610,9 +610,9 @@
         document.getElementById('status').value = 'active';
         document.getElementById('timezone').value = 'America/Lima';
 
-        {{-- Check all modules by default for new company --}}
+        {{-- Empresa nueva: todos los módulos, menos las partes que empiezan apagadas --}}
         document.querySelectorAll('.module-checkbox').forEach(cb => {
-            cb.checked = true;
+            cb.checked = cb.dataset.default === '1';
         });
 
         {{-- Show content --}}

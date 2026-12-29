@@ -678,7 +678,7 @@
                                     </div>
                                 </div>
                             @endif
-                            @if ($has('trip_work_days'))
+                            @if ($has('trip_work_days') && \App\Modules\ModuleRegistry::enabledFor(app(\App\Modules\Core\Services\TenantContext::class)->getOrNull(), 'Trips'))
                                 <div class="mt-3 pt-3 border-top">
                                     <div class="fw-semibold small mb-1">Repartidores y conductores (cargos con «Control por viajes»)</div>
                                     <div class="form-text small mb-2">No marcan en la app ni tienen faltas ni tardanzas: sus días trabajados salen de la Bitácora de viajes y se comparan con estos días del mes.</div>

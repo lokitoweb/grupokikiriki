@@ -272,7 +272,7 @@ function submit() {
                     </select>
                     <div class="invalid-feedback">{{ form.errors.department_id }}</div>
                 </div>
-                <div class="col-sm-6">
+                <div v-if="$page.props.features?.fleet" class="col-sm-6">
                     <label class="form-label" for="m-vehicle">Placa (si corresponde)</label>
                     <select id="m-vehicle" v-model="form.vehicle_id" class="form-select"><option value="">—</option><option v-for="v in vehicles" :key="v.id" :value="v.id">{{ v.plate }}</option></select>
                 </div>

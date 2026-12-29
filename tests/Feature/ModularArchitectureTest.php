@@ -69,7 +69,7 @@ class ModularArchitectureTest extends TestCase
             'primary_color' => '#1E40AF', 'secondary_color' => '#F59E0B',
             'modules_submitted' => '1', 'modules' => ['Attendance', 'Integrations'],
         ])->assertSessionHasNoErrors();
-        $this->assertSame(['Announcements', 'Benefits', 'Birthdays', 'CompanyDocs', 'Ethics', 'Finance', 'HR', 'Onboarding', 'Payroll', 'Training'], $acme->fresh()->setting('disabled_modules'));
+        $this->assertSame(['Announcements', 'Benefits', 'Birthdays', 'CompanyDocs', 'Ethics', 'Finance', 'HR', 'Onboarding', 'Payroll', 'Training', 'Fleet', 'Trips'], $acme->fresh()->setting('disabled_modules'));
         $this->assertFalse(ModuleRegistry::enabledFor($acme->fresh(), 'HR'));
         $this->assertTrue(ModuleRegistry::enabledFor($acme->fresh(), 'Core'));
 
@@ -96,7 +96,34 @@ class ModularArchitectureTest extends TestCase
             'plan' => 'trial', 'status' => 'active', 'timezone' => 'America/Lima',
             'primary_color' => '#1E40AF', 'secondary_color' => '#F59E0B',
         ])->assertSessionHasNoErrors();
-        $this->assertSame(['Announcements', 'Benefits', 'Birthdays', 'CompanyDocs', 'Ethics', 'Finance', 'HR', 'Onboarding', 'Payroll', 'Training'], Tenant::find($acme->id)->setting('disabled_modules'));
+        $this->assertSame(['Announcements', 'Benefits', 'Birthdays', 'CompanyDocs', 'Ethics', 'Finance', 'HR', 'Onboarding', 'Payroll', 'Training', 'Fleet', 'Trips'], Tenant::find($acme->id)->setting('disabled_modules'));
+    }
+
+    public function test_vehicles_and_trips_start_hidden_and_the_super_admin_turns_them_on(): void
+    {
+        $root = $this->makeUser(null, 'super_admin');
+        $company = ['company_name' => 'Pollería Uno', 'slug' => 'polleria', 'email' => 'contacto@polleria.test', 'plan' => 'trial', 'status' => 'active',
+            'timezone' => 'America/Lima', 'primary_color' => '#1E40AF', 'secondary_color' => '#F59E0B'];
+        $labels = fn () => collect($this->get('/audit')->assertOk()->prop('nav'))->flatMap(fn ($s) => array_column($s['items'], 'label'));
+        $hidden = ['Vehículos', 'Combustible', 'Bitácora de viajes'];
+
+        $this->actingAs($root)->post('/companies', $company + ['admin_first_name' => 'Ana', 'admin_last_name' => 'Ruiz', 'admin_email' => 'ana@polleria.test', 'admin_password' => 'Temporal123!'])->assertSessionHasNoErrors();
+        $tenant = Tenant::where('slug', 'polleria')->sole();
+        $admin  = User::withoutGlobalScopes()->where('email', 'ana@polleria.test')->sole();
+        $admin->forceFill(['must_change_password' => false])->save();
+        $this->assertSame([], $labels()->intersect($hidden)->values()->all(), 'tampoco en «Todas las empresas»');
+        $this->actingAs($admin);
+        $this->assertSame([], $labels()->intersect($hidden)->values()->all());
+        $this->assertContains('Caja chica', $labels());
+        foreach (['/vehicles', '/fuel', '/attendance-trips', '/finance-reports/vehicles'] as $url) {
+            $this->get($url)->assertForbidden();
+        }
+
+        $this->actingAs($root)->put("/companies/{$tenant->id}", $company + ['modules_submitted' => '1', 'modules' => ModuleRegistry::optional()])->assertSessionHasNoErrors();
+        \Illuminate\Support\Once::flush();
+        $this->actingAs($admin->fresh());
+        $this->assertEqualsCanonicalizing($hidden, $labels()->intersect($hidden)->values()->all());
+        $this->get('/vehicles')->assertOk();
     }
 
     public function test_moved_user_model_keeps_existing_tokens_and_notifications(): void

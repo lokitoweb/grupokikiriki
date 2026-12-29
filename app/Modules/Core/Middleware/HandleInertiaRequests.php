@@ -76,6 +76,11 @@ class HandleInertiaRequests extends Middleware
                     'credit'        => $settings->credit('panel'),
                 ];
             },
+            // Partes que el Super Admin puede ocultar: sus campos no salen en los formularios
+            'features' => fn () => $user ? [
+                'fleet' => \App\Modules\ModuleRegistry::enabledFor(app(TenantContext::class)->getOrNull(), 'Fleet'),
+                'trips' => \App\Modules\ModuleRegistry::enabledFor(app(TenantContext::class)->getOrNull(), 'Trips'),
+            ] : [],
             'nav'     => fn () => $user ? PanelNavigation::for($user, $request) : [],
             'tenants' => fn () => $user?->isSuperAdmin() ? Tenant::orderBy('company_name')->get(['id', 'company_name', 'ruc', 'status']) : [],
             // Quien supervisa varias empresas: la suya y las asignadas, para el selector (sin "Todas las empresas")

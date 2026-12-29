@@ -124,7 +124,9 @@ class CompanyWebController extends Controller
         $this->tenantContext->clear();
 
         $tenant = DB::transaction(function () use ($request, $validated) {
-            $tenant = Tenant::create($this->tenantData($validated));
+            $tenant = Tenant::create($this->tenantData($validated) + ['settings' => ['disabled_modules' => $request->boolean('modules_submitted')
+                ? array_values(array_diff(ModuleRegistry::optional(), $validated['modules'] ?? []))
+                : array_keys(ModuleRegistry::FEATURES)]]);
 
             if ($request->hasFile('logo')) {
                 $tenant->update(['logo_path' => $request->file('logo')->store("logos/{$tenant->id}", 'public')]);
