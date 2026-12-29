@@ -126,6 +126,7 @@ jobs:
         run: scripts/build_apk.sh "$ENV_NAME" "$BUILD_MODE"
 
       - uses: actions/upload-artifact@v4
+        continue-on-error: true  # cuota de artifacts llena: los archivos igual quedan en Releases
         with:
           name: tunesa-apk-${{ env.ENV_NAME }}-${{ env.BUILD_MODE }}
           path: |
@@ -136,6 +137,7 @@ jobs:
 
       # Descarga liviana para probar en el celular (arm64, la mayoría de Android)
       - uses: actions/upload-artifact@v4
+        continue-on-error: true  # cuota de artifacts llena: los archivos igual quedan en Releases
         with:
           name: tunesa-apk-${{ env.ENV_NAME }}-${{ env.BUILD_MODE }}-arm64-liviano
           path: mobile/build/dist/*-arm64.apk
@@ -144,6 +146,7 @@ jobs:
 
       # Símbolos del código ofuscado: sin ellos las trazas de errores son ilegibles
       - uses: actions/upload-artifact@v4
+        continue-on-error: true  # cuota de artifacts llena: los archivos igual quedan en Releases
         if: env.BUILD_MODE == 'release'
         with:
           name: tunesa-symbols-${{ env.ENV_NAME }}-${{ github.sha }}
@@ -182,9 +185,12 @@ jobs:
             --arg u "app-$VERSION-universal.apk" --arg us "$(sha256sum "app-$VERSION-universal.apk" | cut -d' ' -f1)" \
             '{version: $v, version_code: $code, files: {"arm64-v8a": {name: $a, sha256: $as}, universal: {name: $u, sha256: $us}}}' > update.json
           cat update.json
-          gh release create "app-v$VERSION" ./*.apk update.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+          # Para Google Play y para leer errores (el servidor solo descarga los APK de update.json)
+          cp ../dist/*.aab "app-$VERSION-googleplay.aab" 2>/dev/null || true
+          tar -czf "simbolos-$VERSION.tgz" -C ../debug-info .
+          gh release create "app-v$VERSION" ./* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "App $VERSION" --notes "Versión de la app para Android." \
-            || gh release upload "app-v$VERSION" ./*.apk update.json --repo "$GITHUB_REPOSITORY" --clobber
+            || gh release upload "app-v$VERSION" ./* --repo "$GITHUB_REPOSITORY" --clobber
 
       - name: Borrar llave de firma
         if: always()
@@ -349,6 +355,7 @@ jobs:
           ls -lh build/dist
 
       - uses: actions/upload-artifact@v4
+        continue-on-error: true  # cuota de artifacts llena: los archivos igual quedan en Releases
         with:
           name: tunesa-ios-${{ env.ENV_NAME }}
           path: mobile/build/dist/*.ipa
@@ -356,10 +363,22 @@ jobs:
           retention-days: 14
 
       - uses: actions/upload-artifact@v4
+        continue-on-error: true  # cuota de artifacts llena: los archivos igual quedan en Releases
         with:
           name: tunesa-ios-symbols-${{ env.ENV_NAME }}-${{ github.sha }}
           path: mobile/build/debug-info/ios/
           retention-days: 90
+
+      # En su propio Release (ios-v...): el de Android lo lee el servidor
+      - name: Publicar la .ipa
+        if: github.ref == 'refs/heads/master' && env.ENV_NAME == 'prod' && !inputs.api_base_url
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(sed -n 's/^version: *\([0-9]*\.[0-9]*\)\..*/\1/p' pubspec.yaml).$APP_BUILD_NUMBER"
+          gh release create "ios-v$VERSION" build/dist/*.ipa --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
+            --title "iOS $VERSION" --notes "Las .ipa «unsigned» no se instalan hasta firmarlas con la cuenta de Apple." \
+            || gh release upload "ios-v$VERSION" build/dist/*.ipa --repo "$GITHUB_REPOSITORY" --clobber
 
       - name: Borrar certificado y perfil
         if: always()

@@ -65,7 +65,9 @@ class SyncAppVersion extends Command
         // La más nueva que sea de producción (una manual de staging o túnel no cuenta)
         foreach ($runs->json('workflow_runs', []) as $run) {
             $artifacts = $api("actions/runs/{$run['id']}/artifacts")->json('artifacts', []);
-            if (collect($artifacts)->contains(fn ($a) => str_starts_with((string) $a['name'], 'tunesa-apk-prod-release'))) {
+            // Con la cuota de artifacts llena no hay artefacto, pero el Release (solo de producción) sí se publica
+            if (collect($artifacts)->contains(fn ($a) => str_starts_with((string) $a['name'], 'tunesa-apk-prod-release'))
+                || filled($api("releases/tags/app-v{$base}.{$run['run_number']}")->json('assets'))) {
                 $version = "{$base}.{$run['run_number']}";
                 if (! $this->download($api, $version)) {
                     // No se anuncia una versión que todavía no se puede descargar

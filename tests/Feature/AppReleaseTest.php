@@ -32,13 +32,13 @@ class AppReleaseTest extends TestCase
         return "{$m[1]}.{$run}";
     }
 
-    private function fakeGithub(int $run, ?string $sha = null, int $releaseStatus = 200): void
+    private function fakeGithub(int $run, ?string $sha = null, int $releaseStatus = 200, array $artifacts = [['name' => 'tunesa-apk-prod-release']]): void
     {
         $v    = $this->version($run);
         $file = fn (string $n) => ['name' => $n, 'url' => "https://api.github.com/asset/{$n}", 'browser_download_url' => "https://github.com/dl/{$n}"];
         Http::fake([
             'api.github.com/repos/*/actions/workflows/*/runs*' => Http::response(['workflow_runs' => [['id' => $run, 'run_number' => $run]]]),
-            'api.github.com/repos/*/artifacts'                 => Http::response(['artifacts' => [['name' => 'tunesa-apk-prod-release']]]),
+            'api.github.com/repos/*/artifacts'                 => Http::response(['artifacts' => $artifacts]),
             'api.github.com/repos/*/releases/tags/*'           => Http::response(['assets' => [$file('update.json'), $file('arm64.apk'), $file('universal.apk')]], $releaseStatus),
             'github.com/dl/update.json'                        => Http::response(['version' => $v, 'version_code' => 2000 + $run, 'files' => [
                 'arm64-v8a' => ['name' => 'arm64.apk', 'sha256' => $sha ?? hash('sha256', 'APK-ARM')],
@@ -94,6 +94,14 @@ class AppReleaseTest extends TestCase
         $this->fakeGithub(171, releaseStatus: 503);
         $this->artisan('app:sync-version')->assertSuccessful();
         $this->assertNull(TenantSetting::forTenant(null)->latest_version);
+    }
+
+    public function test_a_release_is_found_even_without_artifacts(): void
+    {
+        $this->fakeGithub(171, artifacts: []);
+        $this->artisan('app:sync-version')->assertSuccessful();
+        $this->assertSame(1, AppRelease::count());
+        $this->assertSame($this->version(171), TenantSetting::forTenant(null)->latest_version);
     }
 
     public function test_a_build_without_release_is_just_announced(): void
