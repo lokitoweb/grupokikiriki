@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "272551367398",
+    "project_id": "grupo-kikiriki",
+    "storage_bucket": "grupo-kikiriki.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:272551367398:android:0ef74ad6c7fce0d5b6a127",
+        "android_client_info": {
+          "package_name": "com.grupokikiriki.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC1mKfghzrlAVAkYHpc733SK_-8nq4vlcs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
