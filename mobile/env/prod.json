@@ -1,7 +1,7 @@
 {
   "ENV_NAME": "prod",
-  "BRAND": "assist-conmigo",
-  "API_BASE_URL": "https://group-cyp.com",
+  "BRAND": "grupo-kikiriki",
+  "API_BASE_URL": "https://grupokikiriki.com",
   "DEFAULT_TENANT": "",
   "MAX_GPS_ACCURACY": "50",
   "FIREBASE_API_KEY": "",

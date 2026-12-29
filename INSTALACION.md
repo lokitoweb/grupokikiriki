@@ -40,7 +40,7 @@ La segunda línea es obligatoria: una tabla usa un trigger y MySQL lo rechaza si
 
 ```bash
 adduser --disabled-password --gecos "" erp && mkdir -p /var/www/midominio.com && chown erp: /var/www/midominio.com
-sudo -u erp -H bash -c 'git clone git@github.com:lokitoweb/app-tunesa.git /var/www/midominio.com/app && cd /var/www/midominio.com/app && composer install --no-dev --optimize-autoloader && npm ci && npm run build'
+sudo -u erp -H bash -c 'git clone git@github.com:lokitoweb/grupokikiriki.git /var/www/midominio.com/app && cd /var/www/midominio.com/app && composer install --no-dev --optimize-autoloader && npm ci && npm run build'
 ```
 
 **4. Nginx y HTTPS:** el bloque de configuración está en

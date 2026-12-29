@@ -8,7 +8,7 @@
 #
 # Firma de producción (opcional): secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
 # ANDROID_KEY_ALIAS y ANDROID_KEY_PASSWORD. Sin ellos el APK sale firmado con la llave debug.
-# Dominio del backend: env/<entorno>.json (prod = https://group-cyp.com). Lo sobrescriben el input api_base_url
+# Dominio del backend: env/<entorno>.json (prod = https://grupokikiriki.com). Lo sobrescriben el input api_base_url
 # del Run workflow o, solo en entornos que no son prod, la variable de repositorio API_BASE_URL (así una URL de
 # túnel guardada ahí nunca termina en el APK de producción). Túnel de pruebas: entorno "tunnel" + api_base_url.
 # scripts/build_apk.sh exige la llave para prod; ALLOW_DEBUG_SIGNING=1 mantiene el APK de prueba

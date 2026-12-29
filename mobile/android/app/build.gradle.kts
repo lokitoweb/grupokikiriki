@@ -32,7 +32,7 @@ val appName: String = dartDefine("APP_NAME") ?: "ERP"
 val directInstall: Boolean = dartDefine("APP_CHANNEL") != "play"
 
 android {
-    // Igual al applicationId (MainActivity vive en com.tunesa.mobile)
+    // Paquete interno de Kotlin (MainActivity), igual que en el sistema base; el identificador público es applicationId
     namespace = "com.tunesa.mobile"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
@@ -45,7 +45,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.tunesa.mobile"
+        applicationId = "com.grupokikiriki.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

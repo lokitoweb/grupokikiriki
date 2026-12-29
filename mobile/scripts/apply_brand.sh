@@ -3,12 +3,12 @@
 # arranque y logo encima de la app y deja el nombre para Android (dart-define APP_NAME) e iOS
 # (ios/Flutter/Brand.xcconfig). Lo llama scripts/build_apk.sh con el "BRAND" de env/<entorno>.json.
 #
-#   scripts/apply_brand.sh assist-conmigo
+#   scripts/apply_brand.sh grupo-kikiriki
 #   scripts/apply_brand.sh default          # marca neutra (la que queda en el repositorio)
 #
 # Un cliente nuevo: copia branding/default a branding/<cliente>, reemplaza las imágenes (mismas
 # medidas) y el nombre en brand.json, y pon "BRAND": "<cliente>" en su env/<entorno>.json.
-# El identificador de la app (com.tunesa.mobile) NO cambia: lo usa Firebase para los avisos push.
+# El identificador de la app (com.grupokikiriki.app) NO cambia: lo usa Firebase para los avisos push.
 set -euo pipefail
 
 KIT="${1:-default}"

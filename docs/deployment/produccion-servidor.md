@@ -1,27 +1,25 @@
 # Producción: servidor, MySQL y despliegue automático
 
-Guía para poner TuneSA en **https://group-cyp.com** (VPS Ubuntu con Nginx y MySQL), y para que cada `git push`
+Guía para poner el sistema en **https://grupokikiriki.com** (VPS Ubuntu con Nginx y MySQL), y para que cada `git push`
 a `master` se publique solo. Al final: la app móvil apuntando a ese dominio.
 
 Lo que tienes que reemplazar en los comandos:
 
 | Marcador | Qué es | Ejemplo |
 |---|---|---|
-| `IP_DEL_SERVIDOR` | IP pública del VPS | `203.0.113.10` |
-| `CLAVE_MYSQL` | Contraseña del usuario MySQL `tunesa` | (larga y única) |
+| `IP_DEL_SERVIDOR` | IP pública del VPS | `138.201.133.174` |
+| `CLAVE_MYSQL` | Contraseña del usuario MySQL `kikiriki` | (larga y única) |
 
-**Servidor actual (verificado el 27/10/2026):**
+**Servidor actual (verificado el 29/12/2026):**
 
 | Dato | Valor |
 |---|---|
-| Carpeta del proyecto | `/var/www/group-cyp.com/app` (clon de git) |
-| Usuario dueño (el que despliega) | `cyp`. Root no puede usar git ahí (*dubious ownership*): siempre `sudo -u cyp -H …` |
-| PHP | 8.2 (CLI y FPM), pool propio `/etc/php/8.2/fpm/pool.d/group-cyp.conf` → `/run/php/group-cyp.sock` |
-| Respaldos del deploy | `/var/www/group-cyp.com/backups/deploy` (home de `cyp`) |
-| Otros sitios en el mismo servidor | ChatPro (crontabs de root y www-data): no se tocan |
+| Carpeta del proyecto | `/var/www/grupokikiriki.com/app` (clon de git) |
+| Usuario dueño (el que despliega) | `kikiriki`. Root no puede usar git ahí (*dubious ownership*): siempre `sudo -u kikiriki -H …` |
+| PHP | 8.2 (CLI y FPM), pool propio `/etc/php/8.2/fpm/pool.d/grupokikiriki.conf` → `/run/php/grupokikiriki.sock` |
+| Respaldos del deploy | `/var/www/grupokikiriki.com/backups/deploy` (home de `kikiriki`) |
+| Otros sitios en el mismo servidor | chatpro.pe, group-cyp.com, farmaciadermofarm.com y tantapanaderia.com: no se tocan |
 
-Hasta esa fecha el crontab de `cyp` estaba **vacío**: no corría el scheduler ni el despliegue automático;
-los pushes no llegaban a producción. Ver pasos 9 y 10.
 
 Todo lo de los pasos 1 a 9 se hace **una sola vez**. Después, cada push a `master` que pase las pruebas se despliega solo (paso 10).
 
@@ -33,10 +31,10 @@ Todo lo de los pasos 1 a 9 se hace **una sola vez**. Después, cada push a `mast
 GitHub (master) ◀──git fetch cada 2 min── cron del servidor (scripts/deploy.sh --if-changed)
                                 │
                                 ▼
-VPS Ubuntu ─ /var/www/group-cyp.com/app  (clon de git, .env propio)
-  ├─ Nginx  ──▶ /var/www/group-cyp.com/app/public   (HTTPS con Let's Encrypt)
+VPS Ubuntu ─ /var/www/grupokikiriki.com/app  (clon de git, .env propio)
+  ├─ Nginx  ──▶ /var/www/grupokikiriki.com/app/public   (HTTPS con Let's Encrypt)
   ├─ PHP 8.2-FPM
-  ├─ MySQL 8 (base tunesa)
+  ├─ MySQL 8 (base db_kikiriki)
   └─ cron: schedule:run cada minuto (faltas, recordatorios, cola de push/webhooks)
 ```
 
@@ -53,9 +51,9 @@ Requisitos mínimos: Ubuntu 22.04 o 24.04, 2 GB de RAM (1 GB + swap también sir
 
 En el panel de tu dominio crea:
 
-- Registro **A** `group-cyp.com` → `IP_DEL_SERVIDOR`.
-- Registro **CNAME** `www` → `group-cyp.com` (Nginx lo redirige al dominio sin www).
-- Solo si cada empresa entrará por subdominio (`empresa.group-cyp.com`): registro **A** `*.group-cyp.com` → la misma IP.
+- Registro **A** `grupokikiriki.com` → `IP_DEL_SERVIDOR`.
+- Registro **CNAME** `www` → `grupokikiriki.com` (Nginx lo redirige al dominio sin www).
+- Solo si cada empresa entrará por subdominio (`empresa.grupokikiriki.com`): registro **A** `*.grupokikiriki.com` → la misma IP.
 
 Si usas Cloudflare, deja la nube en **gris** (solo DNS) hasta terminar el paso 8; luego puedes activarla
 (ver "Detrás de Cloudflare" al final).
@@ -100,9 +98,9 @@ sudo mysql
 ```
 
 ```sql
-CREATE DATABASE tunesa CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'tunesa'@'localhost' IDENTIFIED BY 'CLAVE_MYSQL';
-GRANT ALL PRIVILEGES ON tunesa.* TO 'tunesa'@'localhost';
+CREATE DATABASE db_kikiriki CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'kikiriki'@'localhost' IDENTIFIED BY 'CLAVE_MYSQL';
+GRANT ALL PRIVILEGES ON db_kikiriki.* TO 'kikiriki'@'localhost';
 FLUSH PRIVILEGES;
 EXIT;
 ```
@@ -120,46 +118,46 @@ sudo systemctl restart mysql
 
 ## 4. Usuario de despliegue y código
 
-El usuario `cyp` es dueño del código; PHP-FPM (`www-data`) solo escribe en `storage/` y `bootstrap/cache/`.
+El usuario `kikiriki` es dueño del código; PHP-FPM (`www-data`) solo escribe en `storage/` y `bootstrap/cache/`.
 
 ```bash
-sudo adduser --disabled-password --gecos "" cyp
-sudo usermod -aG www-data cyp
-sudo mkdir -p /var/www/group-cyp.com/app && sudo chown cyp:www-data /var/www/group-cyp.com/app
-sudo -iu cyp
+sudo adduser --disabled-password --gecos "" kikiriki
+sudo usermod -aG www-data kikiriki
+sudo mkdir -p /var/www/grupokikiriki.com/app && sudo chown kikiriki:www-data /var/www/grupokikiriki.com/app
+sudo -iu kikiriki
 ```
 
 El repositorio es privado: el servidor necesita una **deploy key** (solo lectura) para clonarlo.
 
 ```bash
-# (como cyp)
-ssh-keygen -t ed25519 -C "cyp@group-cyp" -f ~/.ssh/id_ed25519 -N ""
+# (como kikiriki)
+ssh-keygen -t ed25519 -C "kikiriki@grupokikiriki" -f ~/.ssh/id_ed25519 -N ""
 cat ~/.ssh/id_ed25519.pub
 ```
 
-Copia esa línea en GitHub → repositorio `app-tunesa` → **Settings → Deploy keys → Add deploy key**
+Copia esa línea en GitHub → repositorio `grupokikiriki` → **Settings → Deploy keys → Add deploy key**
 (sin marcar "Allow write access"). Luego:
 
 ```bash
-ssh -T git@github.com            # responde "Hi lokitoweb/app-tunesa! ..." → listo
-git clone git@github.com:lokitoweb/app-tunesa.git /var/www/group-cyp.com/app
-cd /var/www/group-cyp.com/app
+ssh -T git@github.com            # responde "Hi lokitoweb/grupokikiriki! ..." → listo
+git clone git@github.com:lokitoweb/grupokikiriki.git /var/www/grupokikiriki.com/app
+cd /var/www/grupokikiriki.com/app
 ```
 
 ## 5. `.env` de producción
 
 ```bash
-cd /var/www/group-cyp.com/app
+cd /var/www/grupokikiriki.com/app
 cp .env.production.example .env
 nano .env
 ```
 
-La plantilla ya trae `APP_URL=https://group-cyp.com`, `APP_DOMAIN=group-cyp.com` y
+La plantilla ya trae `APP_URL=https://grupokikiriki.com`, `APP_DOMAIN=grupokikiriki.com` y
 `SANCTUM_STATEFUL_DOMAINS`. Completa lo que dice `CAMBIAR`: `DB_PASSWORD=CLAVE_MYSQL`, el correo SMTP, y para el primer arranque
 `SEED_SUPERADMIN_EMAIL` / `SEED_SUPERADMIN_PASSWORD` (12+ caracteres).
 
 ```bash
-sudo chgrp www-data .env && chmod 640 .env   # lo leen cyp y PHP-FPM, nadie más
+sudo chgrp www-data .env && chmod 640 .env   # lo leen kikiriki y PHP-FPM, nadie más
 composer install --no-dev --no-interaction --optimize-autoloader
 php artisan key:generate
 ```
@@ -170,11 +168,11 @@ php artisan key:generate
 ## 6. Permisos de `storage` y `bootstrap/cache`
 
 ```bash
-# (como cyp, dentro de /var/www/group-cyp.com/app)
-sudo chown -R cyp:www-data storage bootstrap/cache
+# (como kikiriki, dentro de /var/www/grupokikiriki.com/app)
+sudo chown -R kikiriki:www-data storage bootstrap/cache
 sudo chmod -R ug+rwX storage bootstrap/cache
-sudo setfacl -R  -m u:www-data:rwX -m u:cyp:rwX storage bootstrap/cache
-sudo setfacl -dR -m u:www-data:rwX -m u:cyp:rwX storage bootstrap/cache
+sudo setfacl -R  -m u:www-data:rwX -m u:kikiriki:rwX storage bootstrap/cache
+sudo setfacl -dR -m u:www-data:rwX -m u:kikiriki:rwX storage bootstrap/cache
 ```
 
 Las ACL por defecto (`-d`) hacen que los archivos nuevos (logs, selfies, caché) sigan siendo escribibles por
@@ -183,7 +181,7 @@ los dos usuarios, sin `chmod 777`.
 ## 7. Primer despliegue y Super Admin
 
 ```bash
-# (como cyp, dentro de /var/www/group-cyp.com/app)
+# (como kikiriki, dentro de /var/www/grupokikiriki.com/app)
 bash scripts/deploy.sh --force         # composer, npm build, migraciones, storage:link y cachés
 php artisan db:seed --force            # crea SOLO el Super Admin (sin datos demo) con SEED_SUPERADMIN_*
 ```
@@ -200,21 +198,21 @@ empresas, sedes y trabajadores se crean desde el panel (los datos de prueba de t
 
 ## 8. Nginx y HTTPS
 
-Crea `/etc/nginx/sites-available/tunesa` (`www.group-cyp.com` redirige al dominio sin www, que es el de `APP_URL`):
+Crea `/etc/nginx/sites-available/grupokikiriki.com` (`www.grupokikiriki.com` redirige al dominio sin www, que es el de `APP_URL`):
 
 ```nginx
 server {
     listen 80;
     listen [::]:80;
-    server_name www.group-cyp.com;
-    return 301 https://group-cyp.com$request_uri;
+    server_name www.grupokikiriki.com;
+    return 301 https://grupokikiriki.com$request_uri;
 }
 
 server {
     listen 80;
     listen [::]:80;
-    server_name group-cyp.com *.group-cyp.com;
-    root /var/www/group-cyp.com/app/public;
+    server_name grupokikiriki.com *.grupokikiriki.com;
+    root /var/www/grupokikiriki.com/app/public;
     index index.php;
 
     client_max_body_size 25M;
@@ -232,7 +230,7 @@ server {
     location = /robots.txt  { access_log off; log_not_found off; }
 
     location ~ \.php$ {
-        fastcgi_pass unix:/run/php/group-cyp.sock;
+        fastcgi_pass unix:/run/php/grupokikiriki.sock;
         fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
         include fastcgi_params;
         fastcgi_hide_header X-Powered-By;
@@ -250,20 +248,20 @@ server {
 ```
 
 ```bash
-sudo ln -s /etc/nginx/sites-available/tunesa /etc/nginx/sites-enabled/tunesa
+sudo ln -s /etc/nginx/sites-available/grupokikiriki.com /etc/nginx/sites-enabled/grupokikiriki.com
 sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t && sudo systemctl reload nginx
 
 # Certificado (dominio principal)
-sudo certbot --nginx -d group-cyp.com -d www.group-cyp.com --redirect -m tu-correo@ejemplo.com --agree-tos
+sudo certbot --nginx -d grupokikiriki.com -d www.grupokikiriki.com --redirect -m tu-correo@ejemplo.com --agree-tos
 ```
 
 Certbot agrega el bloque `listen 443 ssl` y la redirección de http a https, y renueva solo.
-Si usarás subdominios por empresa, el certificado comodín (`*.group-cyp.com`) necesita validación por DNS:
-`sudo certbot certonly --manual --preferred-challenges dns -d group-cyp.com -d '*.group-cyp.com'`
+Si usarás subdominios por empresa, el certificado comodín (`*.grupokikiriki.com`) necesita validación por DNS:
+`sudo certbot certonly --manual --preferred-challenges dns -d grupokikiriki.com -d '*.grupokikiriki.com'`
 (o el plugin DNS de tu proveedor, p. ej. `python3-certbot-dns-cloudflare`, para que se renueve solo).
 
-Comprueba: `https://group-cyp.com/up` debe responder 200 y `https://group-cyp.com` mostrar el login.
+Comprueba: `https://grupokikiriki.com/up` debe responder 200 y `https://grupokikiriki.com` mostrar el login.
 
 ## 9. Configuración del servidor: un solo comando
 
@@ -271,8 +269,8 @@ La web (`/install`) no puede tocar el sistema operativo (crear tareas cron ni da
 eso es así en cualquier sistema web, por seguridad. Todo eso lo hace **un script**, una vez por servidor:
 
 ```bash
-cd /var/www/group-cyp.com/app && sudo bash scripts/server-setup.sh --dry-run   # muestra lo que haría
-cd /var/www/group-cyp.com/app && sudo bash scripts/server-setup.sh             # lo aplica
+cd /var/www/grupokikiriki.com/app && sudo bash scripts/server-setup.sh --dry-run   # muestra lo que haría
+cd /var/www/grupokikiriki.com/app && sudo bash scripts/server-setup.sh             # lo aplica
 ```
 
 Qué hace (y nada más):
@@ -316,25 +314,25 @@ Los comandos de los apartados de abajo son lo que hace el script, por si hay que
 **Cron del scheduler** (faltas a la 01:30, recordatorios de entrada, limpieza de tokens y la cola de push/webhooks):
 
 ```bash
-sudo crontab -u cyp -e
+sudo crontab -u kikiriki -e
 ```
 
 ```cron
-* * * * * cd /var/www/group-cyp.com/app && php artisan schedule:run >> /dev/null 2>&1
+* * * * * cd /var/www/grupokikiriki.com/app && php artisan schedule:run >> /dev/null 2>&1
 ```
 
 Con eso basta para la cola (`QUEUE_WORK_FROM_SCHEDULER=true`). Si prefieres un worker permanente,
-crea `/etc/systemd/system/tunesa-queue.service`:
+crea `/etc/systemd/system/kikiriki-queue.service`:
 
 ```ini
 [Unit]
-Description=TuneSA queue worker
+Description=el sistema queue worker
 After=network.target mysql.service
 
 [Service]
-User=cyp
+User=kikiriki
 Group=www-data
-WorkingDirectory=/var/www/group-cyp.com/app
+WorkingDirectory=/var/www/grupokikiriki.com/app
 ExecStart=/usr/bin/php artisan queue:work --sleep=3 --tries=3 --max-time=3600
 Restart=always
 
@@ -343,7 +341,7 @@ WantedBy=multi-user.target
 ```
 
 ```bash
-sudo systemctl enable --now tunesa-queue
+sudo systemctl enable --now kikiriki-queue
 ```
 
 y pon `QUEUE_WORK_FROM_SCHEDULER=false` en el `.env` (luego `php artisan config:cache`). El deploy
@@ -364,11 +362,11 @@ y los avisos push nunca esperan detrás:
 lo corre el instalador). Ya no hace falta `db:seed --class=RolesAndPermissionsSeeder` ni
 `optimize:clear` a mano tras cada actualización.
 
-**Recargar PHP-FPM tras cada deploy** (limpia OPcache). Permite que `cyp` lo haga sin contraseña:
+**Recargar PHP-FPM tras cada deploy** (limpia OPcache). Permite que `kikiriki` lo haga sin contraseña:
 
 ```bash
-echo 'cyp ALL=(root) NOPASSWD: /usr/bin/systemctl reload php8.2-fpm' | sudo tee /etc/sudoers.d/tunesa-deploy
-sudo chmod 440 /etc/sudoers.d/tunesa-deploy
+echo 'kikiriki ALL=(root) NOPASSWD: /usr/bin/systemctl reload php8.2-fpm' | sudo tee /etc/sudoers.d/kikiriki-deploy
+sudo chmod 440 /etc/sudoers.d/kikiriki-deploy
 ```
 
 y define `PHP_FPM_SERVICE=php8.2-fpm` en el entorno del deploy (ya va en la línea del cron del paso 10). Sin esto el deploy funciona igual, pero PHP puede tardar en ver el código nuevo
@@ -379,11 +377,11 @@ si `opcache.validate_timestamps=0`.
 El servidor se actualiza solo: GitHub no se conecta al servidor (no hay SSH desde Actions, ni IP ni secrets de
 conexión en GitHub, y no gasta minutos de Actions). El servidor lee el repositorio con la deploy key del paso 4.
 
-**Automático (cron).** Lo instala `scripts/server-setup.sh` (paso 9). A mano, en el crontab de `cyp`
-(`sudo crontab -u cyp -e`), debajo del scheduler:
+**Automático (cron).** Lo instala `scripts/server-setup.sh` (paso 9). A mano, en el crontab de `kikiriki`
+(`sudo crontab -u kikiriki -e`), debajo del scheduler:
 
 ```cron
-*/2 * * * * cd /var/www/group-cyp.com/app && PHP_FPM_SERVICE=php8.2-fpm bash scripts/deploy.sh --if-changed >> storage/logs/deploy.log 2>&1
+*/2 * * * * cd /var/www/grupokikiriki.com/app && PHP_FPM_SERVICE=php8.2-fpm bash scripts/deploy.sh --if-changed >> storage/logs/deploy.log 2>&1
 ```
 
 `--if-changed` solo hace `git fetch`; si `origin/production` no cambió termina sin tocar nada.
@@ -398,14 +396,14 @@ script despliega `master`; `DEPLOY_BRANCH=master` lo fuerza.
 **A mano (consola).** Cuando quieras publicar al instante:
 
 ```bash
-cd /var/www/group-cyp.com/app && bash scripts/deploy.sh
+cd /var/www/grupokikiriki.com/app && bash scripts/deploy.sh
 ```
 
 Hace el `git pull` (fetch + reset al último `master`) y todo lo demás. No corras `git pull` por separado: el script
 necesita saber qué commit había antes para volver atrás si algo falla. El script tiene un candado: si el cron y tú
 coinciden, uno espera su turno sin pisar al otro.
 
-Historial: `tail -f /var/www/group-cyp.com/app/storage/logs/deploy.log`.
+Historial: `tail -f /var/www/grupokikiriki.com/app/storage/logs/deploy.log`.
 
 Si un despliegue falla (por ejemplo, una migración con error), el script vuelve solo al commit anterior, saca la
 app de mantenimiento y anota el commit fallido en `storage/framework/deploy.failed`: el cron no lo reintenta cada
@@ -414,7 +412,7 @@ app de mantenimiento y anota el commit fallido en `storage/framework/deploy.fail
 ### Volver a una versión anterior
 
 ```bash
-cd /var/www/group-cyp.com/app
+cd /var/www/grupokikiriki.com/app
 git log --oneline -10
 bash scripts/deploy.sh --ref <commit>
 ```
@@ -425,10 +423,10 @@ El cron volvería a subir `master` a los 2 minutos: para un rollback que dure, r
 ## 11. Verificación final
 
 ```bash
-cd /var/www/group-cyp.com/app
+cd /var/www/grupokikiriki.com/app
 php artisan app:check-production     # APP_DEBUG, HTTPS, cookie segura, cola, correo y base de datos
 php artisan about --only=environment,cache,drivers
-curl -I https://group-cyp.com/up
+curl -I https://grupokikiriki.com/up
 ```
 
 - Entra al panel como Super Admin, cambia la contraseña y crea la empresa.
@@ -440,17 +438,17 @@ push activo por empresa, celulares registrados, cola) sin mostrar secretos; con 
 persona y le manda un push de prueba real:
 
 ```bash
-sudo -u cyp php artisan push:diagnose
-sudo -u cyp php artisan push:diagnose --user=correo@empresa.com
+sudo -u kikiriki php artisan push:diagnose
+sudo -u kikiriki php artisan push:diagnose --user=correo@empresa.com
 ```
 
 Respaldo diario de la base (recomendado):
 
 ```cron
-30 3 * * * mysqldump --single-transaction -u tunesa -p'CLAVE_MYSQL' tunesa | gzip > /home/cyp/backups/tunesa-$(date +\%F).sql.gz
+30 3 * * * mysqldump --single-transaction -u kikiriki -p'CLAVE_MYSQL' db_kikiriki | gzip > /home/kikiriki/backups/kikiriki-$(date +\%F).sql.gz
 ```
 
-(crea antes `/home/cyp/backups` y borra los viejos de vez en cuando; mejor aún, guarda la clave en
+(crea antes `/home/kikiriki/backups` y borra los viejos de vez en cuando; mejor aún, guarda la clave en
 `~/.my.cnf` con `chmod 600` en lugar de escribirla en el crontab).
 
 ## 12. Si usas un panel de hosting (cPanel, Hostinger, Plesk)
@@ -460,7 +458,7 @@ Respaldo diario de la base (recomendado):
 - **MySQL**: crea base y usuario con el asistente del panel y usa esos datos en el `.env`. Muchos hostings
   compartidos **no** permiten crear triggers (no puedes cambiar `log_bin_trust_function_creators`): si
   `migrate` falla con el error 1419, pide al soporte que lo active o usa un VPS.
-- **Sin SSH**: sube el proyecto con `vendor/` y `public/build` ya incluidos y abre `https://group-cyp.com/install`:
+- **Sin SSH**: sube el proyecto con `vendor/` y `public/build` ya incluidos y abre `https://grupokikiriki.com/install`:
   el asistente pide los datos de MySQL, crea las tablas y el Super Admin. En ese caso no hay deploy automático.
 - **Con SSH** (Terminal del panel): sigue los pasos 4–7 y el cron del paso 10 con el "Cron Jobs" del panel. Si el
   hosting no tiene Node, compila en tu PC (`npm ci && npm run build`), sube `public/build` y usa `SKIP_NPM=1`
@@ -473,7 +471,7 @@ el dominio final.
 
 **APK nuevo con el dominio de producción** (recomendado para Play Store o para repartir el APK):
 
-1. `mobile/env/prod.json` ya tiene `"API_BASE_URL": "https://group-cyp.com"`.
+1. `mobile/env/prod.json` ya tiene `"API_BASE_URL": "https://grupokikiriki.com"`.
 2. Compila: `cd mobile && scripts/build_apk.sh prod release`.
    En GitHub se compila solo en cada push a `master` que toque `mobile/` (entorno `prod`, release), o a mano en
    **Actions → App móvil: APK → Run workflow**. Un tag `v1.0.0` adjunta el APK y el `.aab` al Release.
@@ -492,7 +490,7 @@ el dominio final.
 3. La app avisa, descarga con porcentaje, comprueba la huella y abre el instalador de Android.
 
 En **Marca y app › App móvil › Control de versiones** se elige si la versión nueva bloquea la app y tras cuántas horas, y
-se escriben las novedades. Enlace para compartir la última versión: `https://group-cyp.com/app/descargar`.
+se escriben las novedades. Enlace para compartir la última versión: `https://grupokikiriki.com/app/descargar`.
 Si falla una descarga lo dice `storage/logs/laravel.log` («App: no se pudo descargar») y se reintenta a los 10 minutos.
 Las apps anteriores a esta función abren ese enlace en el navegador: se instala a mano una última vez.
 
@@ -503,10 +501,10 @@ no podrán pasar a la versión de la tienda sin desinstalar.
 
 **Apps ya instaladas (sin reinstalar)**:
 
-- En el login: **"¿Otra empresa o servidor? Conectar"** → escribir `group-cyp.com` (o el código de la empresa).
-  La app prueba `https://group-cyp.com/api/v1/app/config`, toma la marca y queda apuntando ahí.
+- En el login: **"¿Otra empresa o servidor? Conectar"** → escribir `grupokikiriki.com` (o el código de la empresa).
+  La app prueba `https://grupokikiriki.com/api/v1/app/config`, toma la marca y queda apuntando ahí.
 - Si el servidor viejo (el túnel de Cloudflare) sigue encendido: en ese panel, **Marca y app → URL base de la
-  API** = `https://group-cyp.com`. Las apps que abran contra el túnel reciben el dominio nuevo, comprueban que
+  API** = `https://grupokikiriki.com`. Las apps que abran contra el túnel reciben el dominio nuevo, comprueban que
   responde y se cambian solas. Cuando cierres el túnel, ya no podrán enterarse: avisa con tiempo.
 
 Un APK de `release` exige `https://`; no apuntes una build de producción a una URL `http://`.
@@ -516,25 +514,25 @@ Un APK de `release` exige `https://`; no apuntes una build de producción a una 
 1. SSL/TLS en modo **Full (strict)** (el servidor ya tiene certificado de Let's Encrypt).
 2. En el `.env`: `TRUSTED_PROXIES=*` (Laravel ve la IP real del usuario y el `https` original) y
    `php artisan config:cache`.
-3. Para el comodín `*.group-cyp.com` con nube naranja necesitas el certificado de borde de Cloudflare
+3. Para el comodín `*.grupokikiriki.com` con nube naranja necesitas el certificado de borde de Cloudflare
    (incluido en el plan gratis para un nivel de subdominio).
 
 ## Suspender el hosting por falta de pago
 
-Aparte de suspender el sistema desde el panel: corta solo group-cyp.com en Nginx, muestra «Hosting suspendido»
-(la app recibe `SERVICE_SUSPENDED`) y detiene las tareas de `cyp`. No borra nada ni toca los otros sitios.
+Aparte de suspender el sistema desde el panel: corta solo grupokikiriki.com en Nginx, muestra «Hosting suspendido»
+(la app recibe `SERVICE_SUSPENDED`) y detiene las tareas de `kikiriki`. No borra nada ni toca los otros sitios.
 Se instala una vez, como root (repetir el mismo comando si el script cambia):
 
 ```bash
-install -m 755 /var/www/group-cyp.com/app/scripts/hosting-suspension.sh /usr/local/sbin/hosting-suspension
+install -m 755 /var/www/grupokikiriki.com/app/scripts/hosting-suspension.sh /usr/local/sbin/hosting-suspension-kikiriki
 ```
 
 | Comando | Qué hace |
 | --- | --- |
-| `hosting-suspension programar 12:01` | Valida Nginx ya y corta hoy a esa hora (Lima). Se pierde si el servidor se reinicia antes |
-| `hosting-suspension cancelar` | Anula lo programado |
-| `hosting-suspension suspender` | Corta en ese momento |
-| `hosting-suspension reactivar` | Vuelve a la normalidad y restaura las tareas |
-| `hosting-suspension estado` | Activo o suspendido, lo programado y el motivo si el último corte falló |
+| `hosting-suspension-kikiriki programar 12:01` | Valida Nginx ya y corta hoy a esa hora (Lima). Se pierde si el servidor se reinicia antes |
+| `hosting-suspension-kikiriki cancelar` | Anula lo programado |
+| `hosting-suspension-kikiriki suspender` | Corta en ese momento |
+| `hosting-suspension-kikiriki reactivar` | Vuelve a la normalidad y restaura las tareas |
+| `hosting-suspension-kikiriki estado` | Activo o suspendido, lo programado y el motivo si el último corte falló |
 
 Mientras esté suspendido nadie puede marcar asistencia y el despliegue automático se detiene.

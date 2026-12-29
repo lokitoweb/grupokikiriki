@@ -57,7 +57,7 @@ vez el kit neutro. El job de iOS hace lo mismo.
 3. Crea `env/<cliente>.json` (copia de `prod.json`) con su `API_BASE_URL` y `"BRAND": "<cliente>"`.
 4. `scripts/build_apk.sh <cliente>`.
 
-El identificador de la app (`com.tunesa.mobile`) **no** cambia con la marca: Firebase (avisos push)
+El identificador de la app (`com.grupokikiriki.app`) **no** cambia con la marca: Firebase (avisos push)
 está registrado con él y cambiarlo obligaría a desinstalar la app en todos los teléfonos. Una app
 separada en Google Play por cliente sí necesita su propio identificador y su propio proyecto de
 Firebase: se decide aparte.
@@ -105,7 +105,7 @@ Para `staging`, `tunnel` y `dev` (o con `ALLOW_DEBUG_SIGNING=1`, que usa el CI e
 firma con la llave debug y se muestra un aviso: sirve para instalar y probar, no para Play Store.
 
 El release usa R8 (`isMinifyEnabled` + `isShrinkResources`) con las reglas de
-`android/app/proguard-rules.pro`; el `namespace` y el `applicationId` son `com.tunesa.mobile`.
+`android/app/proguard-rules.pro`; el `applicationId` es `com.grupokikiriki.app` (el `namespace` interno sigue siendo `com.tunesa.mobile`).
 
 1. Crear la llave (una sola vez, guárdala en un lugar seguro):
    `keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`
@@ -126,7 +126,7 @@ Requisitos: una **Mac con Xcode** (y CocoaPods: `sudo gem install cocoapods` o `
 una **cuenta de Apple Developer** (de pago para TestFlight / App Store) y el **equipo de firma**
 (*Signing Team*) configurado en Xcode: abrir `ios/Runner.xcworkspace` → target *Runner* →
 *Signing & Capabilities* → elegir el *Team* y, si hace falta, cambiar el *Bundle Identifier*
-(hoy `pe.tunesa.tunesaMobile`). El mínimo es iOS 15.5 (`ios/Podfile`; lo exige ML Kit para la detección de rostro).
+(hoy `com.grupokikiriki.app`). El mínimo es iOS 15.5 (`ios/Podfile`; lo exige ML Kit para la detección de rostro).
 
 ```bash
 flutter pub get
@@ -150,7 +150,7 @@ y deja como artefacto `tunesa-ios-<entorno>`:
   sin firmar.
 - `tunesa-ios-<entorno>-ad-hoc.ipa` (o `app-store-connect`): solo si existen los secrets
   `IOS_CERTIFICATE_P12_BASE64`, `IOS_CERTIFICATE_PASSWORD`, `IOS_PROVISIONING_PROFILE_BASE64` e
-  `IOS_TEAM_ID` (certificado *Apple Distribution* y perfil del Bundle ID `pe.tunesa.tunesaMobile`,
+  `IOS_TEAM_ID` (certificado *Apple Distribution* y perfil del Bundle ID `com.grupokikiriki.app`,
   con Push Notifications). La variable `IOS_EXPORT_METHOD` elige `ad-hoc` (por defecto, instalación
   directa en iPhones registrados) o `app-store-connect` (TestFlight / App Store).
 

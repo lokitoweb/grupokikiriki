@@ -40,7 +40,7 @@ ALLOWED_PERMISSIONS = {
     "android.permission.USE_FINGERPRINT",
     "com.google.android.c2dm.permission.RECEIVE",
     "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",
-    "com.tunesa.mobile.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+    "com.grupokikiriki.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
 }
 
 # Permisos que Google Play restringe o exige declarar con formulario propio.

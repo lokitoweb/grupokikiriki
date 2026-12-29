@@ -1,6 +1,6 @@
 # Publicar la app en Google Play
 
-Lista para subir **Tunesa** (`com.tunesa.mobile`) sin rechazos. Lo técnico ya está en el
+Lista para subir **Grupo Kikiriki** (`com.grupokikiriki.app`) sin rechazos. Lo técnico ya está en el
 código y el CI lo revisa en cada cambio; abajo queda lo que se hace a mano en
 [Play Console](https://play.google.com/console).
 

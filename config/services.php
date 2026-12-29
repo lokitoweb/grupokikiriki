@@ -37,7 +37,7 @@ return [
 
     // Última compilación de producción de la app en GitHub (app:sync-version). Repo privado: token de solo lectura
     'app_releases' => [
-        'repo'     => env('APP_RELEASES_REPO', 'lokitoweb/app-tunesa'),
+        'repo'     => env('APP_RELEASES_REPO', 'lokitoweb/grupokikiriki'),
         'workflow' => env('APP_RELEASES_WORKFLOW', 'mobile-apk.yml'),
         'token'    => env('APP_RELEASES_TOKEN'),
     ],

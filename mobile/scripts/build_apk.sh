@@ -89,7 +89,7 @@ data = json.load(open(sys.argv[1], encoding="utf-8"))
 project = data.get("project_info", {})
 for client in data.get("client", []):
     info = client.get("client_info", {})
-    if info.get("android_client_info", {}).get("package_name") != "com.tunesa.mobile":
+    if info.get("android_client_info", {}).get("package_name") != "com.grupokikiriki.app":
         continue
     keys = client.get("api_key") or [{}]
     print("FIREBASE_API_KEY=" + keys[0].get("current_key", ""))

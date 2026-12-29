@@ -1,6 +1,6 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "lokitoweb/app-tunesa",
+    "name": "lokitoweb/grupokikiriki",
     "type": "project",
     "description": "TuneSA: SaaS multi-tenant de control de asistencias con geocercas GPS, selfies y boletas de pago.",
     "license": "proprietary",

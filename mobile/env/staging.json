@@ -1,7 +1,7 @@
 {
   "ENV_NAME": "staging",
-  "BRAND": "assist-conmigo",
-  "API_BASE_URL": "https://staging.tunesa.app",
+  "BRAND": "grupo-kikiriki",
+  "API_BASE_URL": "https://staging.grupokikiriki.com",
   "DEFAULT_TENANT": "",
   "MAX_GPS_ACCURACY": "100",
   "FIREBASE_API_KEY": "",

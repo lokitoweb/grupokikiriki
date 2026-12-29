@@ -13,7 +13,7 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 
-PKG = "com.tunesa.mobile"
+PKG = "com.grupokikiriki.app"
 OLD, NEW, VERSION, SHOTS = sys.argv[1:5]
 os.makedirs(SHOTS, exist_ok=True)
 
@@ -67,7 +67,7 @@ def installed():
 adb("uninstall", PKG)
 adb("install", OLD, check=True)
 print("Instalada:", installed())
-adb("shell", "am", "start", "-n", f"{PKG}/.MainActivity")
+adb("shell", "am", "start", "-n", f"{PKG}/com.tunesa.mobile.MainActivity")
 
 tap("Actualizar", 90, "1-obligatoria")
 time.sleep(1)
@@ -78,7 +78,7 @@ time.sleep(2)
 adb("shell", "input", "keyevent", "BACK")
 # Con el permiso dado la app abre sola el instalador; si Android la cerró al darlo, se retoma desde el inicio
 if not adb("shell", "pidof", PKG).strip():
-    adb("shell", "am", "start", "-n", f"{PKG}/.MainActivity")
+    adb("shell", "am", "start", "-n", f"{PKG}/com.tunesa.mobile.MainActivity")
     tap("Actualizar", 90, "5-retoma")
 tap("Update|Install|Actualizar|Instalar", 60, "6-instalador")
 

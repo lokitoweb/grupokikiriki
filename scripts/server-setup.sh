@@ -28,7 +28,7 @@ WARNINGS=0
 [[ -f "$APP_DIR/artisan" ]] || fail "$APP_DIR no es la carpeta del proyecto."
 
 APP_USER="${APP_USER:-$(stat -c %U "$APP_DIR")}"
-[[ "$APP_USER" != root ]] || fail "La carpeta es de root. Debe ser de un usuario normal (ej. chown -R cyp: $APP_DIR) y volver a correr."
+[[ "$APP_USER" != root ]] || fail "La carpeta es de root. Debe ser de un usuario normal (ej. chown -R kikiriki: $APP_DIR) y volver a correr."
 APP_GROUP="$(id -gn "$APP_USER")"
 as_app() { sudo -u "$APP_USER" -H bash -lc "cd '$APP_DIR' && $*"; }
 
