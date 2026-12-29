@@ -85,8 +85,8 @@ class ScheduleWebController extends Controller
             'branches' => $branches->map(fn (Branch $b) => $b->only(['id', 'name'])),
             // Sin agencias: por qué y qué hacer (un supervisor solo programa las agencias que supervisa)
             'noBranchesHint' => $branches->isNotEmpty() ? null : ($viewer->seesAllAttendance() || $viewer->isOrgScoped()
-                ? 'No hay agencias activas para programar. Créalas o actívalas en Sedes.'
-                : 'Todas las agencias tienen asignados otros supervisores. Pide a RR. HH. o al administrador que te agreguen como «Supervisor» en Sedes › editar la agencia (puede tener varios); después verás aquí sus colaboradores.'),
+                ? 'No hay sedes activas para programar. Créalas o actívalas en Sedes.'
+                : 'Todas las sedes tienen asignados otros supervisores. Pide a RR. HH. o al administrador que te agreguen como «Supervisor» en Sedes › editar la sede (puede tener varios); después verás aquí sus colaboradores.'),
             'today'    => CarbonImmutable::now(tenant_timezone())->toDateString(),
             'canVacation' => self::canRegisterVacations($viewer),
         ]);
@@ -150,7 +150,7 @@ class ScheduleWebController extends Controller
         $name = 'Programacion_' . trim(preg_replace('/[^A-Za-z0-9]+/', '-', \Illuminate\Support\Str::ascii($branch->name)), '-') . "_{$label}.xlsx";
         $path = tempnam(sys_get_temp_dir(), 'prog') . '.xlsx';
         \App\Modules\Core\Support\SpreadsheetRows::export($path, 'Programación ' . $month->format('m-Y'),
-            array_merge(['Colaborador', 'Cargo', 'Código / DNI', 'Agencia'], array_map(fn ($d) => (string) (int) substr($d, 8, 2), $days), ['Días programados', 'Horas']),
+            array_merge(['Colaborador', 'Cargo', 'Código / DNI', 'Sede'], array_map(fn ($d) => (string) (int) substr($d, 8, 2), $days), ['Días programados', 'Horas']),
             $rows);
 
         return response()->download($path, $name)->deleteFileAfterSend();
@@ -310,7 +310,7 @@ class ScheduleWebController extends Controller
         $allowed = $this->programming->people($branch, $request->user(), $from, $to)->pluck('id')->all();
         $foreign = array_diff(array_map('intval', $userIds), $allowed);
         if ($foreign) {
-            throw ValidationException::withMessages(['rows' => 'Hay colaboradores que no pertenecen a esta agencia o están fuera de tu alcance.']);
+            throw ValidationException::withMessages(['rows' => 'Hay colaboradores que no pertenecen a esta sede o están fuera de tu alcance.']);
         }
 
         return [$branch, array_map('intval', $userIds)];

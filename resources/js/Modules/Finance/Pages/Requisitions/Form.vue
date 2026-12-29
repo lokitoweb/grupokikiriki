@@ -67,7 +67,7 @@ const position = computed(() => person.value ? person.value.position || 'Sin car
 if (!editing && form.agency) onAgency();
 
 // # Requerimiento: al editar, el suyo; al registrar, el que tocará con la serie de la agencia elegida
-const nextCode = computed(() => props.requisition.code || props.branches.find((b) => b.name === form.agency)?.next_code || (props.branches.length ? 'Elige la agencia' : props.next_code) || 'Autogenerado');
+const nextCode = computed(() => props.requisition.code || props.branches.find((b) => b.name === form.agency)?.next_code || (props.branches.length ? 'Elige la sede' : props.next_code) || 'Autogenerado');
 
 // Colaborador del personal de la empresa (sisgere Txtsolx): trae su correo
 function onCollaborator() {
@@ -132,9 +132,9 @@ const err = (k) => form.errors[k];
                 <div class="card-header bg-transparent fw-semibold">REQUERIMIENTO</div>
                 <div class="card-body row g-3">
                     <div class="col-sm-6">
-                        <label class="form-label small fw-semibold" for="rq-agency">Agencia *</label>
+                        <label class="form-label small fw-semibold" for="rq-agency">Sede *</label>
                         <select id="rq-agency" v-model="form.agency" class="form-select" :class="{ 'is-invalid': err('agency') }" :disabled="editing && !!requisition.agency" @change="onAgency">
-                            <option value="" disabled>Elige la agencia…</option>
+                            <option value="" disabled>Elige la sede…</option>
                             <option v-if="editing && requisition.agency" :value="requisition.agency">{{ requisition.agency }}</option>
                             <template v-else><option v-for="b in branches" :key="b.name" :value="b.name">{{ b.name }}</option></template>
                         </select>
@@ -157,13 +157,13 @@ const err = (k) => form.errors[k];
                     <div class="col-sm-6">
                         <label class="form-label small fw-semibold" for="rq-by">Colaborador *</label>
                         <select id="rq-by" v-model="form.requester_id" class="form-select" :class="{ 'is-invalid': err('requester_id') || err('requested_by') }" :disabled="branches.length > 0 && !form.agency" @change="onCollaborator">
-                            <option value="" :disabled="!savedName">{{ savedName || (branches.length && !form.agency ? 'Primero elige la agencia' : 'Elige al colaborador…') }}</option>
+                            <option value="" :disabled="!savedName">{{ savedName || (branches.length && !form.agency ? 'Primero elige la sede' : 'Elige al colaborador…') }}</option>
                             <option v-for="c in people" :key="c.id" :value="c.id">{{ c.name }}</option>
                         </select>
                         <div class="invalid-feedback">{{ err('requester_id') || err('requested_by') }}</div>
                         <div class="form-check mt-1">
                             <input id="rq-everyone" v-model="everyone" class="form-check-input" type="checkbox" />
-                            <label class="form-check-label small text-body-secondary" for="rq-everyone">Ver colaboradores de todas las agencias</label>
+                            <label class="form-check-label small text-body-secondary" for="rq-everyone">Ver colaboradores de todas las sedes</label>
                         </div>
                     </div>
                     <div class="col-sm-6">
@@ -261,7 +261,7 @@ const err = (k) => form.errors[k];
                             <option value="">— Sin vehículo —</option>
                             <option v-for="v in vehicles" :key="v.id" :value="v.id">{{ v.plate }} · {{ v.type }}{{ v.brand ? ` · ${v.brand}` : '' }}</option>
                         </select>
-                        <input v-else id="rq-vehicle" v-model="form.plate" class="form-control text-uppercase" maxlength="50" placeholder="Registra la flota en Vehículos" />
+                        <input v-else id="rq-vehicle" v-model="form.plate" class="form-control text-uppercase" maxlength="50" placeholder="Regístralo en Vehículos" />
                     </div>
                     <div class="col-sm-6 col-lg-3">
                         <label class="form-label small fw-semibold" for="rq-km">Kilometraje</label>

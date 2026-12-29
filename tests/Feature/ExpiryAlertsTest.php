@@ -44,7 +44,7 @@ class ExpiryAlertsTest extends TestCase
         $this->doc($acme, $ana, 'driver_license', '2026-09-20');          // ya vencida
         $this->doc($acme, $gone, 'medical_exam', '2026-10-05');           // ya no trabaja: no se avisa
         $this->doc($other, $this->makeUser($other), 'medical_exam', '2026-10-05');
-        Vehicle::withoutGlobalScopes()->create(['tenant_id' => $acme->id, 'plate' => 'ABC-123', 'type' => 'BUS', 'soat_expires_at' => '2026-10-31']);
+        Vehicle::withoutGlobalScopes()->create(['tenant_id' => $acme->id, 'plate' => 'ABC-123', 'type' => 'MOTO', 'soat_expires_at' => '2026-10-31']);
 
         $items = app(ExpiryWatch::class)->items($acme, 60);
         $this->assertSame(
@@ -128,13 +128,13 @@ class ExpiryAlertsTest extends TestCase
         $acme = $this->makeTenant('acme');
         $logistics = $this->makeUser($acme, 'logistics');
 
-        $this->actingAs($logistics)->post('/vehicles', ['plate' => 'abc-123', 'type' => 'BUS'])->assertSessionHasNoErrors();
+        $this->actingAs($logistics)->post('/vehicles', ['plate' => 'abc-123', 'type' => 'MOTO'])->assertSessionHasNoErrors();
         $v = Vehicle::withoutGlobalScopes()->sole();
         $this->assertNull($v->soat_expires_at);
 
-        $this->put("/vehicles/{$v->id}", ['plate' => 'ABC-123', 'type' => 'BUS', 'soat_expires_at' => '2026-12-31', 'technical_review_expires_at' => '2027-03-01'])->assertSessionHasNoErrors();
+        $this->put("/vehicles/{$v->id}", ['plate' => 'ABC-123', 'type' => 'MOTO', 'soat_expires_at' => '2026-12-31', 'technical_review_expires_at' => '2027-03-01'])->assertSessionHasNoErrors();
         $this->assertSame(['2026-12-31', '2027-03-01'], [$v->fresh()->soat_expires_at->toDateString(), $v->fresh()->technical_review_expires_at->toDateString()]);
-        $this->put("/vehicles/{$v->id}", ['plate' => 'ABC-123', 'type' => 'BUS', 'soat_expires_at' => 'mañana'])->assertSessionHasErrors('soat_expires_at');
+        $this->put("/vehicles/{$v->id}", ['plate' => 'ABC-123', 'type' => 'MOTO', 'soat_expires_at' => 'mañana'])->assertSessionHasErrors('soat_expires_at');
     }
 
     public function test_a_medical_exam_without_expiry_date_is_saved_with_a_warning(): void

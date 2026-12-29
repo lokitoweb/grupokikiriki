@@ -172,7 +172,7 @@ class ReportWebController extends Controller
 
     private function fixedCosts(Carbon $from, Carbon $to): array
     {
-        return [['Fecha', 'Clasificación', 'A quién se paga', 'Detalle', 'Cuota', 'Moneda', 'Monto', 'Estado', 'Pagado el', 'N.º operación', 'Agencia'],
+        return [['Fecha', 'Clasificación', 'A quién se paga', 'Detalle', 'Cuota', 'Moneda', 'Monto', 'Estado', 'Pagado el', 'N.º operación', 'Sede'],
             FixedCost::with('branch:id,name')->whereBetween('date', [$from->toDateString(), $to->toDateTimeString()])->orderBy('classification')->orderBy('date')->get()->map(fn ($c) => [
                 $c->date->format('d/m/Y'), $c->classification, $c->supplier_name, $c->detail, $c->installment, $c->currency, (float) $c->amount,
                 ! $c->is_active ? 'Anulada' : ($c->paid_at ? 'Pagada' : 'Pendiente'), $c->paid_at?->format('d/m/Y'), $c->operation_number, $c->branch?->name,
@@ -193,7 +193,7 @@ class ReportWebController extends Controller
     private function pettyCashDetail(Carbon $from, Carbon $to): array
     {
         return [['Recibo', 'Fecha', 'Caja', 'Concepto', 'Categoría', 'Beneficiario', 'RUC', 'Comprobante', 'N.º comprobante', 'Monto',
-            'Agencia', 'Tipo de gasto', 'Medio de pago', 'Responsable', 'Empresa facturada', 'Movimiento', 'Moneda', 'Placa'],
+            'Sede', 'Tipo de gasto', 'Medio de pago', 'Responsable', 'Empresa facturada', 'Movimiento', 'Moneda', 'Placa'],
             PettyCashExpense::with(['vehicle:id,plate', 'branch:id,name', 'responsible:id,first_name,last_name', 'billedTenant:id,company_name'])->counted()->whereBetween('date', [$from->toDateString(), $to->toDateTimeString()])->orderBy('date')->orderBy('receipt_number')->limit(10000)->get()
                 ->map(fn ($e) => [$e->receipt_number, $e->date->format('d/m/Y'), $e->cash_box, $e->description, $e->category, $e->beneficiary, $e->ruc,
                     $e->document_type, $e->document_number, (float) $e->amount,

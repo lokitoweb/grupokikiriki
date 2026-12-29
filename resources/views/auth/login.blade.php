@@ -6,11 +6,13 @@
 @php
     $brandTenant = isset($tenant) && $tenant instanceof \App\Modules\Core\Models\Tenant ? $tenant : \App\Modules\Core\Models\Tenant::fromHost(request()->getHost());
     $brandSettings = \App\Modules\Core\Models\TenantSetting::forTenant($brandTenant);
+    $texts = $brandSettings->loginTexts();
+    $metrics = array_values(array_filter([1, 2, 3], fn ($n) => filled($texts["metric{$n}"]) || filled($texts["metric{$n}_text"])));
 @endphp
 <div class="antigravity-composer">
 
     {{-- Escultura Monolítica Continua (Vidrio Unificado Anti-Gravity Symmetrical) --}}
-    <div class="antigravity-monolith" id="antigravityMonolith">
+    <div class="antigravity-monolith {{ $metrics ? '' : 'no-ribbon' }}" id="antigravityMonolith">
         
         {{-- Capa 1: Fondo de Vidrio Translúcido clip-path simétrico --}}
         <div class="glass-monolith-backdrop" aria-hidden="true"></div>
@@ -32,52 +34,40 @@
         {{-- Capa 3: Contenido --}}
         <div class="glass-monolith-content">
             
-            {{-- SECCIÓN IZQUIERDA: Ribbon Horizontal Ordenado (Icono Arriba, Texto y Métrica Abajo) --}}
-            <section class="monolith-ribbon" aria-label="Métricas corporativas">
-                
-                {{-- Columna 1: Control Operativo --}}
-                <div class="metric-cell">
-                    <div class="metric-icon-orb">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="3"></circle>
-                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                        </svg>
+            {{-- SECCIÓN IZQUIERDA: textos editables en Marca y app; sin ninguno, solo queda la tarjeta --}}
+            @if($metrics)
+            <section class="monolith-ribbon" aria-label="Características del sistema">
+                @foreach($metrics as $n)
+                    @unless($loop->first)
+                        <div class="metric-hairline-sep" aria-hidden="true"></div>
+                    @endunless
+                    <div class="metric-cell">
+                        <div class="metric-icon-orb">
+                            @if($n === 1)
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                                </svg>
+                            @elseif($n === 2)
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="9" cy="7" r="4"></circle>
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                </svg>
+                            @elseif($n === 3)
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                    <circle cx="12" cy="11" r="3"></circle>
+                                </svg>
+                            @endif
+                        </div>
+                        @if(filled($texts["metric{$n}"]))<span class="metric-num-accent">{{ $texts["metric{$n}"] }}</span>@endif
+                        @if(filled($texts["metric{$n}_text"]))<span class="metric-label">{{ $texts["metric{$n}_text"] }}</span>@endif
                     </div>
-                    <span class="metric-num-accent">100%</span>
-                    <span class="metric-label">Control Operativo</span>
-                </div>
-
-                <div class="metric-hairline-sep" aria-hidden="true"></div>
-
-                {{-- Columna 2: Capital Humano --}}
-                <div class="metric-cell">
-                    <div class="metric-icon-orb">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="9" cy="7" r="4"></circle>
-                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                        </svg>
-                    </div>
-                    <span class="metric-num-accent">Planillas</span>
-                    <span class="metric-label">Capital Humano</span>
-                </div>
-
-                <div class="metric-hairline-sep" aria-hidden="true"></div>
-
-                {{-- Columna 3: Seguridad y GPS --}}
-                <div class="metric-cell">
-                    <div class="metric-icon-orb">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                            <circle cx="12" cy="11" r="3"></circle>
-                        </svg>
-                    </div>
-                    <span class="metric-num-accent">24/7</span>
-                    <span class="metric-label">Seguridad & GPS</span>
-                </div>
-
+                @endforeach
             </section>
+            @endif
 
             {{-- SECCIÓN DERECHA: Tarjeta Vertical de Login (Sin alertas inline intrusivas, diseño intacto) --}}
             <section class="monolith-card" aria-label="Formulario de inicio de sesión">
@@ -88,8 +78,8 @@
                 </div>
 
                 {{-- Título y Subtítulo Centrados con Espaciado Generoso y Holgado --}}
-                <h2 class="card-hero-title">Iniciar sesión</h2>
-                <p class="card-hero-subtitle">Ingresa tus credenciales para acceder al ERP empresarial.</p>
+                @if(filled($texts['title']))<h2 class="card-hero-title">{{ $texts['title'] }}</h2>@endif
+                @if(filled($texts['subtitle']))<p class="card-hero-subtitle">{{ $texts['subtitle'] }}</p>@endif
 
                 <form method="POST" action="{{ route('login.post') }}" novalidate id="loginForm" class="antigravity-form">
                     @csrf

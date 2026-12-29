@@ -60,10 +60,10 @@ class Branch extends Model
 
     /** Tipos de sede (branches.branch_type) */
     public const TYPES = [
-        'agency'    => 'Agencia (carga / boletería)',
-        'terminal'  => 'Terminal',
+        'agency'    => 'Local (salón / atención)',
+        'terminal'  => 'Punto de venta',
         'warehouse' => 'Almacén',
-        'workshop'  => 'Taller',
+        'workshop'  => 'Cocina / Producción',
         'corporate' => 'Corporativo',
     ];
 

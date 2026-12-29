@@ -119,9 +119,9 @@
                             <div class="d-flex align-items-start min-w-0">
                                 @php
                                     $iconMeta = match($b->branch_type ?? 'agency') {
-                                        'terminal'  => ['icon' => 'bi-bus-front-fill', 'cls' => 'branch-type-terminal'],
+                                        'terminal'  => ['icon' => 'bi-shop-window', 'cls' => 'branch-type-terminal'],
                                         'warehouse' => ['icon' => 'bi-box-seam-fill', 'cls' => 'branch-type-warehouse'],
-                                        'workshop'  => ['icon' => 'bi-tools', 'cls' => 'branch-type-workshop'],
+                                        'workshop'  => ['icon' => 'bi-fire', 'cls' => 'branch-type-workshop'],
                                         'corporate' => ['icon' => 'bi-building-fill-gear', 'cls' => 'branch-type-corporate'],
                                         default     => ['icon' => 'bi-buildings-fill', 'cls' => 'branch-type-agency'],
                                     };
@@ -140,7 +140,7 @@
                                             </span>
                                         @endif
                                         <span class="badge bg-body-secondary text-secondary" style="font-size: 0.72rem; padding: 4px 8px; border-radius: 4px;">
-                                            {{ $branchTypes[$b->branch_type] ?? 'Agencia' }}
+                                            {{ $branchTypes[$b->branch_type] ?? 'Local' }}
                                         </span>
                                         @include('partials.tenant-badge', ['tenantId' => $b->tenant_id])
                                     </div>
@@ -354,7 +354,7 @@
                                    id="m_name" 
                                    name="name" 
                                    class="form-control" 
-                                   placeholder="Ej.: Sede Principal - Trujillo, Terminal Terrestre..."
+                                   placeholder="Ej.: Sede Principal - Trujillo, Local Centro..."
                                    style="height: 40px; border-radius: 8px; font-size: 0.85rem;" 
                                    required>
                         </div>

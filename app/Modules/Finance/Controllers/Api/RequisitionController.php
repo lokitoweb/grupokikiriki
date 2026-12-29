@@ -57,7 +57,7 @@ class RequisitionController extends Controller
             'detail'         => ['required', 'string', 'min:5', 'max:1000'],
             'agency'         => [$agencies->isEmpty() ? 'nullable' : 'required', 'string', Rule::in($agencies->pluck('name')->all())],
             'delivery_place' => ['nullable', 'string', 'max:255'],
-        ], ['agency.required' => 'Elige la agencia.', 'agency.in' => 'Elige una agencia de la lista.'],
+        ], ['agency.required' => 'Elige la sede.', 'agency.in' => 'Elige una sede de la lista.'],
             ['detail' => 'la glosa', 'delivery_place' => 'el lugar de entrega']);
         $branch = $agencies->firstWhere('name', $data['agency'] ?? null);
 

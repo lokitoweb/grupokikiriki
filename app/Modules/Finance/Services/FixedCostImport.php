@@ -22,7 +22,7 @@ final class FixedCostImport
     /** Encabezado de la plantilla => campo (se reconoce por palabra clave, sin tildes) */
     public const COLUMNS = [
         'Empresa'             => ['company', ['empresa']],
-        'Agencia'             => ['branch', ['agencia', 'sede']],
+        'Sede'             => ['branch', ['agencia', 'sede']],
         'Clasificación'       => ['classification', ['clasif']],
         'Descripción'         => ['detail', ['descrip', 'detalle']],
         'Proveedor'           => ['supplier_name', ['proveedor']],
@@ -101,7 +101,7 @@ final class FixedCostImport
                 'start' => 'la fecha de inicio', 'due_day' => 'el día de vencimiento', 'installments' => 'el número de cuotas']);
             $error = match (true) {
                 $company !== '' && $match->isEmpty()  => "la empresa «{$row['company']}» no está entre tus empresas.",
-                $branch !== '' && ! $data['branch_id'] => "la agencia «{$row['branch']}» no existe en esta empresa.",
+                $branch !== '' && ! $data['branch_id'] => "la sede «{$row['branch']}» no existe en esta empresa.",
                 $validator->fails()                   => $validator->errors()->first(),
                 default                               => null,
             };

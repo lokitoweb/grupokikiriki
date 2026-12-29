@@ -211,7 +211,7 @@ class ScheduleProgrammingTest extends TestCase
         $res = $this->actingAs($this->hr)->get(route('shifts.schedule.export', ['branch_id' => $this->trujillo->id, 'month' => '2026-10']));
         $this->assertSame('attachment; filename=Programacion_Ag-Trujillo_Octubre-2026.xlsx', $res->headers->get('content-disposition'));
         $rows = $read($res);
-        $this->assertSame(['Colaborador', 'Cargo', 'Código / DNI', 'Agencia', 1], array_slice($rows[0], 0, 5));
+        $this->assertSame(['Colaborador', 'Cargo', 'Código / DNI', 'Sede', 1], array_slice($rows[0], 0, 5));
         $this->assertCount(4 + 31 + 2, $rows[0]);
         $this->assertSame(['Días programados', 'Horas'], array_slice($rows[0], -2));
 

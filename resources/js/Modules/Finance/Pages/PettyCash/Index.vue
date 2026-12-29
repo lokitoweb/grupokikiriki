@@ -174,7 +174,7 @@ async function destroy(e) {
         <header class="page-head">
             <div class="page-head-text">
                 <h1 class="page-title">Caja chica</h1>
-                <p class="page-subtitle">Ingresos y egresos por agencia, con recibo correlativo, comprobante y saldo.</p>
+                <p class="page-subtitle">Ingresos y egresos por sede, con recibo correlativo, comprobante y saldo.</p>
             </div>
             <div class="page-actions">
                 <Link href="/petty-cash-approvals" class="btn btn-light border"><i class="bi bi-check2-square me-1"></i>Importaciones</Link>
@@ -191,8 +191,8 @@ async function destroy(e) {
                     <option value="">Todas las cajas</option>
                     <option v-for="b in options.cash_boxes" :key="b" :value="b">{{ b }}</option>
                 </select>
-                <select class="form-select w-auto" :value="filters.branch || ''" aria-label="Agencia" @change="go({ branch: $event.target.value || undefined })">
-                    <option value="">Todas las agencias</option>
+                <select class="form-select w-auto" :value="filters.branch || ''" aria-label="Sede" @change="go({ branch: $event.target.value || undefined })">
+                    <option value="">Todas las sedes</option>
                     <option v-for="b in branches" :key="b.id" :value="b.id">{{ b.name }}</option>
                 </select>
                 <div class="ms-auto d-flex flex-wrap justify-content-end gap-3">
@@ -215,7 +215,7 @@ async function destroy(e) {
                 </div>
             </div>
             <div v-if="balances.length" class="surface-foot justify-content-start gap-2 flex-wrap">
-                <span class="small fw-semibold" title="Ingresos menos egresos de todos los meses">Saldo por agencia (todos los meses):</span>
+                <span class="small fw-semibold" title="Ingresos menos egresos de todos los meses">Saldo por sede (todos los meses):</span>
                 <span v-for="b in balances" :key="`${b.branch}-${b.currency}`" class="status-pill" :class="b.balance < 0 ? 'tone-rose' : 'tone-emerald'">{{ b.branch }} · {{ money(b.balance, b.currency) }}</span>
             </div>
             <div v-if="Object.keys(by_box).length > 1" class="surface-foot justify-content-start gap-2">
@@ -281,7 +281,7 @@ async function destroy(e) {
                                 <div class="form-text">Su responsable autoriza la importación; hasta entonces no suma en el saldo.</div>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label" for="pi-branch">Agencia *</label>
+                                <label class="form-label" for="pi-branch">Sede *</label>
                                 <select id="pi-branch" v-model="importForm.branch_id" class="form-select" :class="{ 'is-invalid': importForm.errors.branch_id }" @change="loadPreview(true)">
                                     <option value="" disabled>Elige…</option>
                                     <option v-for="b in branches" :key="b.id" :value="b.id">{{ b.name }}</option>
@@ -366,7 +366,7 @@ async function destroy(e) {
             <AppModal :show="showForm" :title="form.id ? 'Editar movimiento' : 'Registrar movimiento'" :subtitle="form.id ? `Recibo N.º ${String(form.receipt_number || '').padStart(5, '0')}` : 'El recibo correlativo se asigna al guardar.'" :busy="form.processing" @close="showForm = false">
                     <form id="pc-expense-form" class="row g-3" novalidate @submit.prevent="submit">
                             <div class="col-sm-6">
-                                <label class="form-label" for="pc-branch">Agencia *</label>
+                                <label class="form-label" for="pc-branch">Sede *</label>
                                 <select id="pc-branch" v-model="form.branch_id" class="form-select" :class="{ 'is-invalid': form.errors.branch_id }">
                                     <option value="" disabled>Elige…</option>
                                     <option v-for="b in branches" :key="b.id" :value="b.id">{{ b.name }}</option>

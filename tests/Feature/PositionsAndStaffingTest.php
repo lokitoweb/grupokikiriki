@@ -85,26 +85,26 @@ class PositionsAndStaffingTest extends TestCase
 
     public function test_suggested_positions_link_their_area_and_roaming(): void
     {
-        $route = Department::create(['tenant_id' => $this->acme->id, 'name' => 'Operaciones / Ruta']);
-        $this->position('Estibador');
+        $route = Department::create(['tenant_id' => $this->acme->id, 'name' => 'Delivery']);
+        $this->position('Almacenero(a)');
 
         $this->actingAs($this->admin)->get('/organization')->assertOk()
             ->assertInertia(fn ($p) => $p->where('suggestedPositions', array_column(Position::SUGGESTED, 0))->has('positions', 1));
 
-        $this->post('/organization/positions/suggested', ['names' => ['Chofer', 'Estibador', 'Atención al cliente', 'Chofer']])
+        $this->post('/organization/positions/suggested', ['names' => ['Motorizado / Delivery', 'Almacenero(a)', 'Atención al cliente', 'Motorizado / Delivery']])
             ->assertSessionHasNoErrors()->assertSessionHas('success', '2 cargos agregados.');
 
-        $driver = Position::where('name', 'Chofer')->firstOrFail();
+        $driver = Position::where('name', 'Motorizado / Delivery')->firstOrFail();
         $this->assertSame($route->id, $driver->department_id);
         $this->assertTrue($driver->is_roaming);
-        // El área "Atención al cliente / Caja" no existe en esta empresa: queda sin área
+        // El área "Salón / Atención al cliente" no existe en esta empresa: queda sin área
         $this->assertNull(Position::where('name', 'Atención al cliente')->value('department_id'));
-        $this->assertSame(1, Position::where('name', 'Estibador')->count());
+        $this->assertSame(1, Position::where('name', 'Almacenero(a)')->count());
 
         // Quien ya tenía el cargo escrito a mano queda vinculado al crearlo en el catálogo
-        $luis = $this->employeeAt($this->agency, ['position' => ' almacenero ']);
-        $this->post('/organization/positions/suggested', ['names' => ['Almacenero']])->assertSessionHasNoErrors();
-        $this->assertSame([Position::where('name', 'Almacenero')->value('id'), 'Almacenero'], [$luis->fresh()->position_id, $luis->fresh()->position]);
+        $luis = $this->employeeAt($this->agency, ['position' => ' cajero(a) ']);
+        $this->post('/organization/positions/suggested', ['names' => ['Cajero(a)']])->assertSessionHasNoErrors();
+        $this->assertSame([Position::where('name', 'Cajero(a)')->value('id'), 'Cajero(a)'], [$luis->fresh()->position_id, $luis->fresh()->position]);
 
         // Solo nombres del catálogo sugerido
         $this->post('/organization/positions/suggested', ['names' => ['Hacker']])->assertSessionHasErrors('names.0');

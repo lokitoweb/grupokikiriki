@@ -38,4 +38,28 @@ class DeveloperCreditTest extends TestCase
         auth()->logout();
         $this->get('/login')->assertDontSee('Otra Empresa');
     }
+
+    public function test_super_admin_edits_or_hides_the_login_texts(): void
+    {
+        $this->seedRoles();
+        $admin = $this->makeUser($this->makeTenant('Empresa Uno'), 'company_admin');
+        $root  = $this->makeUser(null, 'super_admin');
+        $this->get('/login')->assertSee('Sistema de Asistencias')->assertSee('© ' . date('Y'))->assertSee('Control de asistencia')->assertDontSee('Transportes');
+
+        $texts = ['footer' => 'Pollerías • {empresa}', 'metric1' => '', 'metric1_text' => '', 'subtitle' => ''];
+        $this->actingAs($root)->put('/settings/branding', ['tab' => 'marca', 'trade_name' => 'Kikiriki', 'login_texts' => $texts])->assertSessionHasNoErrors();
+        $this->get('/settings/branding')->assertOk()->assertSee('Pollerías • {empresa}');
+        $this->put('/settings/branding', ['tab' => 'marca', 'login_texts' => ['otro' => 'x']])->assertSessionHasErrors('login_texts');
+
+        // La empresa no los edita
+        $this->actingAs($admin)->put('/settings/branding', ['tab' => 'marca', 'login_texts' => ['footer' => 'Cambiado']]);
+        auth()->logout();
+        $this->get('/login')->assertSee('Pollerías • Kikiriki')->assertDontSee('Control de asistencia')->assertDontSee('Ingresa tus credenciales')
+            ->assertSee('Planillas')->assertDontSee('Cambiado')->assertDontSee('no-ribbon');
+
+        // Sin ningún dato queda solo la tarjeta
+        $this->actingAs($root)->put('/settings/branding', ['tab' => 'marca', 'login_texts' => array_fill_keys(array_keys(TenantSetting::DEFAULT_LOGIN_TEXTS), '')])->assertSessionHasNoErrors();
+        auth()->logout();
+        $this->get('/login')->assertOk()->assertSee('no-ribbon')->assertDontSee('metric-cell');
+    }
 }

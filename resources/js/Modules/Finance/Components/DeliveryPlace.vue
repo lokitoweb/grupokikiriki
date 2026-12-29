@@ -23,7 +23,7 @@ function pick(event) {
 <template>
     <div>
         <select v-if="addresses.length" :id="id" class="form-select" :class="{ 'form-select-sm': small, 'is-invalid': error && !other }" :value="other ? OTHER : place" aria-label="Lugar de entrega" @change="pick">
-            <option value="">Elige la agencia donde se entrega…</option>
+            <option value="">Elige la sede donde se entrega…</option>
             <option v-for="a in addresses" :key="a.place" :value="a.place">{{ a.place }}</option>
             <option :value="OTHER">Otra dirección…</option>
         </select>

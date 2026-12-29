@@ -250,11 +250,11 @@
                                             <div class="form-check form-switch mb-0">
                                                 <input class="form-check-input" type="checkbox" role="switch" id="modal_roaming_attendance_enabled" name="roaming_attendance_enabled" value="1">
                                                 <label class="form-check-label fw-bold" for="modal_roaming_attendance_enabled" style="color: var(--text-primary); font-size: 0.85rem;">
-                                                    Marcación itinerante (en ruta o cualquier sede)
+                                                    Marcación itinerante (en camino o cualquier sede)
                                                 </label>
                                             </div>
                                             <div class="small text-muted mt-1" style="font-size: 0.775rem;">
-                                                Apto para choferes, estibadores móviles o técnicos en campo: permite marcar asistencia sin exigir el radio geocerca de una sede fija.
+                                                Apto para repartidores, relevos o técnicos en campo: permite marcar asistencia sin exigir el radio geocerca de una sede fija.
                                             </div>
                                         </div>
                                     </div>

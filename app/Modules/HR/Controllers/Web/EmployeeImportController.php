@@ -107,7 +107,7 @@ class EmployeeImportController extends Controller
     {
         $path = tempnam(sys_get_temp_dir(), 'emp') . '.xlsx';
         SpreadsheetRows::template($path, 'Colaboradores', array_diff_key(self::COLUMNS, ['Colaborador' => 1]),
-            ['45871236', 'Ruiz Pérez', 'Ana', 'Conductora', 'ana.ruiz@correo.com', '987654321', 'Av. Larco 123, Trujillo', 1800, 'BCP', 'Ahorros', '191-12345678-0-12', 'Trujillo']);
+            ['45871236', 'Ruiz Pérez', 'Ana', 'Cajera', 'ana.ruiz@correo.com', '987654321', 'Av. Larco 123, Trujillo', 1800, 'BCP', 'Ahorros', '191-12345678-0-12', 'Trujillo']);
 
         return response()->download($path, 'plantilla-colaboradores.xlsx')->deleteFileAfterSend();
     }

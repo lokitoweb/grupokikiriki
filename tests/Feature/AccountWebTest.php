@@ -71,8 +71,8 @@ class AccountWebTest extends TestCase
     {
         $html = $this->get('/login')->assertOk()->getContent();
 
-        // Logo de la empresa arriba del formulario y el ERP en el subtítulo
-        $this->assertStringContainsString('ERP empresarial', $html);
+        // Logo de la empresa arriba del formulario y el texto editable debajo del título
+        $this->assertStringContainsString('acceder al sistema', $html);
         $logo = strpos($html, 'class="card-brand-logo"');
         $title = strpos($html, 'Iniciar sesión</h2>');
         $this->assertTrue($logo !== false && $title !== false && $logo < $title);

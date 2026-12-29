@@ -53,8 +53,8 @@
         <span class="text-body-secondary small">a</span>
         <input type="date" id="end_date" name="end_date" value="{{ $endDate }}" data-default="{{ now(tenant_timezone())->toDateString() }}" class="form-control" aria-label="Hasta" data-autosubmit data-modern-date data-icon="bi-calendar3">
     </div>
-    <select id="branch_id" name="branch_id" class="form-select w-auto" aria-label="Agencia" data-autosubmit data-modern-select data-icon="bi-geo-alt">
-        <option value="">Todas las agencias</option>
+    <select id="branch_id" name="branch_id" class="form-select w-auto" aria-label="Sede" data-autosubmit data-modern-select data-icon="bi-geo-alt">
+        <option value="">Todas las sedes</option>
         @foreach($branches as $b)
             <option value="{{ $b->id }}" @selected(request('branch_id') == $b->id)>{{ $b->name }}</option>
         @endforeach

@@ -9,7 +9,7 @@ const props = defineProps({
     shift: Object,
     profiles: { type: Object, default: () => ({}) },
     branches: { type: Array, default: () => [] },
-    colorShifts: { type: Array, default: () => [] }, // otros horarios de la empresa con su agencia y color
+    colorShifts: { type: Array, default: () => [] }, // otros horarios de la empresa con su sede y color
 });
 
 const DAYS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -113,9 +113,9 @@ function submit() {
                 </div>
                 <div class="row g-3">
                     <div class="col-12">
-                        <label for="branch_id" class="emp-form-label">Agencia / Sede *</label>
+                        <label for="branch_id" class="emp-form-label">Sede *</label>
                         <select id="branch_id" v-model.number="form.branch_id" class="form-select" :class="{ 'is-invalid': form.errors.branch_id }" required>
-                            <option :value="null" disabled>Elige la agencia del horario…</option>
+                            <option :value="null" disabled>Elige la sede del horario…</option>
                             <option v-for="b in branches" :key="b.id" :value="b.id">{{ b.name }}</option>
                         </select>
                         <div v-if="form.errors.branch_id" class="text-danger small mt-1">{{ form.errors.branch_id }}</div>

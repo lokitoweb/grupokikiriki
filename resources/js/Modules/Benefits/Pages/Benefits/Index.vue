@@ -956,7 +956,7 @@ async function destroyCategory(c) {
                                             type="text"
                                             maxlength="60"
                                             class="modern-input-control"
-                                            placeholder="Ej.: TUNESA30"
+                                            placeholder="Ej.: KIKIRIKI30"
                                         >
                                     </div>
                                 </div>

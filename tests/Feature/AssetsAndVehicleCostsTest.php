@@ -123,7 +123,7 @@ class AssetsAndVehicleCostsTest extends TestCase
         $user = $this->makeUser($acme, 'accountant');
         $all = ['tenant_id' => $acme->id];
         $supplier = Supplier::withoutGlobalScopes()->create($all + ['name' => 'Grifo Sur', 'ruc' => '20111111111']);
-        [$bus, $van] = array_map(fn ($p) => Vehicle::withoutGlobalScopes()->create($all + ['plate' => $p, 'type' => 'BUS']), ['TG-545', 'ABC-123']);
+        [$bus, $van] = array_map(fn ($p) => Vehicle::withoutGlobalScopes()->create($all + ['plate' => $p, 'type' => 'MOTO']), ['TG-545', 'ABC-123']);
         [$tire, $work] = array_map(fn ($n) => Product::withoutGlobalScopes()->create($all + ['name' => $n, 'unit' => 'UNIDAD (BIENES)']), ['LLANTA', 'ALINEAMIENTO']);
         $order = fn (int $n, array $d) => Requisition::withoutGlobalScopes()->create($d + $all + ['user_id' => $user->id, 'series' => 'TN', 'number' => $n, 'requested_at' => '2026-10-01', 'ordered_at' => '2026-10-10 15:00:00',
             'detail' => 'Orden', 'stage' => 'ordered', 'priority' => 'NORMAL', 'currency' => 'PEN', 'supplier_id' => $supplier->id, 'purchase_order_number' => "OC-{$n}"]);
@@ -176,7 +176,7 @@ class AssetsAndVehicleCostsTest extends TestCase
         FixedCost::withoutGlobalScopes()->create($t + ['classification' => 'LEASING', 'date' => '2026-03-20', 'amount' => 70, 'currency' => 'PEN', 'batch' => 2, 'installment' => 1, 'is_active' => true]);
         $pg = Requisition::withoutGlobalScopes()->create($t + ['series' => 'PG', 'number' => 1, 'requested_at' => now(), 'detail' => 'Leasing', 'stage' => 'ordered', 'currency' => 'PEN', 'classification' => 'GASTOS FIJOS', 'amount' => 800, 'fixed_cost_id' => $cost->id]);
         PaymentInstallment::withoutGlobalScopes()->create($t + ['requisition_id' => $pg->id, 'installment' => 1, 'due_date' => '2026-03-15', 'amount' => 800, 'status' => 'pending']);
-        $bus = Vehicle::withoutGlobalScopes()->create($t + ['plate' => 'TG-545', 'type' => 'BUS']);
+        $bus = Vehicle::withoutGlobalScopes()->create($t + ['plate' => 'TG-545', 'type' => 'MOTO']);
         foreach ([['EGRESO', 45, 'PEN'], ['INGRESO', 500, 'PEN'], ['EGRESO', 9, 'USD']] as $n => [$movement, $amount, $currency]) {
             PettyCashExpense::withoutGlobalScopes()->create($t + ['receipt_number' => $n + 1, 'date' => '2026-03-02', 'description' => 'x', 'document_type' => 'SIN COMPROBANTE', 'amount' => $amount,
                 'cash_box' => 'CAJA EFECTIVO', 'movement' => $movement, 'currency' => $currency, 'vehicle_id' => $bus->id]);
@@ -209,7 +209,7 @@ class AssetsAndVehicleCostsTest extends TestCase
         $this->seedRoles();
         [$acme, $other] = [$this->makeTenant('acme'), $this->makeTenant('other')];
         $branch = $this->makeBranch($acme);
-        [$mine, $foreign] = array_map(fn ($t) => Vehicle::withoutGlobalScopes()->create(['tenant_id' => $t->id, 'plate' => 'TG-545', 'type' => 'BUS']), [$acme, $other]);
+        [$mine, $foreign] = array_map(fn ($t) => Vehicle::withoutGlobalScopes()->create(['tenant_id' => $t->id, 'plate' => 'TG-545', 'type' => 'MOTO']), [$acme, $other]);
         $data = ['date' => '2026-10-15', 'description' => 'Faros', 'category' => 'FAROS', 'document_type' => 'SIN COMPROBANTE', 'amount' => 50, 'cash_box' => 'CAJA EFECTIVO', 'branch_id' => $branch->id,
             'movement' => 'EGRESO', 'expense_type' => PettyCashExpense::EXPENSE_TYPES[0], 'payment_method' => 'EFECTIVO', 'currency' => 'PEN'];
         $this->actingAs($this->makeUser($acme, 'accountant'));

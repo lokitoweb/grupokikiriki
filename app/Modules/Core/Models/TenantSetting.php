@@ -87,7 +87,23 @@ class TenantSetting extends Model
     ];
 
     /** Crédito del desarrollador: solo lo cambia el Super Admin y vale para toda la plataforma */
-    public const CREDIT_FIELDS = ['credit_label', 'credit_name', 'credit_url', 'credit_on_login', 'credit_on_panel'];
+    public const CREDIT_FIELDS = ['credit_label', 'credit_name', 'credit_url', 'credit_on_login', 'credit_on_panel', 'login_texts'];
+
+    /**
+     * Textos del inicio de sesión (Marca y app, solo el Super Admin). Lo que se deja vacío no aparece.
+     * En el pie, {empresa} y {año} se reemplazan solos.
+     */
+    public const DEFAULT_LOGIN_TEXTS = [
+        'title'        => 'Iniciar sesión',
+        'subtitle'     => 'Ingresa tus credenciales para acceder al sistema.',
+        'metric1'      => '100%',
+        'metric1_text' => 'Control de asistencia',
+        'metric2'      => 'Planillas',
+        'metric2_text' => 'Capital humano',
+        'metric3'      => '24/7',
+        'metric3_text' => 'Seguridad y GPS',
+        'footer'       => 'Sistema de Asistencias • {empresa} • © {año}',
+    ];
 
     /**
      * Fondos del login si nadie cargó los suyos. Fotos de Unsplash (licencia libre, uso
@@ -222,6 +238,7 @@ class TenantSetting extends Model
         'entry_reminder_minutes'  => 'integer',
         'exit_reminder_minutes'   => 'integer',
         'login_backgrounds'       => 'array',
+        'login_texts'             => 'array',
         'login_slide_seconds'     => 'integer',
         'credit_on_login'         => 'boolean',
         'credit_on_panel'         => 'boolean',
@@ -629,6 +646,18 @@ class TenantSetting extends Model
         return $this->{"credit_on_{$where}"} ? [
             'label' => $this->credit_label, 'name' => $this->credit_name, 'url' => $this->globalRow?->credit_url,
         ] : null;
+    }
+
+    /** @return array<string, string> Textos del login: los guardados y, si nadie los editó, los de fábrica */
+    public function loginTexts(): array
+    {
+        return array_map(strval(...), array_replace(self::DEFAULT_LOGIN_TEXTS, (array) $this->login_texts));
+    }
+
+    /** Pie del login con el nombre de la empresa y el año ya puestos; '' = no se muestra */
+    public function loginFooter(): string
+    {
+        return strtr($this->loginTexts()['footer'], ['{empresa}' => $this->tradeName(), '{año}' => date('Y')]);
     }
 
     /** Segundos que se muestra cada fondo del login (4 a 30) */

@@ -14,7 +14,7 @@
     <i class="bi bi-info-circle mt-1"></i>
     <div>
         En el panel, la persona elige la empresa en el selector de la barra superior. En cada empresa asignada hace lo mismo que su rol permite
-        en esa empresa (por ejemplo, un supervisor ve las agencias donde figura como supervisor y las que no tienen supervisor).
+        en esa empresa (por ejemplo, un supervisor ve las sedes donde figura como supervisor y las que no tienen supervisor).
         En la app móvil sigue viendo solo su empresa.
     </div>
 </div>

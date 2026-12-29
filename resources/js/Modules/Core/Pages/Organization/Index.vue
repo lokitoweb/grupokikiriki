@@ -1138,7 +1138,7 @@ const catalogDetail = (catalog, row) => {
                                                                     <i class="bi bi-person-badge text-primary small"></i>
                                                                     <span class="fw-semibold text-dark">{{ positionById.get(row.position_id)?.name ?? 'Cargo no catalogado' }}</span>
                                                                     <span v-if="positionById.get(row.position_id)?.is_roaming" class="badge bg-info-subtle text-info border border-info-subtle d-inline-flex align-items-center" style="font-size: 0.65rem; gap: 3px;">
-                                                                        <i class="bi bi-truck"></i>
+                                                                        <i class="bi bi-scooter"></i>
                                                                         <span>Itinerante</span>
                                                                     </span>
                                                                 </div>
@@ -1355,7 +1355,7 @@ const catalogDetail = (catalog, row) => {
                     </div>
                 </div>
 
-                <!-- Sugerencias Habituales (Transporte y Logística) con Separación Estructural y Márgenes Definidos -->
+                <!-- Sugerencias Habituales (Restaurantes y Pollerías) con Separación Estructural y Márgenes Definidos -->
                 <div 
                     v-if="activeCatalogTab !== 'zones' && canManage && missingSuggestions[activeCatalogTab].length" 
                     class="org-catalog-suggestions-box"
@@ -1365,7 +1365,7 @@ const catalogDetail = (catalog, row) => {
                             <div class="d-flex align-items-center justify-content-center bg-warning-subtle text-warning rounded-circle" style="width: 28px; height: 28px; flex-shrink: 0;">
                                 <i class="bi bi-lightbulb-fill" style="font-size: 0.85rem;"></i>
                             </div>
-                            <span class="org-suggestions-title">Sugerencias habituales para empresas de transporte y servicios:</span>
+                            <span class="org-suggestions-title">Sugerencias habituales para restaurantes y pollerías:</span>
                         </div>
                         <button 
                             v-if="activeCatalogTab === 'positions' && missingSuggestions.positions.length > 1" 
@@ -1410,8 +1410,8 @@ const catalogDetail = (catalog, row) => {
                                 <td class="ps-4 py-3">
                                     <div class="d-flex align-items-center gap-2 flex-wrap">
                                         <span class="fw-bold text-dark fs-6">{{ row.name }}</span>
-                                        <span v-if="row.is_roaming" class="badge bg-info-subtle text-info border border-info-subtle d-inline-flex align-items-center" style="font-size: 0.68rem; gap: 4px;" title="Permite marcar en ruta o en cualquier sede">
-                                            <i class="bi bi-truck"></i>
+                                        <span v-if="row.is_roaming" class="badge bg-info-subtle text-info border border-info-subtle d-inline-flex align-items-center" style="font-size: 0.68rem; gap: 4px;" title="Permite marcar en camino o en cualquier sede">
+                                            <i class="bi bi-scooter"></i>
                                             <span>Itinerante</span>
                                         </span>
                                         <span v-if="row.trip_control" class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle d-inline-flex align-items-center" style="font-size: 0.68rem; gap: 4px;" title="No marca: sus días trabajados salen de la Bitácora de viajes">
@@ -1561,7 +1561,7 @@ const catalogDetail = (catalog, row) => {
                                             <span class="fw-bold text-dark" style="font-size: 0.875rem;">
                                                 {{ positionById.get(p.position_id)?.name ?? 'Cargo no catalogado' }}
                                             </span>
-                                            <i v-if="positionById.get(p.position_id)?.is_roaming" class="bi bi-truck text-info ms-1" title="Cargo itinerante"></i>
+                                            <i v-if="positionById.get(p.position_id)?.is_roaming" class="bi bi-scooter text-info ms-1" title="Cargo itinerante"></i>
                                         </td>
                                         <td class="small text-muted py-2">
                                             <span class="badge bg-body-secondary text-secondary border">
@@ -1660,7 +1660,7 @@ const catalogDetail = (catalog, row) => {
                                     class="form-control" 
                                     :class="{ 'is-invalid': catalogForm.errors.name }" 
                                     :maxlength="editingCatalog === 'positions' ? 100 : 120" 
-                                    placeholder="Ej.: Operaciones, Conductor, Zona Norte..."
+                                    placeholder="Ej.: Cocina, Cajero, Zona Norte..."
                                     style="height: 40px; border-radius: 8px; font-size: 0.85rem;"
                                     required
                                 >
@@ -1747,11 +1747,11 @@ const catalogDetail = (catalog, row) => {
                                 <div class="org-modal-section-card mb-3 d-flex align-items-center justify-content-between">
                                     <div class="d-flex align-items-center" style="gap: 12px !important;">
                                         <div class="d-flex align-items-center justify-content-center bg-info-subtle text-info rounded-circle" style="width: 32px; height: 32px; flex-shrink: 0;">
-                                            <i class="bi bi-truck fs-6"></i>
+                                            <i class="bi bi-scooter fs-6"></i>
                                         </div>
                                         <div>
                                             <div class="fw-semibold text-dark small">Cargo Itinerante</div>
-                                            <div class="text-muted" style="font-size: 0.75rem;">Para choferes y despacho: permite marcar asistencia en ruta o en cualquier sede.</div>
+                                            <div class="text-muted" style="font-size: 0.75rem;">Para repartidores y relevos: permite marcar asistencia en camino o en cualquier sede.</div>
                                         </div>
                                     </div>
                                     <div class="form-check form-switch m-0 ps-3">
@@ -1767,7 +1767,7 @@ const catalogDetail = (catalog, row) => {
                                         </div>
                                         <div>
                                             <div class="fw-semibold text-dark small">Control por viajes</div>
-                                            <div class="text-muted" style="font-size: 0.75rem;">Para choferes y ayudantes: no marcan en la app, no tienen faltas ni tardanzas y sus días trabajados salen de la Bitácora de viajes.</div>
+                                            <div class="text-muted" style="font-size: 0.75rem;">Para repartidores y conductores: no marcan en la app, no tienen faltas ni tardanzas y sus días trabajados salen de la Bitácora de viajes.</div>
                                         </div>
                                     </div>
                                     <div class="form-check form-switch m-0 ps-3">
@@ -1779,7 +1779,7 @@ const catalogDetail = (catalog, row) => {
                             <!-- Documentos que pide el cargo, además de los de toda la empresa -->
                             <div v-if="editingCatalog === 'positions'" class="org-modal-section-card">
                                 <div class="fw-semibold text-dark small mb-1">Documentos que pide este cargo</div>
-                                <div class="text-muted mb-2" style="font-size: 0.75rem;">Se suman a los que pide toda la empresa (Configuración de la app). Ej.: licencia de conducir para Conductor.</div>
+                                <div class="text-muted mb-2" style="font-size: 0.75rem;">Se suman a los que pide toda la empresa (Configuración de la app). Ej.: carné de sanidad para Cocinero.</div>
                                 <div class="row g-1">
                                     <div v-for="(label, type) in documentTypes" :key="type" class="col-12 col-sm-6">
                                         <div class="form-check">

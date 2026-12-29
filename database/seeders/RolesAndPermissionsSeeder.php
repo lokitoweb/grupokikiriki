@@ -39,7 +39,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'shifts.view'            => ['Ver turnos de la empresa', 'shifts'],
         'shifts.manage'          => ['Crear y editar turnos', 'shifts'],
         'shifts.assign'          => ['Asignar turnos a colaboradores', 'shifts'],
-        'shifts.program'         => ['Programar horarios en el calendario (su agencia)', 'shifts'],
+        'shifts.program'         => ['Programar horarios en el calendario (su sede)', 'shifts'],
         'shifts.program_own'     => ['Programar su propio horario', 'shifts'],
 
         // Asistencia
@@ -55,7 +55,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'attendance.edit_own'    => ['Corregir sus propias marcaciones (con motivo)', 'attendance'],
         'attendance.contingency' => ['Activar el plan de contingencia (marcar desde Mi espacio sin la app)', 'attendance'],
         'attendance.web_punch'   => ['Marcar desde la web (Mi espacio) sin plan de contingencia', 'attendance'],
-        'attendance.trips'       => ['Registrar la bitácora de viajes de choferes (ida y vuelta)', 'attendance'],
+        'attendance.trips'       => ['Registrar la bitácora de viajes de repartidores y conductores (ida y vuelta)', 'attendance'],
 
         // Dashboard y reportes
         'dashboard.view'         => ['Ver dashboard y mapa en tiempo real', 'dashboard'],

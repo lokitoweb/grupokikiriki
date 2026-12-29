@@ -60,7 +60,7 @@ class LocalQaSeeder extends Seeder
 
         $manager = User::withoutGlobalScopes()->where('email', 'qa.gerente@tunesa.test')->first();
         Signatory::withoutGlobalScopes()->updateOrCreate(['tenant_id' => $tenant->id, 'user_id' => $manager->id], ['position' => 'Gerente general', 'can_authorize' => true, 'is_active' => true]);
-        Vehicle::withoutGlobalScopes()->firstOrCreate(['tenant_id' => $tenant->id, 'plate' => 'QA-001'], ['type' => 'BUS', 'brand' => 'Volvo', 'model' => 'B450R', 'branch_id' => $branch->id]);
+        Vehicle::withoutGlobalScopes()->firstOrCreate(['tenant_id' => $tenant->id, 'plate' => 'QA-001'], ['type' => 'MOTO', 'brand' => 'Volvo', 'model' => 'B450R', 'branch_id' => $branch->id]);
         Supplier::withoutGlobalScopes()->firstOrCreate(['tenant_id' => $tenant->id, 'ruc' => '20999999991'], ['name' => 'PROVEEDOR QA SAC', 'email' => 'proveedor.qa@tunesa.test', 'is_active' => true]);
         CompanyBankAccount::withoutGlobalScopes()->firstOrCreate(['tenant_id' => $tenant->id, 'bank' => 'BCP', 'account_number' => '191-QA-0001'], ['currency' => 'PEN', 'alias' => 'Cuenta QA', 'is_active' => true]);
     }

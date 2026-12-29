@@ -27,7 +27,7 @@ class PettyCashExpense extends Model
     /** Sin sustento: se guarda sin comprobante formal (movilidad, gastos menores) */
     public const NO_SUPPORT = 'SIN COMPROBANTE';
 
-    public const CASH_BOXES = ['CAJA EFECTIVO', 'CAJA PASAJES', 'CAJA ENCOMIENDAS', 'CAJA TOURS'];
+    public const CASH_BOXES = ['CAJA EFECTIVO', 'CAJA SALON', 'CAJA DELIVERY', 'CAJA EVENTOS'];
 
     public const MOVEMENTS = ['INGRESO', 'EGRESO'];
 

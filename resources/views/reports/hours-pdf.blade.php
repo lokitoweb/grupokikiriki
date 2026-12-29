@@ -42,7 +42,7 @@
             <th>Colaborador</th>
             <th>Cargo</th>
             <th>Documento</th>
-            <th>Agencia</th>
+            <th>Sede</th>
             <th class="num">Días prog.</th>
             <th class="num">Días trab.</th>
             <th class="num">Horas trab.</th>

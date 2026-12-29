@@ -213,6 +213,13 @@ html, body {
     pointer-events: auto;
 }
 
+/* Sin textos a la izquierda: solo la tarjeta, centrada */
+@media (min-width: 1041px) {
+    .antigravity-monolith.no-ribbon { left: -350px; }
+    .no-ribbon .glass-monolith-backdrop { clip-path: inset(0 0 0 700px round 32px); }
+    .no-ribbon .glass-monolith-outline { display: none; }
+}
+
 /* -----------------------------------------------------------------------------
  * 7. Ribbon de Métricas Ordenado (Icono Arriba, Métrica en Medio, Texto Abajo)
  * ----------------------------------------------------------------------------- */

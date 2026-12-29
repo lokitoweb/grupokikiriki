@@ -41,7 +41,7 @@ class LogisticsTraceTest extends TestCase
         $logistics = $this->makeUser($acme, 'logistics');
         $accountant = $this->makeUser($acme, 'accountant');
         $treasurer = $this->makeUser($acme, 'accountant');
-        $vehicle = Vehicle::withoutGlobalScopes()->create(['tenant_id' => $acme->id, 'plate' => 'ABC-123', 'type' => 'BUS']);
+        $vehicle = Vehicle::withoutGlobalScopes()->create(['tenant_id' => $acme->id, 'plate' => 'ABC-123', 'type' => 'MOTO']);
         $supplier = Supplier::withoutGlobalScopes()->create(['tenant_id' => $acme->id, 'name' => 'Llantas Sur', 'ruc' => '20111111111', 'email' => 'ventas@llantas.pe']);
         $account = CompanyBankAccount::withoutGlobalScopes()->create(['tenant_id' => $acme->id, 'bank' => 'BCP', 'account_number' => '191-1', 'currency' => 'PEN']);
         // La persona designada (gerente con firma) que autoriza pagos
@@ -159,8 +159,8 @@ class LogisticsTraceTest extends TestCase
         $this->seedRoles();
         $acme = $this->makeTenant('acme');
         $logistics = $this->makeUser($acme, 'logistics');
-        $this->actingAs($logistics)->post('/vehicles', ['plate' => 'AB#1', 'type' => 'BUS'])->assertSessionHasErrors('plate');
-        $this->actingAs($logistics)->post('/vehicles', ['plate' => 'abc-123', 'type' => 'BUS', 'brand' => 'Volvo'])->assertSessionHasNoErrors();
+        $this->actingAs($logistics)->post('/vehicles', ['plate' => 'AB#1', 'type' => 'MOTO'])->assertSessionHasErrors('plate');
+        $this->actingAs($logistics)->post('/vehicles', ['plate' => 'abc-123', 'type' => 'MOTO', 'brand' => 'Volvo'])->assertSessionHasNoErrors();
         $this->actingAs($logistics)->post('/vehicles', ['plate' => 'ABC-123', 'type' => 'AUTO'])->assertSessionHasErrors('plate');
         $vehicle = Vehicle::withoutGlobalScopes()->sole();
         $this->assertSame('ABC-123', $vehicle->plate);
@@ -183,7 +183,7 @@ class LogisticsTraceTest extends TestCase
         $this->seedRoles();
         $acme = $this->makeTenant('acme');
         $logistics = $this->makeUser($acme, 'logistics');
-        $this->actingAs($logistics)->post('/vehicles', ['plate' => 'XYZ-987', 'type' => 'BUS', 'brand' => 'Volvo'])->assertSessionHasNoErrors();
+        $this->actingAs($logistics)->post('/vehicles', ['plate' => 'XYZ-987', 'type' => 'MOTO', 'brand' => 'Volvo'])->assertSessionHasNoErrors();
         $old = Vehicle::withoutGlobalScopes()->sole();
         $this->delete("/vehicles/{$old->id}")->assertSessionHasNoErrors(); // sin cargas: borrado lógico
 
@@ -193,9 +193,9 @@ class LogisticsTraceTest extends TestCase
         $this->assertSame([$old->id, 'AUTO', 'Toyota', null], [$vehicle->id, $vehicle->type, $vehicle->brand, $vehicle->deleted_at]);
 
         // Editar otro con la placa de uno eliminado: mensaje claro, no 500
-        $other = Vehicle::withoutGlobalScopes()->create(['tenant_id' => $acme->id, 'plate' => 'OTR-111', 'type' => 'BUS']);
+        $other = Vehicle::withoutGlobalScopes()->create(['tenant_id' => $acme->id, 'plate' => 'OTR-111', 'type' => 'MOTO']);
         $this->delete("/vehicles/{$vehicle->id}");
-        $this->put("/vehicles/{$other->id}", ['plate' => 'XYZ-987', 'type' => 'BUS'])->assertSessionHasErrors('plate');
+        $this->put("/vehicles/{$other->id}", ['plate' => 'XYZ-987', 'type' => 'MOTO'])->assertSessionHasErrors('plate');
     }
 
     /** Aprobar y autorizar es en el sistema; en el papel firma solo el representante legal de ese día */

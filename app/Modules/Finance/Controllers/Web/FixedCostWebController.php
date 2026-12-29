@@ -48,7 +48,7 @@ class FixedCostWebController extends Controller
         $rows = $query()->with(['branch:id,name', 'companyAccount:id,bank,account_number,currency,alias', 'payment:id,fixed_cost_id,code,series,number,stage'])->orderBy('date')->orderBy('id')->get();
         if ($request->boolean('export')) {
             $path = tempnam(sys_get_temp_dir(), 'cf') . '.xlsx';
-            \App\Modules\Core\Support\SpreadsheetRows::export($path, "Costos fijos {$month}", ['Fecha', 'Agencia', 'Clasificación', 'A quién se paga', 'Detalle', 'Cuota', 'Moneda', 'Monto', 'Estado', 'Pagado el', 'Cuenta de origen', 'N.º operación'],
+            \App\Modules\Core\Support\SpreadsheetRows::export($path, "Costos fijos {$month}", ['Fecha', 'Sede', 'Clasificación', 'A quién se paga', 'Detalle', 'Cuota', 'Moneda', 'Monto', 'Estado', 'Pagado el', 'Cuenta de origen', 'N.º operación'],
                 $rows->map(fn (FixedCost $c) => [$c->date->format('d/m/Y'), $c->branch?->name, $c->classification, $c->supplier_name, $c->detail, $c->installment, $c->currency, (float) $c->amount,
                     ! $c->is_active ? 'Anulada' : ($c->paid_at ? 'Pagada' : 'Pendiente'), $c->paid_at?->format('d/m/Y'), $c->companyAccount?->label(), $c->operation_number]));
 
@@ -103,7 +103,7 @@ class FixedCostWebController extends Controller
             'installments'   => ['required', 'integer', 'min:1', 'max:60'],
         ], self::MESSAGES + ['supplier_name.required_without' => 'Elige un proveedor o escribe a quién se paga.'], [
             'classification' => 'la clasificación', 'detail' => 'el detalle', 'date' => 'la primera fecha', 'amount' => 'el monto por cuota',
-            'installments' => 'el número de cuotas', 'branch_id' => 'la agencia',
+            'installments' => 'el número de cuotas', 'branch_id' => 'la sede',
         ]);
 
         if ($data['supplier_id'] ?? null) {

@@ -178,6 +178,9 @@ class TenantSettingsService
             'remove_login_backgrounds'   => ['sometimes', 'array'],
             'remove_login_backgrounds.*' => ['string', 'max:255'],
             'login_slide_seconds'        => ['sometimes', 'nullable', 'integer', 'between:4,30'],
+            // Textos del login (solo el Super Admin, en la plataforma); vacío = no aparece
+            'login_texts'   => ['sometimes', 'array:' . implode(',', array_keys(TenantSetting::DEFAULT_LOGIN_TEXTS))],
+            'login_texts.*' => ['nullable', 'string', 'max:120'],
             // «Powered by …» (solo el Super Admin, en la plataforma: ver update())
             'credit_label'    => ['sometimes', 'nullable', 'string', 'max:40'],
             'credit_name'     => ['sometimes', 'required', 'string', 'max:60'],

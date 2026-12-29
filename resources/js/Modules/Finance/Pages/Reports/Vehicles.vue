@@ -79,7 +79,7 @@ const total = computed(() => (Object.keys(props.totals).length ? props.totals : 
                         <tr v-if="!lines.length" class="row-empty">
                             <td colspan="5">
                                 <div class="dash-empty">
-                                    <span class="dash-empty-icon"><i class="bi bi-bus-front"></i></span>
+                                    <span class="dash-empty-icon"><i class="bi bi-car-front"></i></span>
                                     <p class="dash-empty-title">Sin gastos en este mes</p>
                                     <p class="dash-empty-text">Aparecen los requerimientos, salidas de almacén, combustible y caja chica registrados con su placa.</p>
                                 </div>

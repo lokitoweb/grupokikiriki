@@ -212,7 +212,7 @@ function submit(status) {
                                             type="text"
                                             class="modern-input-control font-monospace"
                                             maxlength="60"
-                                            placeholder="Ej.: NEGREIROS20"
+                                            placeholder="Ej.: KIKIRIKI20"
                                         >
                                     </div>
                                 </div>

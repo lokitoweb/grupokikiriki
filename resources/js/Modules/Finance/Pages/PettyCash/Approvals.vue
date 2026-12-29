@@ -79,12 +79,12 @@ async function remove(a) {
             <div v-if="loadError" class="alert alert-danger small m-2 py-2">{{ loadError }}</div>
             <div class="table-responsive">
                 <table class="table data-table table-cards align-middle mb-0">
-                    <thead><tr><th>Importación</th><th>Área</th><th>Agencia y caja</th><th class="text-end">Total</th><th>Estado</th><th class="text-end"><span class="visually-hidden">Acciones</span></th></tr></thead>
+                    <thead><tr><th>Importación</th><th>Área</th><th>Sede y caja</th><th class="text-end">Total</th><th>Estado</th><th class="text-end"><span class="visually-hidden">Acciones</span></th></tr></thead>
                     <tbody>
                         <tr v-for="b in batches.data" :key="b.id">
                             <td data-label="Importación" class="cell-main"><div class="min-w-0"><div class="cell-title text-truncate">{{ b.file || 'Excel' }}</div><div class="cell-sub">{{ b.created_by }} · {{ b.created_at }}</div></div></td>
                             <td data-label="Área">{{ b.department || '—' }}</td>
-                            <td data-label="Agencia y caja">{{ b.branch || '—' }}<div class="cell-sub">{{ b.cash_box }}</div></td>
+                            <td data-label="Sede y caja">{{ b.branch || '—' }}<div class="cell-sub">{{ b.cash_box }}</div></td>
                             <td data-label="Total" class="text-end text-nowrap"><span class="cell-amount">{{ money(b.total) }}</span><div class="cell-sub">{{ b.count }} gasto(s)</div></td>
                             <td data-label="Estado">
                                 <span class="status-pill" :class="TONE[b.status]">{{ statuses[b.status] }}</span>

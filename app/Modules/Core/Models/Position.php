@@ -20,26 +20,27 @@ class Position extends Model
     use BelongsToTenant;
 
     /**
-     * Cargos habituales en transporte y logística: [nombre, área sugerida, itinerante].
+     * Cargos habituales en restaurantes y pollerías: [nombre, área sugerida, itinerante].
      * El área se vincula solo si existe en la empresa con ese nombre.
      */
     public const SUGGESTED = [
-        ['Jefe de agencia', 'Administración', false],
-        ['Supervisor de sede', 'Operaciones / Ruta', false],
-        ['Coordinador de operaciones', 'Operaciones / Ruta', false],
-        ['Atención al cliente', 'Atención al cliente / Caja', false],
-        ['Cajero(a)', 'Atención al cliente / Caja', false],
-        ['Boletero(a)', 'Atención al cliente / Caja', false],
-        ['Almacenero', 'Almacén y estiba', false],
-        ['Estibador', 'Almacén y estiba', false],
-        ['Despachador', 'Almacén y estiba', false],
-        ['Chofer', 'Operaciones / Ruta', true],
-        ['Ayudante de reparto', 'Operaciones / Ruta', true],
-        ['Motorizado / Courier', 'Operaciones / Ruta', true],
-        ['Mecánico', 'Mantenimiento', false],
-        ['Agente de seguridad', 'Seguridad', false],
-        ['Personal de limpieza', 'Limpieza', false],
+        ['Administrador(a) de local', 'Administración', false],
+        ['Supervisor(a) de sede', 'Administración', false],
         ['Asistente administrativo', 'Administración', false],
+        ['Jefe(a) de cocina', 'Cocina', false],
+        ['Cocinero(a)', 'Cocina', false],
+        ['Hornero / Pollero', 'Cocina', false],
+        ['Parrillero(a)', 'Cocina', false],
+        ['Ayudante de cocina', 'Cocina', false],
+        ['Mozo(a)', 'Salón / Atención al cliente', false],
+        ['Anfitrión(a)', 'Salón / Atención al cliente', false],
+        ['Atención al cliente', 'Salón / Atención al cliente', false],
+        ['Cajero(a)', 'Caja', false],
+        ['Motorizado / Delivery', 'Delivery', true],
+        ['Almacenero(a)', 'Almacén', false],
+        ['Personal de limpieza', 'Limpieza', false],
+        ['Técnico de mantenimiento', 'Mantenimiento', false],
+        ['Agente de seguridad', 'Seguridad', false],
     ];
 
     protected $fillable = ['tenant_id', 'department_id', 'name', 'code', 'description', 'is_roaming', 'trip_control', 'is_active', 'required_documents'];

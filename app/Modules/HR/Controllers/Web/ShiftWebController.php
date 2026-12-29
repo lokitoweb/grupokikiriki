@@ -74,7 +74,7 @@ class ShiftWebController extends Controller
     private static function colorTakenIn(?int $branchId, string $color, ?int $except = null): ?string
     {
         if (! $branchId) {
-            return null; // sin agencia válida, la regla de branch_id ya responde
+            return null; // sin sede válida, la regla de branch_id ya responde
         }
 
         return Shift::whereRaw('UPPER(color) = ?', [strtoupper($color)])
@@ -266,7 +266,7 @@ class ShiftWebController extends Controller
             'color'                  => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/', function (string $attr, mixed $value, \Closure $fail) use ($request, $shift) {
                 $taken = self::colorTakenIn($request->integer('branch_id') ?: null, (string) $value, $shift?->id);
                 if ($taken) {
-                    $fail("En esta agencia ese color ya lo usa el horario «{$taken}». Elige otro.");
+                    $fail("En esta sede ese color ya lo usa el horario «{$taken}». Elige otro.");
                 }
             }],
             'is_active'            => ['nullable', 'boolean'],

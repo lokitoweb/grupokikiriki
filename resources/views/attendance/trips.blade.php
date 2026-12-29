@@ -72,7 +72,7 @@
                                 @error('vehicle_plate')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                             <div class="col-6">
-                                <label for="branch_id" class="form-label small fw-semibold">Agencia</label>
+                                <label for="branch_id" class="form-label small fw-semibold">Sede</label>
                                 <select id="branch_id" name="branch_id" class="form-select">
                                     <option value="">—</option>
                                     @foreach($branches as $b)

@@ -18,7 +18,7 @@ const { ask } = useConfirm();
 const { ensureTenant } = useTenantPicker();
 const search = ref(props.filters.search || '');
 const showForm = ref(false);
-const blank = () => ({ id: null, plate: '', brand: '', model: '', type: 'BUS', branch_id: '', is_active: true, soat_expires_at: '', technical_review_expires_at: '' });
+const blank = () => ({ id: null, plate: '', brand: '', model: '', type: 'MOTO', branch_id: '', is_active: true, soat_expires_at: '', technical_review_expires_at: '' });
 const form = useForm(blank());
 
 let timer = null;
@@ -60,7 +60,7 @@ const fmtDate = (iso) => (iso ? iso.split('-').reverse().join('/') : 'Sin fecha'
         <header class="page-head">
             <div class="page-head-text">
                 <h1 class="page-title">Vehículos</h1>
-                <p class="page-subtitle">Flota de la empresa: se usa en requerimientos, almacén y combustible.</p>
+                <p class="page-subtitle">Vehículos y motos de la empresa: se usa en requerimientos, almacén y combustible.</p>
             </div>
             <div class="page-actions">
                 <button type="button" class="btn btn-primary" @click="openCreate"><i class="bi bi-plus-lg me-1"></i>Registrar vehículo</button>
@@ -81,7 +81,7 @@ const fmtDate = (iso) => (iso ? iso.split('-').reverse().join('/') : 'Sin fecha'
                         <tr v-for="v in vehicles.data" :key="v.id" :class="{ 'is-muted': !v.is_active }">
                             <td data-label="Placa" class="cell-main">
                                 <div class="d-flex align-items-center gap-2">
-                                    <span class="list-plain-icon"><i class="bi bi-bus-front"></i></span>
+                                    <span class="list-plain-icon"><i class="bi bi-car-front"></i></span>
                                     <div class="min-w-0">
                                         <div class="cell-title font-monospace">{{ v.plate }}</div>
                                         <span v-if="!v.is_active" class="status-pill tone-neutral">Inactivo</span>
@@ -103,9 +103,9 @@ const fmtDate = (iso) => (iso ? iso.split('-').reverse().join('/') : 'Sin fecha'
                         <tr v-if="!vehicles.data.length" class="row-empty">
                             <td colspan="7">
                                 <div class="dash-empty">
-                                    <span class="dash-empty-icon"><i class="bi bi-bus-front"></i></span>
+                                    <span class="dash-empty-icon"><i class="bi bi-car-front"></i></span>
                                     <p class="dash-empty-title">{{ filters.search ? 'Ningún vehículo coincide con la búsqueda' : 'No hay vehículos registrados' }}</p>
-                                    <p class="dash-empty-text">Registra la flota para usarla en requerimientos, almacén y combustible.</p>
+                                    <p class="dash-empty-text">Registra los vehículos para usarla en requerimientos, almacén y combustible.</p>
                                 </div>
                             </td>
                         </tr>

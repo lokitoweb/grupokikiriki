@@ -55,16 +55,16 @@ class PettyCashImportTest extends TestCase
             ->assertSessionHasErrors('file');
         $this->assertSame(1, PettyCashExpense::withoutGlobalScopes()->count());
 
-        $this->actingAs($accountant)->post('/petty-cash/import', ['cash_box' => 'CAJA PASAJES', 'branch_id' => $branch->id, 'file' => $this->xlsx($good)])
+        $this->actingAs($accountant)->post('/petty-cash/import', ['cash_box' => 'CAJA SALON', 'branch_id' => $branch->id, 'file' => $this->xlsx($good)])
             ->assertSessionHasNoErrors()->assertSessionHas('success', '2 gastos importados (recibos N.º 8 al 9). Nadie está designado para autorizarlos: asigna un responsable en Autorizar caja chica.');
 
         $rows = PettyCashExpense::withoutGlobalScopes()->where('receipt_number', '>', 7)->orderBy('receipt_number')->get();
-        $this->assertSame(['2026-10-15', 'BOLETA', '20123456789', 'LIBRERÍA SUR SAC', 'ADMINISTRACIÓN', '45.50', 'CAJA PASAJES'],
+        $this->assertSame(['2026-10-15', 'BOLETA', '20123456789', 'LIBRERÍA SUR SAC', 'ADMINISTRACIÓN', '45.50', 'CAJA SALON'],
             [$rows[0]->date->toDateString(), $rows[0]->document_type, $rows[0]->ruc, $rows[0]->beneficiary, $rows[0]->category, $rows[0]->amount, $rows[0]->cash_box]);
         $this->assertSame(['2026-10-15', null, 'Taxi Pérez', '1200.00'], [$rows[1]->date->toDateString(), $rows[1]->ruc, $rows[1]->beneficiary, $rows[1]->amount]);
 
         // El mismo archivo otra vez: duplicado
-        $this->actingAs($accountant)->post('/petty-cash/import', ['cash_box' => 'CAJA PASAJES', 'branch_id' => $branch->id, 'file' => $this->xlsx($good)])->assertSessionHasErrors('file');
+        $this->actingAs($accountant)->post('/petty-cash/import', ['cash_box' => 'CAJA SALON', 'branch_id' => $branch->id, 'file' => $this->xlsx($good)])->assertSessionHasErrors('file');
 
         // Importar Archivo (Fcaja_chica): # Registros, Total, Válidos y No válidos antes de procesar; no guarda nada
         $before = PettyCashExpense::withoutGlobalScopes()->count();
@@ -76,7 +76,7 @@ class PettyCashImportTest extends TestCase
 
         // Plantilla y permisos
         $this->actingAs($accountant)->get('/petty-cash/template')->assertOk()->assertDownload('plantilla-caja-chica.xlsx');
-        $this->actingAs($this->makeUser($acme, 'logistics'))->post('/petty-cash/import', ['cash_box' => 'CAJA PASAJES', 'branch_id' => $branch->id, 'file' => $this->xlsx($good)])->assertForbidden();
+        $this->actingAs($this->makeUser($acme, 'logistics'))->post('/petty-cash/import', ['cash_box' => 'CAJA SALON', 'branch_id' => $branch->id, 'file' => $this->xlsx($good)])->assertForbidden();
     }
 
     public function test_imports_the_legacy_caja_chica_template_of_the_desktop_erp(): void

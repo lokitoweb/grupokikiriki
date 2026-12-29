@@ -18,7 +18,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
  */
 class CalendarExporter
 {
-    private const LEAD = ['Código', 'Colaborador', 'Agencia', 'Cargo'];
+    private const LEAD = ['Código', 'Colaborador', 'Sede', 'Cargo'];
 
     /** Totales antes y después de las horas por semana (una columna por semana de lunes a domingo, CalendarFilters::weeks) */
     private const TOTALS = ['Faltas', 'Tardanzas', 'Tardanza', 'Justificadas', 'Observadas'];

@@ -22,7 +22,7 @@ const props = defineProps({
 
 // Filtro por perfil de personal (administrativo, ventas…): '' = todos
 const profileFilter = ref('');
-const branchFilter = ref('');   // '' = todas, 'none' = sin agencia, o id
+const branchFilter = ref('');   // '' = todas, 'none' = sin sede, o id
 const search = ref('');
 const matchesProfile = (s, key) => !key || (key === 'none' ? !s.profile : s.profile === key);
 const matchesRest = (s) => {
@@ -274,7 +274,7 @@ async function destroy(shift) {
             <div class="page-head-text">
                 <h1 class="page-title">Horarios</h1>
                 <p class="page-subtitle">
-                    Horarios fijos y rotativos de cada agencia, con su color y tolerancia. Los colaboradores se programan en
+                    Horarios fijos y rotativos de cada sede, con su color y tolerancia. Los colaboradores se programan en
                     <a href="/shifts/schedule">Programación de horarios</a>.
                 </p>
             </div>
@@ -290,10 +290,10 @@ async function destroy(shift) {
                     <i class="bi bi-search" aria-hidden="true"></i>
                     <input v-model="search" type="search" class="form-control" placeholder="Buscar por nombre o código…" aria-label="Buscar horario">
                 </div>
-                <select v-model="branchFilter" class="form-select w-auto" aria-label="Filtrar por agencia">
-                    <option value="">Todas las agencias</option>
+                <select v-model="branchFilter" class="form-select w-auto" aria-label="Filtrar por sede">
+                    <option value="">Todas las sedes</option>
                     <option v-for="b in branches" :key="b.id" :value="String(b.id)">{{ b.name }}</option>
-                    <option value="none">Sin agencia asignada</option>
+                    <option value="none">Sin sede asignada</option>
                 </select>
                 <div v-if="Object.keys(profiles).length" class="seg-tabs" role="tablist" aria-label="Filtrar por perfil">
                     <button v-for="o in profileOptions" :key="o.key" type="button" role="tab" class="seg-tab" :class="{ 'is-active': profileFilter === o.key }"
@@ -328,7 +328,7 @@ async function destroy(shift) {
                                             <span class="cell-title text-truncate">{{ shift.name }}</span>
                                             <span v-if="shift.code" class="status-pill tone-neutral font-monospace">{{ shift.code }}</span>
                                         </div>
-                                        <div class="cell-sub text-truncate"><i class="bi bi-geo-alt me-1"></i>{{ shift.branch || 'Todas las agencias (sin agencia asignada)' }}</div>
+                                        <div class="cell-sub text-truncate"><i class="bi bi-geo-alt me-1"></i>{{ shift.branch || 'Todas las sedes (sin sede asignada)' }}</div>
                                         <div v-if="shift.tenant_id" class="mt-1"><TenantBadge :tenant-id="shift.tenant_id" /></div>
                                     </div>
                                 </div>
@@ -442,13 +442,13 @@ async function destroy(shift) {
                                     </div>
                                     <div class="row g-3">
                                         <div class="col-12">
-                                            <label for="shift_branch" class="form-label fw-semibold small text-dark mb-1.5">Agencia / Sede <span class="text-danger">*</span></label>
+                                            <label for="shift_branch" class="form-label fw-semibold small text-dark mb-1.5">Sede <span class="text-danger">*</span></label>
                                             <select id="shift_branch" v-model.number="shiftForm.branch_id" class="form-select" :class="{ 'is-invalid': shiftForm.errors.branch_id }" required style="border-radius: 8px; height: 42px;">
-                                                <option :value="null" disabled>Elige la agencia del horario…</option>
+                                                <option :value="null" disabled>Elige la sede del horario…</option>
                                                 <option v-for="b in branches" :key="b.id" :value="b.id">{{ b.name }}</option>
                                             </select>
                                             <div v-if="shiftForm.errors.branch_id" class="invalid-feedback">{{ shiftForm.errors.branch_id }}</div>
-                                            <div v-else class="form-text">En la programación, este horario solo se ofrece para esta agencia.</div>
+                                            <div v-else class="form-text">En la programación, este horario solo se ofrece para esta sede.</div>
                                         </div>
                                         <div class="col-12 col-md-7">
                                             <label for="shift_name" class="form-label fw-semibold small text-dark mb-1.5">Nombre del turno <span class="text-danger">*</span></label>
@@ -477,7 +477,7 @@ async function destroy(shift) {
                                             <button v-for="c in PRESET_COLORS" :key="c" type="button" role="radio"
                                                     class="shift-swatch" :class="{ 'is-selected': shiftForm.color?.toUpperCase() === c, 'is-taken': colorTaken(c) }"
                                                     :style="{ '--swatch': c }" :disabled="!!colorTaken(c)" :aria-checked="shiftForm.color?.toUpperCase() === c"
-                                                    :title="colorTaken(c) ? `En esta agencia lo usa «${colorTaken(c)}»` : 'Disponible'" @click="pickColor(c)">
+                                                    :title="colorTaken(c) ? `En esta sede lo usa «${colorTaken(c)}»` : 'Disponible'" @click="pickColor(c)">
                                                 <i v-if="colorTaken(c)" class="bi bi-lock-fill"></i>
                                                 <i v-else-if="shiftForm.color?.toUpperCase() === c" class="bi bi-check-lg"></i>
                                             </button>
@@ -488,9 +488,9 @@ async function destroy(shift) {
                                         </div>
                                     </div>
                                     <div v-if="shiftForm.errors.color" class="small text-danger mt-2"><i class="bi bi-exclamation-circle me-1"></i>{{ shiftForm.errors.color }}</div>
-                                    <div v-else-if="colorTaken(shiftForm.color)" class="small text-danger mt-2"><i class="bi bi-exclamation-circle me-1"></i>En esta agencia ese color ya lo usa «{{ colorTaken(shiftForm.color) }}». Elige otro.</div>
-                                    <div v-else-if="!shiftForm.branch_id" class="small text-secondary mt-2"><i class="bi bi-geo-alt me-1"></i>Elige la agencia para ver qué colores ya usa.</div>
-                                    <div v-else class="small text-secondary mt-2"><i class="bi bi-lock me-1"></i>Los colores con candado ya los usa otro horario de esta agencia.</div>
+                                    <div v-else-if="colorTaken(shiftForm.color)" class="small text-danger mt-2"><i class="bi bi-exclamation-circle me-1"></i>En esta sede ese color ya lo usa «{{ colorTaken(shiftForm.color) }}». Elige otro.</div>
+                                    <div v-else-if="!shiftForm.branch_id" class="small text-secondary mt-2"><i class="bi bi-geo-alt me-1"></i>Elige la sede para ver qué colores ya usa.</div>
+                                    <div v-else class="small text-secondary mt-2"><i class="bi bi-lock me-1"></i>Los colores con candado ya los usa otro horario de esta sede.</div>
                                 </div>
 
                                 <div class="emp-section-card">

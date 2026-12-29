@@ -39,7 +39,7 @@ const state = reactive({
     grid: JSON.parse(JSON.stringify(props.grid || {})),
     holidays: { ...(props.holidays || {}) },
     deadline: props.deadline,
-    shifts: [...props.shifts], // cambian con la agencia (vienen también en la recarga)
+    shifts: [...props.shifts], // cambian con la sede (vienen también en la recarga)
 });
 const loading = ref(false);
 
@@ -343,10 +343,10 @@ async function repeat() {
         <header class="page-head">
             <div class="page-head-text"><h1 class="page-title">Programación de horarios</h1>
             <p class="page-subtitle">
-                Elige la agencia y el horario, y marca los días que asiste cada colaborador. Al guardar, lo programado se ve al instante en la app; los días sin programar siguen con su asignación semanal.
+                Elige la sede y el horario, y marca los días que asiste cada colaborador. Al guardar, lo programado se ve al instante en la app; los días sin programar siguen con su asignación semanal.
             </p></div>
             <div class="page-actions">
-                <button type="button" class="btn btn-light border" :disabled="!state.branchId || loading" title="Descarga lo que ves: agencia, mes y cargos filtrados" @click="exportExcel">
+                <button type="button" class="btn btn-light border" :disabled="!state.branchId || loading" title="Descarga lo que ves: sede, mes y cargos filtrados" @click="exportExcel">
                     <i class="bi bi-file-earmark-spreadsheet me-1"></i>Exportar a Excel
                 </button>
             </div>
@@ -371,12 +371,12 @@ async function repeat() {
         <div class="emp-table-card shadow-sm mb-3 sched-card">
             <div class="sched-toolbar">
                 <div class="sched-field">
-                    <label for="sched-branch" class="sched-label">Agencia <span class="text-danger">*</span></label>
+                    <label for="sched-branch" class="sched-label">Sede <span class="text-danger">*</span></label>
                     <div class="sched-select">
                         <i class="bi bi-geo-alt"></i>
-                        <select id="sched-branch" v-model.number="state.branchId" class="form-select" aria-label="Agencia" required
+                        <select id="sched-branch" v-model.number="state.branchId" class="form-select" aria-label="Sede" required
                             :class="{ 'is-invalid': !state.branchId }" @change="load({ branch_id: state.branchId })">
-                            <option :value="null" disabled>Elige la agencia…</option>
+                            <option :value="null" disabled>Elige la sede…</option>
                             <option v-for="b in branches" :key="b.id" :value="b.id">{{ b.name }}</option>
                         </select>
                     </div>
@@ -443,18 +443,18 @@ async function repeat() {
                     title="Al guardar quedan como vacaciones aprobadas a tu nombre y se descuentan del saldo" @click="brush = VACATION">
                     <span class="sched-dot" style="background: #7c3aed"></span><span class="fw-semibold">Vacaciones</span>
                 </button>
-                <span v-if="!state.shifts.length" class="small text-body-secondary">Esta agencia aún no tiene horarios. Créalos en <a href="/shifts">Horarios</a>.</span>
+                <span v-if="!state.shifts.length" class="small text-body-secondary">Esta sede aún no tiene horarios. Créalos en <a href="/shifts">Horarios</a>.</span>
                 <span class="sched-hint d-none d-xl-inline"><i class="bi bi-hand-index me-1"></i>Clic o arrastra · clic en el número del día marca a los seleccionados</span>
             </div>
 
             <div v-if="!branches.length && noBranchesHint" class="text-center py-5 px-3" role="status">
                 <i class="bi bi-person-badge fs-3 d-block mb-2 text-warning"></i>
-                <p class="fw-semibold mb-1">No tienes agencias para programar</p>
+                <p class="fw-semibold mb-1">No tienes sedes para programar</p>
                 <p class="text-body-secondary small mb-0 mx-auto" style="max-width: 520px;">{{ noBranchesHint }}</p>
             </div>
             <div v-else-if="!state.branchId" class="text-center text-body-secondary py-5">
                 <i class="bi bi-geo-alt fs-3 d-block mb-2"></i>
-                Elige la agencia para ver y programar a sus colaboradores.
+                Elige la sede para ver y programar a sus colaboradores.
             </div>
             <div v-else class="sched-scroll" :class="{ 'sk-loading': loading }" @mouseleave="stopPaint">
                 <table class="table table-sm mb-0 sched-table" style="user-select: none;">
@@ -506,11 +506,11 @@ async function repeat() {
                             </td>
                         </tr>
                         <tr v-if="!state.people.length">
-                            <td :colspan="days.length + 1" class="text-center text-muted py-5">No hay colaboradores activos asignados a esta agencia.</td>
+                            <td :colspan="days.length + 1" class="text-center text-muted py-5">No hay colaboradores activos asignados a esta sede.</td>
                         </tr>
                         <tr v-else-if="!visiblePeople.length">
                             <td :colspan="days.length + 1" class="text-center text-muted py-5">
-                                Sin colaboradores con {{ positionFilter.length > 1 ? 'esos cargos' : 'ese cargo' }} en esta agencia.
+                                Sin colaboradores con {{ positionFilter.length > 1 ? 'esos cargos' : 'ese cargo' }} en esta sede.
                                 <button type="button" class="btn btn-sm btn-link" @click="clearPositionFilter">Ver todos</button>
                             </td>
                         </tr>

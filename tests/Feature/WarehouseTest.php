@@ -75,7 +75,7 @@ class WarehouseTest extends TestCase
         $this->branch = $this->makeBranch($acme);
         [$logistics, $ana, $outsider, $otherLogistics] = [$this->makeUser($acme, 'logistics'), $this->makeUser($acme, 'employee'), $this->makeUser($other, 'employee'), $this->makeUser($other, 'logistics')];
         $area = Department::withoutGlobalScopes()->create(['tenant_id' => $acme->id, 'name' => 'Operaciones', 'is_active' => true]);
-        $vehicle = Vehicle::withoutGlobalScopes()->create(['tenant_id' => $acme->id, 'plate' => 'TG-545', 'type' => 'BUS']);
+        $vehicle = Vehicle::withoutGlobalScopes()->create(['tenant_id' => $acme->id, 'plate' => 'TG-545', 'type' => 'MOTO']);
         $this->actingAs($logistics)->post('/inventory/entries', $this->entry(['ruc' => '20111111111', 'supplier_name' => 'Cómputo SAC',
             'items' => [['product' => 'Laptop', 'quantity' => 2, 'unit_cost' => 1000, 'brand' => 'HP', 'model' => 'G9', 'sku' => 'LT-1', 'serials' => ['A1', 'A2']]]]))->assertSessionHasNoErrors();
         $this->post('/inventory/entries', $this->entry(['with_invoice' => false, 'reference' => 'Saldo inicial', 'items' => [['product' => 'Laptop', 'quantity' => 1, 'unit_cost' => 1000]]]))->assertSessionHasNoErrors();

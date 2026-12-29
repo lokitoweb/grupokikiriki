@@ -14,7 +14,7 @@ const props = defineProps({
 const fmt = (iso) => iso.split('-').reverse().join('/');
 const when = (d) => (d < 0 ? `Venció hace ${-d} día${d === -1 ? '' : 's'}` : d === 0 ? 'Vence hoy' : d === 1 ? 'Vence mañana' : `En ${d} días`);
 const tone = (d) => (d < 0 ? 'tone-rose' : d <= 7 ? 'tone-amber' : 'tone-neutral');
-const icons = { document: 'bi-file-earmark-medical', contract: 'bi-file-earmark-text', training: 'bi-mortarboard', vehicle: 'bi-bus-front' };
+const icons = { document: 'bi-file-earmark-medical', contract: 'bi-file-earmark-text', training: 'bi-mortarboard', vehicle: 'bi-car-front' };
 
 function go(params) {
     router.get('/expirations', { days: props.filters.days, kind: props.filters.kind || undefined, ...params }, { preserveState: true, replace: true, preserveScroll: true });

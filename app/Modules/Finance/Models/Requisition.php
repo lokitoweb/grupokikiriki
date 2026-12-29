@@ -69,7 +69,7 @@ class Requisition extends Model
     public const PAYMENT_TERMS = ['CONTADO', 'CREDITO'];
     public const PAYMENT_METHODS = ['TRANSFERENCIA', 'EFECTIVO', 'DEPOSITO', 'YAPE', 'TARJETA'];
     public const PRIORITIES = ['NORMAL', 'INTERMEDIO', 'ALTO'];
-    public const PAYMENT_ORIGINS = ['TRANSFERENCIA', 'CAJA EFECTIVO', 'CAJA PASAJES', 'CAJA ENCOMIENDAS', 'CAJA TOURS', 'OTROS'];
+    public const PAYMENT_ORIGINS = ['TRANSFERENCIA', 'CAJA EFECTIVO', 'CAJA SALON', 'CAJA DELIVERY', 'CAJA EVENTOS', 'OTROS'];
 
     protected $fillable = [
         'tenant_id', 'series', 'number', 'code', 'year', 'is_express', 'requested_at', 'detail', 'detail_format', 'area', 'position', 'requested_by', 'user_id', 'requester_id', 'email', 'plate', 'km',

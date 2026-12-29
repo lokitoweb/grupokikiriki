@@ -124,8 +124,8 @@ const filtered = () => props.filters.search || props.filters.stage || props.filt
                     <option value="payment">Honorarios, seguros y RR. HH.</option>
                     <option value="direct">Pago directo (PG)</option>
                 </select>
-                <select v-if="agencies.length" class="form-select w-auto" :value="filters.agency || ''" aria-label="Agencia" @change="go({ agency: $event.target.value || undefined })">
-                    <option value="">Todas las agencias</option>
+                <select v-if="agencies.length" class="form-select w-auto" :value="filters.agency || ''" aria-label="Sede" @change="go({ agency: $event.target.value || undefined })">
+                    <option value="">Todas las sedes</option>
                     <option v-for="a in agencies" :key="a" :value="a">{{ a }}</option>
                 </select>
             </div>

@@ -16,10 +16,10 @@ class Department extends Model
 {
     use BelongsToTenant;
 
-    /** Áreas sugeridas al crear la primera vez (empresas de transporte y logística) */
+    /** Áreas sugeridas al crear la primera vez (restaurantes y pollerías) */
     public const SUGGESTED = [
-        'Operaciones / Ruta', 'Atención al cliente / Caja', 'Almacén y estiba', 'Seguridad',
-        'Mantenimiento', 'Limpieza', 'Administración',
+        'Cocina', 'Salón / Atención al cliente', 'Caja', 'Delivery', 'Almacén',
+        'Administración', 'Limpieza', 'Mantenimiento', 'Seguridad',
     ];
 
     protected $fillable = ['tenant_id', 'name', 'code', 'head_id', 'is_active'];

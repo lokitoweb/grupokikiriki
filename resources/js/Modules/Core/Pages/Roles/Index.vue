@@ -200,7 +200,7 @@ async function reset() {
             <form id="new-role-form" class="row g-3" @submit.prevent="createRole">
                 <div class="col-12">
                     <label class="form-label" for="new-role-name">Nombre</label>
-                    <input id="new-role-name" v-model="newRole.name" class="form-control" :class="{ 'is-invalid': newRole.errors.name }" maxlength="60" placeholder="Ej.: Jefe de flota" required />
+                    <input id="new-role-name" v-model="newRole.name" class="form-control" :class="{ 'is-invalid': newRole.errors.name }" maxlength="60" placeholder="Ej.: Jefe de local" required />
                     <div class="invalid-feedback">{{ newRole.errors.name }}</div>
                 </div>
                 <div class="col-12">

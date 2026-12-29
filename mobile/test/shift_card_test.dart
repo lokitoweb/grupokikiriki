@@ -64,7 +64,7 @@ void main() {
 
     testWidgets('sin agencia ni nombre: no deja huecos ni puntos sueltos', (tester) async {
       await _pump(tester, _day(name: null, branch: null));
-      expect(find.text('Agencia asignada'), findsOneWidget);
+      expect(find.text('Sede asignada'), findsOneWidget);
       await _pump(tester, _day(name: 'Administrativo', branch: null));
       expect(find.text('Administrativo'), findsOneWidget);
     });

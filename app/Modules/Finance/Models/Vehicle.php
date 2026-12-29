@@ -13,7 +13,7 @@ class Vehicle extends Model
 {
     use BelongsToTenant, SoftDeletes;
 
-    public const TYPES = ['BUS', 'CAMIONETA', 'AUTO', 'OTRO'];
+    public const TYPES = ['MOTO', 'AUTO', 'CAMIONETA', 'OTRO'];
 
     protected $fillable = ['tenant_id', 'plate', 'brand', 'model', 'type', 'branch_id', 'is_active', 'soat_expires_at', 'technical_review_expires_at'];
 

@@ -207,7 +207,7 @@ class AttendanceCalendarTest extends TestCase
         $file = $response->baseResponse->getFile()->getPathname();
         $sheet = IOFactory::load($file)->getSheet(0);
 
-        $this->assertSame(['Código', 'Colaborador', 'Agencia', 'Cargo'], [$sheet->getCell('A1')->getValue(), $sheet->getCell('B1')->getValue(), $sheet->getCell('C1')->getValue(), $sheet->getCell('D1')->getValue()]);
+        $this->assertSame(['Código', 'Colaborador', 'Sede', 'Cargo'], [$sheet->getCell('A1')->getValue(), $sheet->getCell('B1')->getValue(), $sheet->getCell('C1')->getValue(), $sheet->getCell('D1')->getValue()]);
         $this->assertSame('Quispe, Rosa', $sheet->getCell('B2')->getValue());
         $this->assertSame($this->branch->name, $sheet->getCell('C2')->getValue());
         $this->assertSame('X 2', $sheet->getCell('F1')->getValue());

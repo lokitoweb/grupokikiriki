@@ -78,7 +78,7 @@ class PettyCashWebController extends Controller
             // fuera obligatoria va aparte como «Sin agencia»: así la suma de los saldos cuadra con los movimientos
             'balances'   => PettyCashExpense::counted()->toBase()
                 ->selectRaw('branch_id, currency, ' . PettyCashExpense::balanceSql() . ' as balance')->groupBy('branch_id', 'currency')->get()
-                ->map(fn ($b) => ['branch' => $b->branch_id ? $branches->firstWhere('id', $b->branch_id)?->name : 'Sin agencia', 'currency' => $b->currency, 'balance' => round((float) $b->balance, 2)])->values(),
+                ->map(fn ($b) => ['branch' => $b->branch_id ? $branches->firstWhere('id', $b->branch_id)?->name : 'Sin sede', 'currency' => $b->currency, 'balance' => round((float) $b->balance, 2)])->values(),
             'filters'    => ['month' => $month, 'box' => $box, 'branch' => $branchId],
             'options'    => ['document_types' => PettyCashExpense::DOCUMENT_TYPES, 'cash_boxes' => PettyCashExpense::CASH_BOXES, 'no_support' => PettyCashExpense::NO_SUPPORT,
                 'movements' => PettyCashExpense::MOVEMENTS, 'expense_types' => PettyCashExpense::EXPENSE_TYPES, 'payment_methods' => PettyCashExpense::PAYMENT_METHODS,
@@ -129,7 +129,7 @@ class PettyCashWebController extends Controller
         // Lo que el responsable autorizó no cambia de monto, agencia ni caja después
         if ($expense->petty_cash_batch_id && $expense->review_status === 'authorized'
             && (clone $expense)->fill(array_intersect_key($data, array_flip(['amount', 'currency', 'movement', 'branch_id', 'cash_box'])))->isDirty()) {
-            throw ValidationException::withMessages(['amount' => 'Este gasto ya fue autorizado: su monto, moneda, movimiento, agencia y caja no se cambian.']);
+            throw ValidationException::withMessages(['amount' => 'Este gasto ya fue autorizado: su monto, moneda, movimiento, sede y caja no se cambian.']);
         }
         if ($request->hasFile('voucher')) {
             if ($expense->voucher_path) {
@@ -252,7 +252,7 @@ class PettyCashWebController extends Controller
             'department_id' => [Rule::requiredIf(fn () => Department::where('is_active', true)->exists()), 'nullable', Rule::exists('departments', 'id')->where('tenant_id', current_tenant_id_or_null())],
             // Lo elegido en la revisión: {"responsibles": {nombre: id | "externo"}, "concepts": {concepto: tipo de gasto}}
             'choices'  => ['nullable', 'json', 'max:60000'],
-        ], ['file.mimes' => 'Sube la plantilla en Excel (.xlsx, .xls) o CSV.'], ['file' => 'el archivo', 'cash_box' => 'la caja', 'branch_id' => 'la agencia', 'billed_tenant_id' => 'la empresa facturada', 'department_id' => 'el área']);
+        ], ['file.mimes' => 'Sube la plantilla en Excel (.xlsx, .xls) o CSV.'], ['file' => 'el archivo', 'cash_box' => 'la caja', 'branch_id' => 'la sede', 'billed_tenant_id' => 'la empresa facturada', 'department_id' => 'el área']);
 
         try {
             $rows = PettyCashImport::rows($request->file('file')->getRealPath());
@@ -450,7 +450,7 @@ class PettyCashWebController extends Controller
             'document_number.required' => 'Con sustento, indica el número del comprobante.',
             'ruc.regex'                => 'El DNI tiene 8 dígitos y el RUC 11.',
             'employee_id.required'     => 'Elige al colaborador.',
-        ], $names + ['branch_id' => 'la agencia', 'movement' => 'el movimiento', 'expense_type' => 'el tipo de gasto', 'category' => 'el concepto',
+        ], $names + ['branch_id' => 'la sede', 'movement' => 'el movimiento', 'expense_type' => 'el tipo de gasto', 'category' => 'el concepto',
             'payment_method' => 'el medio de pago', 'currency' => 'la moneda', 'document_number' => 'el número de comprobante', 'ruc' => 'el DNI o RUC',
             'employee_id' => 'el colaborador', 'authorized_by_id' => 'quién autoriza', 'responsible_id' => 'el responsable', 'billed_tenant_id' => 'la empresa facturada', 'vehicle_id' => 'la placa']);
 

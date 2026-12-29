@@ -63,7 +63,7 @@ class RequisitionsScreen extends ConsumerWidget {
                     EmptyView(
                       icon: Icons.shopping_cart_outlined,
                       message: canCreate
-                          ? 'Aún no tienes requerimientos.\nToca "Nuevo" para pedir lo que necesita tu agencia.'
+                          ? 'Aún no tienes requerimientos.\nToca "Nuevo" para pedir lo que necesita tu sede.'
                           : 'Aún no tienes requerimientos.',
                     ),
                   ])

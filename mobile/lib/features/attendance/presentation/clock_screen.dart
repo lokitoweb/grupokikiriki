@@ -711,8 +711,8 @@ class _ClockScreenState extends ConsumerState<ClockScreen> {
         Icons.my_location_rounded,
         'Verificando tu ubicación',
         usesSelfie
-            ? 'Confirmamos que estás en tu agencia y abrimos la cámara.'
-            : 'Confirmamos que estás en tu agencia.',
+            ? 'Confirmamos que estás en tu sede y abrimos la cámara.'
+            : 'Confirmamos que estás en tu sede.',
       );
     }
 
@@ -746,7 +746,7 @@ class _ClockScreenState extends ConsumerState<ClockScreen> {
     }
 
     if (!hasShot && branchesLoading) {
-      return const _Status(_Tone.busy, Icons.storefront_outlined, 'Verificando tu agencia', 'Un momento…');
+      return const _Status(_Tone.busy, Icons.storefront_outlined, 'Verificando tu sede', 'Un momento…');
     }
 
     if (hasShot && (_shotLocating || _detectingFace)) {

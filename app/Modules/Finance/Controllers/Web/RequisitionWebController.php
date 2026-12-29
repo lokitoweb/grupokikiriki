@@ -868,7 +868,7 @@ class RequisitionWebController extends Controller
     public function itemsTemplate(): \Symfony\Component\HttpFoundation\BinaryFileResponse
     {
         $path = tempnam(sys_get_temp_dir(), 'rqi') . '.xlsx';
-        \App\Modules\Core\Support\SpreadsheetRows::template($path, 'Ítems', self::ITEM_COLUMNS, ['Llanta 295/80 R22.5', 4, 'UNIDAD (BIENES)', 'Desgaste']);
+        \App\Modules\Core\Support\SpreadsheetRows::template($path, 'Ítems', self::ITEM_COLUMNS, ['Bandeja de acero inoxidable', 4, 'UNIDAD (BIENES)', 'Desgaste']);
 
         return response()->download($path, 'plantilla-items-requerimiento.xlsx')->deleteFileAfterSend();
     }
@@ -1086,8 +1086,8 @@ class RequisitionWebController extends Controller
             'amount.lt'          => "El Express es para gastos menores a S/ {$limit}; usa un requerimiento normal.",
             'area.required_without'         => 'Elige el colaborador que lo pide.',
             'requested_by.required_without' => 'Elige el colaborador que lo pide.',
-            'agency.required'    => 'Elige la agencia.',
-            'agency.in'          => filled($r?->agency) ? 'La agencia no se cambia: el número ya lleva su serie.' : 'Elige una agencia de la lista.',
+            'agency.required'    => 'Elige la sede.',
+            'agency.in'          => filled($r?->agency) ? 'La sede no se cambia: el número ya lleva su serie.' : 'Elige una sede de la lista.',
         ] + self::ITEM_MESSAGES, [
             'requested_at' => 'la fecha', 'detail' => 'la glosa', 'requested_by' => 'el colaborador', 'area' => 'el área', 'classification' => 'la clasificación',
             'priority' => 'la prioridad', 'supplier_id' => 'a quién se paga', 'payment_due_date' => 'la fecha de pago', 'payment_method' => 'el medio de pago',

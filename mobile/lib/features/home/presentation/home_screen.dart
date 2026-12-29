@@ -434,7 +434,7 @@ class ShiftCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    works ? (details!.isEmpty ? 'Agencia asignada' : details) : 'Día libre o sin horario asignado para hoy.',
+                    works ? (details!.isEmpty ? 'Sede asignada' : details) : 'Día libre o sin horario asignado para hoy.',
                     key: const Key('shift-details'),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,

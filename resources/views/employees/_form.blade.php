@@ -172,7 +172,7 @@
                         </select>
                         @error('scope_branch_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
-                    <div class="col-12"><div id="scope_help" class="form-text mt-0">El alcance limita lo que ve en el panel (supervisores zonales y administradores de agencia). No aplica al rol Empleado.</div></div>
+                    <div class="col-12"><div id="scope_help" class="form-text mt-0">El alcance limita lo que ve en el panel (supervisores zonales y administradores de sede). No aplica al rol Empleado.</div></div>
                 @endif
             </div>
         </section>
@@ -282,7 +282,7 @@
                     <input class="form-check-input" type="checkbox" role="switch" id="roaming_attendance_enabled" name="roaming_attendance_enabled" value="1" @checked($val('roaming_attendance_enabled'))>
                     <label class="form-check-label fw-semibold" for="roaming_attendance_enabled">Marcación itinerante</label>
                 </div>
-                <div class="form-text mt-0">Choferes, relevos y técnicos: marcan en cualquier sede o en ruta, sin la geocerca de su sede.</div>
+                <div class="form-text mt-0">Repartidores, relevos y técnicos: marcan en cualquier sede o en camino, sin la geocerca de su sede.</div>
             </div>
             <div class="emp-edit-body emp-edit-divider">
                 <label for="shift_id" class="form-label">{{ $editing ? 'Turno actual' : 'Turno inicial' }}</label>

@@ -88,7 +88,7 @@ class _RequisitionFormState extends ConsumerState<_RequisitionForm> {
               child: Column(children: [
                 for (final (label, value) in [
                   ('Empresa', o.company),
-                  if (o.agencies.length == 1) ('Agencia', _agency?.name),
+                  if (o.agencies.length == 1) ('Sede', _agency?.name),
                   ('Colaborador', o.name),
                   ('Correo', o.email),
                   ('Cargo', o.position),
@@ -114,7 +114,7 @@ class _RequisitionFormState extends ConsumerState<_RequisitionForm> {
               key: const Key('requisition-agency'),
               initialValue: _agency,
               isExpanded: true,
-              decoration: InputDecoration(labelText: 'Agencia', errorText: _error?.fieldError('agency')),
+              decoration: InputDecoration(labelText: 'Sede', errorText: _error?.fieldError('agency')),
               items: [
                 for (final a in o.agencies) DropdownMenuItem(value: a, child: Text(a.name, overflow: TextOverflow.ellipsis)),
               ],
@@ -146,7 +146,7 @@ class _RequisitionFormState extends ConsumerState<_RequisitionForm> {
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
               labelText: '¿Qué necesitas?',
-              hintText: 'Ej.: 4 llantas para el bus ABC-123',
+              hintText: 'Ej.: 2 cajas de aceite para la cocina',
               alignLabelWithHint: true,
               errorText: _error?.fieldError('detail'),
             ),

@@ -287,6 +287,35 @@
                         </div>
                     </div>
 
+                    {{-- Textos del inicio de sesión: valen para toda la plataforma, solo el Super Admin --}}
+                    @if(auth()->user()->isSuperAdmin() && $isGlobal && $has('login_texts'))
+                        @php $loginTexts = array_replace($effective->loginTexts(), (array) old('login_texts', [])); @endphp
+                        <div class="card border-0 shadow-sm branding-card">
+                            <div class="card-header border-0 bg-transparent pt-3 pb-2 px-3">
+                                <h2 class="h6 fw-bold mb-0 text-primary-emphasis">Textos del inicio de sesión</h2>
+                                <small class="settings-helper-text">Cambia lo que quieras. Lo que dejes vacío no aparece.</small>
+                            </div>
+                            <div class="card-body p-3 pt-1">
+                                <div class="row g-3">
+                                    @foreach([
+                                        'title' => ['Título', 'col-sm-4'], 'subtitle' => ['Texto debajo del título', 'col-sm-8'],
+                                        'metric1' => ['Dato 1', 'col-4'], 'metric1_text' => ['Texto del dato 1', 'col-8'],
+                                        'metric2' => ['Dato 2', 'col-4'], 'metric2_text' => ['Texto del dato 2', 'col-8'],
+                                        'metric3' => ['Dato 3', 'col-4'], 'metric3_text' => ['Texto del dato 3', 'col-8'],
+                                        'footer' => ['Texto al pie de la página', 'col-12'],
+                                    ] as $key => [$label, $col])
+                                        <div class="{{ $col }}">
+                                            <label for="login_texts_{{ $key }}" class="form-label small fw-semibold text-body mb-1">{{ $label }}</label>
+                                            <input type="text" id="login_texts_{{ $key }}" name="login_texts[{{ $key }}]" maxlength="120" value="{{ $loginTexts[$key] }}" class="form-control form-control-sm @error("login_texts.{$key}") is-invalid @enderror">
+                                            @error("login_texts.{$key}")<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                        </div>
+                                    @endforeach
+                                    <div class="col-12"><small class="settings-helper-text d-block">En el pie, <code>{empresa}</code> pone el nombre comercial y <code>{año}</code> el año actual.</small></div>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
                     {{-- Créditos del desarrollador («Powered by …»): valen para toda la plataforma, solo el Super Admin --}}
                     @if(auth()->user()->isSuperAdmin() && $has('credit_name'))
                         <div class="card border-0 shadow-sm branding-card">
@@ -651,7 +680,7 @@
                             @endif
                             @if ($has('trip_work_days'))
                                 <div class="mt-3 pt-3 border-top">
-                                    <div class="fw-semibold small mb-1">Choferes (cargos con «Control por viajes»)</div>
+                                    <div class="fw-semibold small mb-1">Repartidores y conductores (cargos con «Control por viajes»)</div>
                                     <div class="form-text small mb-2">No marcan en la app ni tienen faltas ni tardanzas: sus días trabajados salen de la Bitácora de viajes y se comparan con estos días del mes.</div>
                                     <div class="row g-3">
                                         @foreach (['trip_work_days' => ['Días de trabajo al mes', 'bi-signpost-split'], 'trip_rest_days' => ['Días de descanso al mes', 'bi-moon-stars']] as $field => [$text, $icon])

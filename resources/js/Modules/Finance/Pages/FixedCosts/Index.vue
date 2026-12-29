@@ -220,7 +220,7 @@ const isOverdue = (c) => c.is_active && !c.paid_at && c.date < props.today;
                     </select>
                 </div>
                 <div v-if="branches.length" class="col-12">
-                    <label class="form-label" for="fc-branch">Agencia</label>
+                    <label class="form-label" for="fc-branch">Sede</label>
                     <select id="fc-branch" v-model="form.branch_id" class="form-select" :class="{ 'is-invalid': form.errors.branch_id }">
                         <option value="">— Toda la empresa —</option>
                         <option v-for="b in branches" :key="b.id" :value="b.id">{{ b.name }}</option>
@@ -297,7 +297,7 @@ const isOverdue = (c) => c.is_active && !c.paid_at && c.date < props.today;
                     <p v-if="preview.others" class="small text-body-secondary mb-2">{{ preview.others }} fila(s) son de otra empresa y aquí no se importan: sube el mismo archivo en esa empresa.</p>
                     <div class="table-responsive surface" style="max-height: 300px">
                         <table class="table table-sm data-table small mb-0 align-middle">
-                            <thead><tr><th>Fila</th><th>Costo</th><th>Agencia</th><th>Primera y última cuota</th><th class="text-end">Cuotas</th><th class="text-end">Monto por cuota</th></tr></thead>
+                            <thead><tr><th>Fila</th><th>Costo</th><th>Sede</th><th>Primera y última cuota</th><th class="text-end">Cuotas</th><th class="text-end">Monto por cuota</th></tr></thead>
                             <tbody>
                                 <tr v-for="r in preview.rows" :key="r.line" :class="{ 'is-overdue': r.error }">
                                     <td>{{ r.line }}</td>

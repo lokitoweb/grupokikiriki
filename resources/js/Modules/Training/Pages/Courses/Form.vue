@@ -792,7 +792,7 @@ function submit(status) {
                                 class="form-control form-control-sm" 
                                 style="height: 38px; border-radius: 8px;"
                                 list="positions" 
-                                placeholder="Ej.: Chofer, Almacenero, Prevencionista SST..." 
+                                placeholder="Ej.: Cocinero, Cajero, Prevencionista SST..." 
                                 maxlength="150" 
                                 aria-label="Cargo"
                             >
