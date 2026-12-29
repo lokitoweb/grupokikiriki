@@ -91,10 +91,11 @@ class TenantSetting extends Model
 
     /**
      * Fondos del login si nadie cargó los suyos. Fotos de Unsplash (licencia libre, uso
-     * comercial sin atribución): QVVHV24DA_o, URcajvag5PY, pt0nGH-NvoA, fllxjm9v_eE.
+     * comercial sin atribución): images.unsplash.com/photo-… 1797398202580,
+     * 1576704546872, 1797674974701, 1578425570221 y 1777502286570.
      */
     public const DEFAULT_LOGIN_BACKGROUNDS = [
-        'img/antigravity-bg.jpg', 'img/login/oficina-2.webp', 'img/login/oficina-3.webp', 'img/login/oficina-4.webp', 'img/login/oficina-5.webp',
+        'img/login/restaurante-1.webp', 'img/login/restaurante-2.webp', 'img/login/restaurante-3.webp', 'img/login/restaurante-4.webp', 'img/login/restaurante-5.webp',
     ];
 
     /** Máximo de fondos del login por plataforma o empresa */

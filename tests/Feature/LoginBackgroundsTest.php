@@ -24,8 +24,8 @@ class LoginBackgroundsTest extends TestCase
     public function test_login_uses_the_included_backgrounds_until_some_are_uploaded(): void
     {
         $this->get('/login')->assertOk()
-            ->assertSee('img/antigravity-bg.jpg', false)
-            ->assertSee('img/login/oficina-5.webp', false)
+            ->assertSee('img/login/restaurante-1.webp', false)
+            ->assertSee('img/login/restaurante-5.webp', false)
             ->assertSee('data-seconds="8"', false);
     }
 
@@ -52,7 +52,7 @@ class LoginBackgroundsTest extends TestCase
 
         auth()->logout();
         $this->get('/login')->assertOk()->assertSee($paths[0], false)->assertSee('data-seconds="12"', false)
-            ->assertDontSee('img/login/oficina-5.webp', false);
+            ->assertDontSee('img/login/restaurante-5.webp', false);
 
         // Una empresa sin fondos propios usa los de la plataforma
         $acme = TenantSetting::forTenant($this->makeTenant('acme'));
