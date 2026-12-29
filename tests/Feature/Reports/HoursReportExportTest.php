@@ -70,7 +70,8 @@ class HoursReportExportTest extends TestCase
     private function pdfText(string $pdf): string
     {
         $text = '';
-        preg_match_all('/stream\r?\n(.*?)\r?\nendstream/s', $pdf, $m);
+        // Sin \r? antes de endstream: si lo comprimido termina en 0x0D se perdía ese byte y fallaba al azar
+        preg_match_all('/stream\r?\n(.*?)\nendstream/s', $pdf, $m);
         foreach ($m[1] as $stream) {
             $text .= @gzuncompress($stream) ?: $stream;
         }
