@@ -642,7 +642,7 @@ class TenantSetting extends Model
     /** Logo del login y del arranque de la app, aparte del logo del panel */
     public function appLogoUrl(): string
     {
-        return self::publicUrl($this->app_logo_path) ?? asset('img/app-logo.webp');
+        return self::publicUrl($this->app_logo_path) ?? asset('img/app-logo.webp') . '?v=2';
     }
 
     public function splashUrl(): ?string

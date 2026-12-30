@@ -77,7 +77,7 @@ class AccountWebTest extends TestCase
         $title = strpos($html, 'Iniciar sesión</h2>');
         $this->assertTrue($logo !== false && $title !== false && $logo < $title);
         // El mismo logo del inicio de sesión de la app
-        $this->assertStringContainsString('img/app-logo.webp" alt=', $html);
+        $this->assertStringContainsString('img/app-logo.webp?v=2" alt=', $html);
         // Sin CDN: Bootstrap e íconos se sirven desde el propio servidor
         $this->assertStringNotContainsString('cdn.jsdelivr.net', $html);
         $this->assertStringContainsString('vendor/bootstrap/bootstrap.min.css', $html);

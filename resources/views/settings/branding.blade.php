@@ -167,7 +167,7 @@
                                         <div class="col">
                                             <input type="radio" class="btn-check" name="login_design" id="login_design_{{ $design }}" value="{{ $design }}" @checked(old('login_design', $effective->loginDesign()) === $design)>
                                             <label class="btn btn-outline-primary w-100 h-100 p-2" for="login_design_{{ $design }}">
-                                                <img src="{{ asset("img/app-login/{$design}.webp") }}" alt="" width="240" height="519" loading="lazy" class="img-fluid rounded-2 d-block mx-auto mb-2" style="max-height: 260px; width: auto;">
+                                                <img src="{{ asset("img/app-login/{$design}.webp") }}?v=2" alt="" width="240" height="520" loading="lazy" class="img-fluid rounded-2 d-block mx-auto mb-2" style="max-height: 260px; width: auto;">
                                                 <span class="small fw-semibold">{{ $name }}</span>
                                             </label>
                                         </div>
