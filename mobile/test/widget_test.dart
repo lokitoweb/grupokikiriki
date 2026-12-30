@@ -1,10 +1,14 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tunesa_mobile/app.dart';
 import 'package:tunesa_mobile/core/providers.dart';
 import 'package:tunesa_mobile/core/widgets/brand_logo.dart';
+import 'package:tunesa_mobile/features/auth/presentation/login_designs.dart';
 import 'package:tunesa_mobile/features/auth/data/auth_repository.dart';
 import 'package:tunesa_mobile/features/auth/presentation/auth_controller.dart';
 
@@ -32,6 +36,16 @@ Future<void> _pumpApp(WidgetTester tester, Map<String, Object> prefsValues, {Lis
 }
 
 void main() {
+  // Letra real de Android: la de prueba es mucho más ancha y parte los textos en dos líneas
+  setUpAll(() async {
+    final fonts = '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
+    final roboto = FontLoader('Roboto');
+    for (final name in ['regular', 'medium', 'bold']) {
+      roboto.addFont(File('$fonts/roboto-$name.ttf').readAsBytes().then(ByteData.sublistView));
+    }
+    await roboto.load();
+  });
+
   testWidgets('sin empresa conocida muestra el login directo, sin pedir código de empresa', (tester) async {
     await _pumpApp(tester, {});
     expect(find.text('Ingresar'), findsOneWidget);
@@ -50,6 +64,39 @@ void main() {
     expect(find.text('Empresa Demo SAC'), findsNothing);
     expect(find.text('Entrar con otra empresa'), findsNothing);
   });
+
+  for (final design in LoginDesign.values) {
+    testWidgets('el login ${design.name} entra completo, sin deslizar, en cualquier celular', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      // Barra de estado y botones del sistema, como en un celular real
+      tester.view.padding = tester.view.viewPadding = const FakeViewPadding(top: 30, bottom: 48);
+      addTearDown(tester.view.reset);
+      tester.view.physicalSize = const Size(360, 780);
+      await _pumpApp(tester, {
+        'tenant_slug': 'x',
+        'tenant_branding': '{"slug":"x","company_name":"X","login_design":"${design.name}"}',
+      });
+      for (final size in const [Size(320, 568), Size(360, 640), Size(360, 740), Size(360, 780), Size(412, 915), Size(430, 932), Size(800, 1280)]) {
+        for (final scale in [1.0, 1.15]) {
+          tester.view.physicalSize = size;
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          await tester.pumpAndSettle();
+          final reason = '${design.name} $size letra $scale';
+          expect(tester.state<ScrollableState>(find.byType(Scrollable).first).position.maxScrollExtent, 0, reason: reason);
+          expect(tester.getRect(find.byType(LoginButton)).bottom, lessThanOrEqualTo(size.height - 48), reason: reason);
+          expect(tester.getRect(find.byType(BrandLogo)).bottom, lessThan(tester.getRect(find.text('¡Bienvenido!')).top), reason: reason);
+          expect(tester.getSize(find.byType(BrandLogo)).height, greaterThan(48), reason: reason);
+        }
+      }
+      // Con el teclado abierto se desliza hasta el botón, sin errores de dibujo
+      tester.view.physicalSize = const Size(360, 780);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 320);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Ingresar'));
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('el login valida el formulario antes de llamar a la API', (tester) async {
     await _pumpApp(tester, {

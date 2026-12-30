@@ -10,14 +10,17 @@ import 'package:flutter/services.dart';
 /// íconos del sistema en el contraste que le corresponde. También respeta los
 /// costados (teléfono en horizontal con la barra a un lado).
 class SystemBarsInset extends StatelessWidget {
-  const SystemBarsInset({super.key, required this.child});
+  const SystemBarsInset({super.key, required this.child, this.color});
 
   final Widget child;
+
+  /// Color de la franja; sin él, el de la barra inferior de la app.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final band = theme.navigationBarTheme.backgroundColor ?? theme.colorScheme.surface;
+    final band = color ?? theme.navigationBarTheme.backgroundColor ?? theme.colorScheme.surface;
     final darkBand = ThemeData.estimateBrightnessForColor(band) == Brightness.dark;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(

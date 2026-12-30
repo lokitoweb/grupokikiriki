@@ -82,21 +82,13 @@ class LoginLayout extends StatelessWidget {
   /// Foto de «Restaurante» y «Diagonal» (primer fondo del inicio de sesión de Marca y app).
   final String? photoUrl;
 
+  /// Alto mínimo de la cabecera, sin la barra de estado: si ni así entra (teclado, letra muy grande) se desliza.
+  static const _minHeader = 116.0;
+
   @override
   Widget build(BuildContext context) {
-    final media = MediaQuery.of(context);
-    // Alto de la pantalla completa: con el teclado abierto la cabecera no se encoge, se desplaza
-    final tall = media.size.height;
-    final header = ((tall * (tall < 700 ? 0.42 : 0.52)).clamp(235.0, 470.0) + media.padding.top).roundToDouble();
-    final theme = Theme.of(context);
-    // Alto que queda para el logo, sin la barra de estado ni la figura de abajo
-    final free = header - media.padding.top;
-    final logo = switch (design) {
-      LoginDesign.noche => free * 0.76,
-      LoginDesign.llamas => free * 0.66,
-      LoginDesign.clasico => free * 0.42,
-      _ => free * 0.7,
-    };
+    final padding = MediaQuery.paddingOf(context);
+    final painter = _DesignPainter(design, (red: red, gold: Theme.of(context).colorScheme.secondary), padding.top);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -104,36 +96,37 @@ class LoginLayout extends StatelessWidget {
         body: LayoutBuilder(
           builder: (context, box) => Stack(
             children: [
-              if (design.dark) Positioned.fill(child: CustomPaint(painter: _DesignPainter(design, (red: red, gold: theme.colorScheme.secondary), media.padding.top))),
+              if (design.dark) Positioned.fill(child: CustomPaint(painter: painter)),
+              // El formulario ocupa lo suyo y la cabecera, todo lo que queda: entra exacto en cualquier celular
               SingleChildScrollView(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: box.maxHeight),
-                  child: Column(
-                    children: [
-                      SizedBox(
-                        height: header,
-                        width: double.infinity,
-                        child: Stack(
-                          children: [
-                            if (_photo) Positioned.fill(child: _Photo(url: photoUrl)),
-                            if (!design.dark)
-                              Positioned.fill(child: CustomPaint(painter: _DesignPainter(design, (red: red, gold: theme.colorScheme.secondary), media.padding.top))),
-                            Positioned(
-                              top: media.padding.top + free * (design == LoginDesign.clasico ? 0.36 : 0.06),
-                              left: 24,
-                              right: 24,
-                              child: Center(child: _logo(logo)),
+                  child: IntrinsicHeight(
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(minHeight: _minHeader + padding.top),
+                            child: Stack(
+                              children: [
+                                if (_photo) Positioned.fill(child: _Photo(url: photoUrl)),
+                                if (!design.dark) Positioned.fill(child: CustomPaint(painter: painter)),
+                                Positioned.fill(
+                                  top: padding.top,
+                                  left: 24,
+                                  right: 24,
+                                  child: LayoutBuilder(builder: (context, free) => _logo(free.maxHeight)),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
-                      ),
-                      Center(
-                        child: ConstrainedBox(
+                        ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 440),
-                          child: Padding(padding: EdgeInsets.fromLTRB(26, 12, 26, 26 + media.padding.bottom), child: form),
+                          child: Padding(padding: EdgeInsets.fromLTRB(26, 12, 26, 24 + padding.bottom), child: form),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -146,14 +139,20 @@ class LoginLayout extends StatelessWidget {
 
   bool get _photo => design == LoginDesign.restaurante || design == LoginDesign.diagonal;
 
-  Widget _logo(double height) => design == LoginDesign.clasico
-      // Dentro del círculo blanco que dibuja _DesignPainter
-      ? SizedBox.square(
-          dimension: height,
-          child: BrandLogo(height: height, login: true),
-        )
-      : BrandLogo(height: height, login: true);
-
+  /// Logo en el lugar que le deja la figura de cada diseño; [free] = alto de la cabecera sin la barra de estado.
+  Widget _logo(double free) {
+    final (top, share) = switch (design) {
+      LoginDesign.noche => (0.06, 0.84),
+      LoginDesign.llamas => (0.05, 0.68),
+      LoginDesign.clasico => (0.36, 0.42), // dentro del círculo blanco que dibuja _DesignPainter
+      LoginDesign.diagonal => (0.05, 0.7),
+      _ => (0.06, 0.8),
+    };
+    return Padding(
+      padding: EdgeInsets.only(top: free * top, bottom: free * (1 - top - share)),
+      child: BrandLogo(height: free * share, login: true),
+    );
+  }
 }
 
 /// Botón principal con degradado de la marca.
