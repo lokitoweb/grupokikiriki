@@ -878,6 +878,7 @@ final class Labels
             'manager'       => ['Gerencia', 'primary'],
             'accountant'    => ['Contabilidad', 'info'],
             'logistics'     => ['Logística', 'info'],
+            'treasury'      => ['Tesorería', 'info'],
             'supervisor'    => ['Supervisor', 'secondary'],
             'employee'      => ['Colaborador', 'light'],
         ],
