@@ -642,7 +642,9 @@ class TenantSetting extends Model
     /** Logo del login y del arranque de la app, aparte del logo del panel */
     public function appLogoUrl(): string
     {
-        return self::publicUrl($this->app_logo_path) ?? asset('img/app-logo.webp') . '?v=2';
+        return self::publicUrl($this->app_logo_path)
+            // Huella del archivo en la dirección: al cambiarlo, ni Cloudflare ni los celulares siguen con el anterior
+            ?? asset('img/app-logo.webp') . '?v=' . substr((string) md5_file(public_path('img/app-logo.webp')), 0, 8);
     }
 
     public function splashUrl(): ?string

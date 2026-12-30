@@ -182,12 +182,12 @@ class WhiteLabelSettingsTest extends TestCase
         $this->assertSame([256, 256], array_slice(getimagesize(Storage::disk('public')->path($row->favicon_path)), 0, 2));
 
         // El logo de la app va aparte: subirlo no cambia el del panel, y quitarlo vuelve al incluido
-        $this->assertStringEndsWith('/img/app-logo.webp?v=2', $branding()['app_logo_url']);
+        $this->assertStringContainsString('/img/app-logo.webp?v=', $branding()['app_logo_url']);
         $this->put('/settings/branding', ['app_logo' => UploadedFile::fake()->image('app.png', 300, 300)])->assertSessionHasNoErrors();
         $this->assertStringEndsWith(TenantSetting::rowFor(null)->app_logo_path, $branding()['app_logo_url']);
         $this->assertNull($branding()['logo_url']);
         $this->put('/settings/branding', ['remove_app_logo' => '1'])->assertSessionHasNoErrors();
-        $this->assertStringEndsWith('/img/app-logo.webp?v=2', $branding()['app_logo_url']);
+        $this->assertStringContainsString('/img/app-logo.webp?v=', $branding()['app_logo_url']);
 
         // Diseño y textos del login de la app: se eligen en el panel y viajan en la configuración
         $this->assertSame(['noche', '¡Bienvenido!'], [$branding()['login_design'], $branding()['login_title']]);
