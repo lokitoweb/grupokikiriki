@@ -182,8 +182,9 @@ jobs:
           cd build/publish
           jq -n --arg v "$VERSION" --argjson code "$((2000 + APP_BUILD_NUMBER))" \
             --arg a "app-$VERSION-arm64.apk" --arg as "$(sha256sum "app-$VERSION-arm64.apk" | cut -d' ' -f1)" \
+            --arg icon "$(cat ../icon_url)" \
             --arg u "app-$VERSION-universal.apk" --arg us "$(sha256sum "app-$VERSION-universal.apk" | cut -d' ' -f1)" \
-            '{version: $v, version_code: $code, files: {"arm64-v8a": {name: $a, sha256: $as}, universal: {name: $u, sha256: $us}}}' > update.json
+            '{version: $v, version_code: $code, icon_url: $icon, files: {"arm64-v8a": {name: $a, sha256: $as}, universal: {name: $u, sha256: $us}}}' > update.json
           cat update.json
           # Para Google Play y para leer errores (el servidor solo descarga los APK de update.json)
           cp ../dist/*.aab "app-$VERSION-googleplay.aab" 2>/dev/null || true

@@ -14,6 +14,9 @@ class AppTheme {
   static const Color defaultPrimary = Color(0xFF3C729E); // azul por defecto; en pantalla manda el color de Marca y app
   static const Color defaultSecondary = Color(0xFF00A0D0);
 
+  /// Rojo del login y del arranque mientras no llega el color de Marca y app.
+  static const Color defaultLogin = Color(0xFFD71920);
+
   /// Celeste (azul cielo) de las marcaciones: tablero del día y sus botones.
   static const Color sky = Color(0xFF0EA5E9);
   static const Color skyDeep = Color(0xFF0369A1);
@@ -50,6 +53,14 @@ class AppTheme {
         secondary: parseHex(branding.secondaryColor),
         accent: parseHex(branding.accentColor),
         navbar: parseHex(branding.navbarColor),
+      );
+
+  /// Tema del login: su propio color de Marca y app en vez del primario.
+  static ThemeData login(BrandingConfig branding, Brightness brightness) => _build(
+        brightness,
+        primary: parseHex(branding.loginColor) ?? defaultLogin,
+        secondary: parseHex(branding.secondaryColor),
+        accent: parseHex(branding.accentColor),
       );
 
   /// Texto/íconos legibles sobre [background] (blanco o casi negro según su luminancia).

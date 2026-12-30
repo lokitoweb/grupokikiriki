@@ -11,6 +11,7 @@
 @endphp
 @if($favicon = $brandSettings->faviconUrl())
     <link rel="icon" href="{{ $favicon }}">
+    <link rel="apple-touch-icon" href="{{ $favicon }}">
 @else
     {{-- ?v=: súbelo al cambiar el ícono; Cloudflare y los navegadores guardan el anterior --}}
     <link rel="icon" href="{{ asset('favicon.ico') }}?v=3" sizes="any">

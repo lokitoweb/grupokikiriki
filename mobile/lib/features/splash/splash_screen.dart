@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../../core/widgets/brand_logo.dart';
 
 /// Primer arranque sin configuración en caché: se espera a `/v1/app/config`
@@ -12,9 +13,9 @@ class SplashScreen extends StatelessWidget {
   Widget build(BuildContext context) => const Scaffold(
         body: Center(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            BrandLogo(height: 96),
+            BrandLogo(height: 180, login: true),
             SizedBox(height: 32),
-            SizedBox.square(dimension: 28, child: CircularProgressIndicator(strokeWidth: 3)),
+            SizedBox.square(dimension: 28, child: CircularProgressIndicator(strokeWidth: 3, color: AppTheme.defaultLogin)),
           ]),
         ),
       );

@@ -75,6 +75,8 @@ class BrandingConfig {
     this.secondaryColor,
     this.accentColor,
     this.navbarColor,
+    this.loginColor,
+    this.appLogoUrl,
   });
 
   final String? logoUrl;
@@ -85,6 +87,12 @@ class BrandingConfig {
   final String? secondaryColor;
   final String? accentColor;
   final String? navbarColor;
+
+  /// Botón y enlaces del login; el resto de la app usa [primaryColor].
+  final String? loginColor;
+
+  /// Logo del login y del arranque, aparte de [logoUrl] (el del panel y el de adentro de la app).
+  final String? appLogoUrl;
 
   /// Logo para el brillo indicado (el oscuro solo si existe).
   String? logoFor({required bool dark}) => dark ? (logoDarkUrl ?? logoUrl) : (logoUrl ?? logoDarkUrl);
@@ -100,6 +108,8 @@ class BrandingConfig {
       secondaryColor: _str(json['secondary_color']),
       accentColor: _str(json['accent_color']),
       navbarColor: _str(json['navbar_color']),
+      loginColor: _str(json['login_color']),
+      appLogoUrl: _str(json['app_logo_url']),
     );
   }
 
@@ -112,6 +122,8 @@ class BrandingConfig {
         'secondary_color': secondaryColor,
         'accent_color': accentColor,
         'navbar_color': navbarColor,
+        'login_color': loginColor,
+        'app_logo_url': appLogoUrl,
       };
 }
 

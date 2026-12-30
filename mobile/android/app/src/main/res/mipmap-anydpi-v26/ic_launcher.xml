@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ícono adaptativo (Android 8+): fondo azul de la marca y el símbolo del kit de marca -->
+<!-- Ícono adaptativo (Android 8+): fondo y símbolo del kit de marca. Sin versión de un color: el logo perdería sus colores -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/ic_launcher_background" />
     <foreground android:drawable="@mipmap/ic_launcher_foreground" />
-    <monochrome android:drawable="@mipmap/ic_launcher_foreground" />
 </adaptive-icon>

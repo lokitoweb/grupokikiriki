@@ -1,19 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/app_config_controller.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/brand_logo.dart';
 import 'auth_controller.dart';
 
 /// Acceso: solo correo y contraseña; la empresa y la sede las reconoce el servidor.
-class LoginScreen extends ConsumerStatefulWidget {
+/// Va con su propio color (Marca y app › Login de la app), también en sus diálogos.
+class LoginScreen extends ConsumerWidget {
   const LoginScreen({super.key});
 
   @override
-  ConsumerState<LoginScreen> createState() => _LoginScreenState();
+  Widget build(BuildContext context, WidgetRef ref) => Theme(
+        data: AppTheme.login(ref.watch(appConfigProvider.select((s) => s.config.branding)), Theme.of(context).brightness),
+        child: const _LoginForm(),
+      );
 }
 
-class _LoginScreenState extends ConsumerState<LoginScreen> {
+class _LoginForm extends ConsumerStatefulWidget {
+  const _LoginForm();
+
+  @override
+  ConsumerState<_LoginForm> createState() => _LoginFormState();
+}
+
+class _LoginFormState extends ConsumerState<_LoginForm> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
@@ -60,19 +73,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final theme = Theme.of(context);
     final fieldFill = theme.brightness == Brightness.dark ? null : Colors.white;
 
-    // Fondo cielo (blanco → celeste), igual que el acceso del panel: el logo conserva sus colores
-    const sky = BoxDecoration(
+    // Fondo de blanco al color secundario de la marca, suave: el logo conserva sus colores
+    final warm = theme.colorScheme.secondary;
+    final background = BoxDecoration(
       gradient: LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [Color(0xFFFFFFFF), Color(0xFFEAF6FF), Color(0xFFC6E6FB)],
-        stops: [0, 0.35, 1],
+        colors: [Colors.white, Color.lerp(Colors.white, warm, 0.10)!, Color.lerp(Colors.white, warm, 0.35)!],
+        stops: const [0, 0.35, 1],
       ),
     );
 
     return Scaffold(
       body: DecoratedBox(
-        decoration: theme.brightness == Brightness.dark ? const BoxDecoration() : sky,
+        decoration: theme.brightness == Brightness.dark ? const BoxDecoration() : background,
         child: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -82,10 +96,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Logo de la plataforma que se administra en el panel (Marca y app); sin él o sin red,
-                  // el del kit de marca con que se compiló la app. Dentro de la app, el de la empresa
-                  const BrandLogo(height: 104),
-                  const SizedBox(height: 28),
+                  // «Logo de la app» de Marca y app; sin red la primera vez, el del kit de marca con que
+                  // se compiló. Dentro de la app, el de la empresa
+                  const BrandLogo(height: 210, login: true),
+                  const SizedBox(height: 20),
                   Text('Iniciar sesión',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),

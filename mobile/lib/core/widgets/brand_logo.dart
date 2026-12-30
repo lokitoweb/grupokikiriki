@@ -90,15 +90,18 @@ class LogoCache {
 /// Logo de la empresa: `logo_dark_url` en tema oscuro (si existe), si no
 /// `logo_url`; sin logo o si falla, el logo del kit de marca con que se compiló.
 class BrandLogo extends ConsumerWidget {
-  const BrandLogo({super.key, this.height = 72});
+  const BrandLogo({super.key, this.height = 72, this.login = false});
 
   final double height;
+
+  /// En el login y el arranque: el logo propio de la app (`app_logo_url`), si hay.
+  final bool login;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final branding = ref.watch(appConfigProvider.select((s) => s.config.branding));
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final url = branding.logoFor(dark: dark);
+    final url = (login ? branding.appLogoUrl : null) ?? branding.logoFor(dark: dark);
 
     final Widget logo = url == null
         ? OfficialLogo(height: height)

@@ -162,16 +162,20 @@ class TenantSettingsService
             'secondary_color' => $global ? ['sometimes', 'nullable', self::HEX] : ['sometimes', 'required', self::HEX],
             'accent_color'    => ['sometimes', 'nullable', self::HEX],
             'navbar_color'    => ['sometimes', 'nullable', self::HEX],
+            'login_color'     => ['sometimes', 'nullable', self::HEX],
 
             'logo'      => $image,
             'logo_dark' => $image,
-            'splash'    => $image,
+            'app_logo'  => $global ? $image : ['prohibited'],
+            // Ícono de la app: en la plataforma se compila dentro del APK (mobile/scripts/build_apk.sh)
+            'splash'    => $global ? [...$image, 'dimensions:min_width=256,min_height=256'] : $image,
             // SVG excluido (puede llevar scripts); el favicon admite ICO
             'favicon'   => ['sometimes', 'nullable', 'file', 'mimes:png,ico', 'extensions:png,ico', 'max:2048'],
             'remove_logo'      => ['sometimes', 'boolean'],
             'remove_logo_dark' => ['sometimes', 'boolean'],
             'remove_favicon'   => ['sometimes', 'boolean'],
             'remove_splash'    => ['sometimes', 'boolean'],
+            'remove_app_logo'  => ['sometimes', 'boolean'],
             // Fondos del login: se agregan, se quitan y se elige cuántos segundos dura cada uno
             'login_backgrounds_add'      => ['sometimes', 'array', 'max:' . TenantSetting::MAX_LOGIN_BACKGROUNDS],
             'login_backgrounds_add.*'    => ['file', 'image', 'mimes:png,jpg,jpeg,webp', 'max:6144', 'dimensions:min_width=1024,min_height=576'],
@@ -305,7 +309,9 @@ class TenantSettingsService
             // Un SVG lo convierte el navegador a PNG antes de enviarlo (panel.js, data-svg-to-png); el servidor no guarda SVG
             'logo.mimes'              => 'El logo debe ser PNG, JPG o WebP. Si es SVG, vuelve a elegirlo: el panel lo convierte a PNG.',
             'logo_dark.mimes'         => 'El logo debe ser PNG, JPG o WebP. Si es SVG, vuelve a elegirlo: el panel lo convierte a PNG.',
+            'app_logo.mimes'          => 'El logo debe ser PNG, JPG o WebP. Si es SVG, vuelve a elegirlo: el panel lo convierte a PNG.',
             'splash.mimes'            => 'La imagen debe ser PNG, JPG o WebP. Si es SVG, vuelve a elegirla: el panel la convierte a PNG.',
+            'splash.dimensions'       => 'El ícono de la app debe medir al menos 256×256 píxeles (mejor 512×512).',
             'favicon.mimes'           => 'El favicon debe ser PNG o ICO.',
             'favicon.extensions'      => 'El favicon debe ser PNG o ICO.',
             'fcm_service_account_json.prohibited' => 'La cuenta de servicio de Firebase solo se configura en la plataforma.',
@@ -380,7 +386,7 @@ class TenantSettingsService
                 $detected = array_filter([\App\Modules\Core\Support\PlatformUrl::detected(), $request->getSchemeAndHttpHost()]);
                 $row->api_base_url = in_array(strtolower($url), array_map('strtolower', $detected), true) ? null : $url;
             }
-            foreach (['accent_color', 'navbar_color'] as $c) {
+            foreach (['accent_color', 'navbar_color', 'login_color'] as $c) {
                 if (! empty($data[$c])) {
                     $row->{$c} = strtoupper($data[$c]);
                 }
@@ -463,6 +469,12 @@ class TenantSettingsService
                 }
             }
 
+            // Cambiar el ícono de la app cambia también el de la pestaña, salvo que se suba otro a la vez
+            if (! $tenant && $request->file('splash') instanceof UploadedFile && ! $request->file('favicon')) {
+                $this->deleteFile($row->favicon_path);
+                $row->favicon_path = $this->storeSquareIcon($request->file('splash'), $dir);
+            }
+
             $this->saveLoginBackgrounds($row, $request, $dir);
 
             if ($tenant && $tenantChanges) {
@@ -507,6 +519,7 @@ class TenantSettingsService
             'logo_dark_url'   => TenantSetting::publicUrl($row->logo_dark_path),
             'favicon_url'     => TenantSetting::publicUrl($row->favicon_path),
             'splash_url'      => TenantSetting::publicUrl($row->splash_path),
+            'app_logo_url'    => TenantSetting::publicUrl($row->app_logo_path),
             // Fondos propios de esta fila (ruta para quitarlos y URL para verlos)
             'login_backgrounds' => array_map(fn (string $p) => ['path' => $p, 'url' => TenantSetting::publicUrl($p)], array_values(array_filter((array) $row->login_backgrounds))),
             'geofence_policy' => $tenant ? CompanyConfiguration::forTenantId($tenant->id)->geofence_policy : null,
@@ -586,6 +599,29 @@ class TenantSettingsService
         ob_start();
         imagewebp($source, null, 80);
         $path = $dir . '/' . Str::random(32) . '.webp';
+        Storage::disk('public')->put($path, (string) ob_get_clean());
+
+        return $path;
+    }
+
+    /** PNG cuadrado de 256 px con la imagen centrada, para la pestaña del navegador */
+    private function storeSquareIcon(UploadedFile $file, string $dir): ?string
+    {
+        $source = @imagecreatefromstring((string) file_get_contents($file->getRealPath()));
+        if (! $source) {
+            return null;
+        }
+        [$w, $h] = [imagesx($source), imagesy($source)];
+        $scale  = 256 / max($w, $h);
+        [$dw, $dh] = [(int) round($w * $scale), (int) round($h * $scale)];
+        $icon = imagecreatetruecolor(256, 256);
+        imagealphablending($icon, false);
+        imagesavealpha($icon, true);
+        imagefill($icon, 0, 0, imagecolorallocatealpha($icon, 255, 255, 255, 127));
+        imagecopyresampled($icon, $source, intdiv(256 - $dw, 2), intdiv(256 - $dh, 2), 0, 0, $dw, $dh, $w, $h);
+        ob_start();
+        imagepng($icon);
+        $path = $dir . '/' . Str::random(32) . '.png';
         Storage::disk('public')->put($path, (string) ob_get_clean());
 
         return $path;

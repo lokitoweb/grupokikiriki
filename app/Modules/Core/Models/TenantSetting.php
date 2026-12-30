@@ -31,6 +31,7 @@ class TenantSetting extends Model
         'secondary_color'         => '#F59E0B',
         'accent_color'            => '#10B981',
         'navbar_color'            => '#0F172A',
+        'login_color'             => '#D71920',   // botón y enlaces del login de la app
         'api_base_url'            => null,
         'min_supported_version'   => '1.0.0',
         'latest_version'          => null,
@@ -87,7 +88,7 @@ class TenantSetting extends Model
     ];
 
     /** Crédito del desarrollador: solo lo cambia el Super Admin y vale para toda la plataforma */
-    public const CREDIT_FIELDS = ['credit_label', 'credit_name', 'credit_url', 'credit_on_login', 'credit_on_panel', 'login_texts'];
+    public const CREDIT_FIELDS = ['credit_label', 'credit_name', 'credit_url', 'credit_on_login', 'credit_on_panel', 'login_texts', 'login_color'];
 
     /**
      * Textos del inicio de sesión (Marca y app, solo el Super Admin). Lo que se deja vacío no aparece.
@@ -161,7 +162,7 @@ class TenantSetting extends Model
     ];
 
     /** Imágenes guardadas en esta tabla (el logo claro de una empresa vive en tenants.logo_path) */
-    public const IMAGE_FIELDS = ['logo' => 'logo_path', 'logo_dark' => 'logo_dark_path', 'favicon' => 'favicon_path', 'splash' => 'splash_path'];
+    public const IMAGE_FIELDS = ['logo' => 'logo_path', 'logo_dark' => 'logo_dark_path', 'favicon' => 'favicon_path', 'splash' => 'splash_path', 'app_logo' => 'app_logo_path'];
 
     /**
      * Secretos cifrados. maps_api_key es la clave de Google Maps (en formularios
@@ -171,7 +172,7 @@ class TenantSetting extends Model
     public const SECRET_FIELDS = ['webhook_secret', 'maps_api_key', 'fcm_service_account_json', 'migo_api_token', 'nubefact_token', 'smtp_password', 'telegram_bot_token'];
 
     /** Solo valen en la fila global: una empresa usa sus columnas de `tenants` */
-    public const PLATFORM_ONLY = ['logo_path', 'primary_color', 'secondary_color', 'fcm_service_account_json', ...self::CREDIT_FIELDS];
+    public const PLATFORM_ONLY = ['logo_path', 'app_logo_path', 'primary_color', 'secondary_color', 'fcm_service_account_json', ...self::CREDIT_FIELDS];
 
     /** Propios de cada empresa: no se heredan de la plataforma */
     public const NOT_INHERITED = ['trade_name', 'webhook_url', 'webhook_secret', 'notification_endpoint', 'expiry_alert_emails', 'expiry_alert_telegram_chats'];
@@ -182,7 +183,7 @@ class TenantSetting extends Model
 
     protected $fillable = [
         'tenant_id', 'updated_by',
-        'trade_name', 'logo_path', 'logo_dark_path', 'favicon_path', 'splash_path', 'login_backgrounds', 'login_slide_seconds',
+        'trade_name', 'logo_path', 'logo_dark_path', 'favicon_path', 'splash_path', 'app_logo_path', 'login_backgrounds', 'login_slide_seconds',
         'contact_email', 'contact_phone', 'website', 'address', 'login_email_domain',
         'primary_color', 'secondary_color', 'accent_color', 'navbar_color',
         'api_base_url', 'min_supported_version', 'latest_version', 'force_update', 'update_url', 'update_deadline_hours', 'update_notes',
@@ -559,6 +560,11 @@ class TenantSetting extends Model
         return self::hexOr($this->navbar_color, self::DEFAULTS['navbar_color']);
     }
 
+    public function loginColor(): string
+    {
+        return self::hexOr($this->login_color, self::DEFAULTS['login_color']);
+    }
+
     /** true si la empresa o la plataforma eligió un color de barra (el panel solo lo aplica entonces) */
     public function hasCustomNavbar(): bool
     {
@@ -618,6 +624,12 @@ class TenantSetting extends Model
     public function faviconUrl(): ?string
     {
         return self::publicUrl($this->favicon_path);
+    }
+
+    /** Logo del login y del arranque de la app, aparte del logo del panel */
+    public function appLogoUrl(): string
+    {
+        return self::publicUrl($this->app_logo_path) ?? asset('img/app-logo.webp');
     }
 
     public function splashUrl(): ?string
@@ -805,9 +817,11 @@ class TenantSetting extends Model
             'logo_dark_url'   => $this->logoDarkUrl(),
             'favicon_url'     => $this->faviconUrl(),
             'splash_url'      => $this->splashUrl(),
+            'app_logo_url'    => $this->appLogoUrl(),
             'primary_color'   => $this->primaryColor(),
             'secondary_color' => $this->secondaryColor(),
             'accent_color'    => $this->accentColor(),
+            'login_color'     => $this->loginColor(),
             // null si nadie eligió color de barra: la app usa su barra clara (igual que el panel)
             'navbar_color'    => $this->hasCustomNavbar() ? $this->navbarColor() : null,
         ];

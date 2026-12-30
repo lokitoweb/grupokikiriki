@@ -50,6 +50,9 @@ colores y nombre) lo manda el servidor desde **Marca y app**, sin recompilar.
 `scripts/apply_brand.sh`, pasa su `brand.json` (`APP_NAME`) como defines y, al terminar, deja otra
 vez el kit neutro. El job de iOS hace lo mismo.
 
+En prod, `build_apk.sh` reemplaza el ícono y el logo del kit por **Ícono de la app** y **Logo de la app** de Marca y app;
+`mobile-icon.yml` compila una versión nueva cuando el ícono cambia en el panel.
+
 **Cliente nuevo:**
 
 1. Copia `branding/default` a `branding/<cliente>` (minúsculas y guiones).

@@ -21,21 +21,30 @@
     $ownerName = $isGlobal ? 'la plataforma' : $tenant->company_name;
     $images = [
         // [etiqueta, url, accept, ayuda, lado mayor al convertir un SVG a PNG (panel.js, data-svg-to-png)]
-        'logo'      => ['Logo (fondo claro)', $values['logo_url'], 'image/png,image/jpeg,image/webp,image/svg+xml,.svg', 'PNG, JPG, WebP o SVG. Máx. 2 MB. Se usa en el panel, el login y la app.', 1200],
+        'logo'      => ['Logo (fondo claro)', $values['logo_url'], 'image/png,image/jpeg,image/webp,image/svg+xml,.svg', 'PNG, JPG, WebP o SVG. Máx. 2 MB. Se usa en el panel, su login y dentro de la app.', 1200],
         'logo_dark' => ['Logo (fondo oscuro)', $values['logo_dark_url'], 'image/png,image/jpeg,image/webp,image/svg+xml,.svg', 'Versión clara para el tema oscuro (PNG, JPG, WebP o SVG). Si no lo subes se usa el logo normal.', 1200],
         'favicon'   => ['Favicon', $values['favicon_url'], 'image/png,image/x-icon,.ico,image/svg+xml,.svg', 'PNG, ICO o SVG cuadrado (32×32 o 64×64). Máx. 2 MB.', 256],
-        'splash'    => ['Pantalla de inicio de la app', $values['splash_url'], 'image/png,image/jpeg,image/webp,image/svg+xml,.svg', 'Imagen vertical que la app muestra al abrirse (recomendado 1080×1920; también SVG).', 1920],
+        'app_logo'  => ['Logo de la app (celular)', $values['app_logo_url'], 'image/png,image/jpeg,image/webp,image/svg+xml,.svg', 'Logo del inicio de sesión de la app; no cambia el del panel. PNG, JPG, WebP o SVG. Máx. 2 MB. Se ve al volver a abrir la app. Sin imagen: el que trae el sistema.', 1200],
+        'splash'    => ['Ícono de la app (celular)', $values['splash_url'], 'image/png,image/jpeg,image/webp,image/svg+xml,.svg', 'Ícono que queda en el celular y pantalla de arranque; cambia también el de la pestaña. Cuadrado, mejor 512×512 (PNG, JPG, WebP o SVG). Al cambiarlo se prepara sola una versión nueva de la app en unas horas y los celulares la reciben como actualización.', 1024],
     ];
+    // La app instalada es una sola para todas las empresas: su ícono y su logo se cambian en la plataforma
+    if (! $isGlobal) {
+        unset($images['splash'], $images['app_logo']);
+    }
     $colors = [
         'primary_color'   => ['Primario', 'Botones, enlaces y elementos activos.'],
         'secondary_color' => ['Secundario', 'Detalles y acentos de la marca.'],
         'accent_color'    => ['Acento', 'Estados positivos y resaltados en la app.'],
         'navbar_color'    => ['Barra de navegación', 'Barra superior de la app y del panel.'],
     ];
+    if ($isGlobal && $has('login_color')) {
+        $colors['login_color'] = ['Login de la app', 'Botón y enlaces al iniciar sesión en el celular. El fondo usa el color Secundario, suave.'];
+    }
     $previewColor = fn (string $key) => match ($key) {
         'primary_color'   => $effective->primaryColor(),
         'secondary_color' => $effective->secondaryColor(),
         'accent_color'    => $effective->accentColor(),
+        'login_color'     => $effective->loginColor(),
         default           => $effective->navbarColor(),
     };
 @endphp
@@ -113,13 +122,14 @@
                         <div class="card-body p-3 pt-1">
                             <div class="row g-3">
                                 @foreach($images as $input => [$label, $url, $accept, $help, $svgSide])
+                                    @php $shown = $url ?: ($input === 'app_logo' ? $effective->appLogoUrl() : null); @endphp
                                     <div class="col-12 col-md-6">
                                         <div class="image-upload-card h-100 d-flex flex-column justify-content-between">
                                             <div>
                                                 <label for="{{ $input }}" class="form-label small fw-semibold text-body mb-2">{{ $label }}</label>
                                                 <div class="image-preview-zone mb-2 {{ $input === 'logo_dark' ? 'bg-dark' : '' }}">
-                                                    <img src="{{ $url }}" alt="Vista previa: {{ $label }}" data-preview="{{ $input }}" class="{{ $url ? '' : 'd-none' }}" style="max-height: 72px; max-width: 90%; object-fit: contain;">
-                                                    <span class="small text-secondary {{ $url ? 'd-none' : '' }}" data-empty="{{ $input }}">
+                                                    <img src="{{ $shown }}" alt="Vista previa: {{ $label }}" data-preview="{{ $input }}" class="{{ $shown ? '' : 'd-none' }}" style="max-height: 72px; max-width: 90%; object-fit: contain;">
+                                                    <span class="small text-secondary {{ $shown ? 'd-none' : '' }}" data-empty="{{ $input }}">
                                                         <i class="bi bi-image me-1"></i> Sin imagen
                                                     </span>
                                                 </div>

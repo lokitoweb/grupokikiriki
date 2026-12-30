@@ -321,9 +321,9 @@ html, body {
 
 /* Logo más grande y elegante */
 .card-brand-logo {
-    height: 56px;
+    height: 84px;
     width: auto;
-    max-width: 275px;
+    max-width: 100%;
     object-fit: contain;
     filter: none;
     transition: transform 0.25s ease;

@@ -161,7 +161,7 @@ class HomeTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(children: [
         const SizedBox(width: 16),
-        const BrandLogo(height: 32),
+        const BrandLogo(height: 40),
         if (buildDate.isNotEmpty)
           Expanded(
             // 12 a la izquierda = margen interno del botón de la campana: mismo aire a ambos lados

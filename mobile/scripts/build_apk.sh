@@ -52,6 +52,28 @@ BRAND="${BRAND:-default}"
 scripts/apply_brand.sh "$BRAND"
 trap 'scripts/apply_brand.sh default >/dev/null' EXIT
 
+# Ícono y logo que el Super Admin puso en Marca y app (Android no deja cambiar el ícono de una app ya
+# instalada: va dentro de cada versión). Sin imagen, sin red o si no es válida, quedan los del kit.
+# build/icon_url dice con cuál se compiló: .github/workflows/mobile-icon.yml lo compara con el del panel.
+mkdir -p build
+: > build/icon_url
+if [[ "$ENV_NAME" == "prod" ]] && command -v php >/dev/null 2>&1; then
+  SITE="${API_BASE_URL:-$(sed -n 's/.*"API_BASE_URL": *"\([^"]*\)".*/\1/p' "$ENV_FILE")}"
+  if curl -fsS -m 30 --retry 3 "$SITE/api/app/config" -o build/brand_config.json; then
+    brand_url() { php -r '$b=json_decode(file_get_contents("build/brand_config.json"),true)["data"]["branding"]??[]; echo $b[$argv[1]]??"";' "$1"; }
+    ICON_URL="$(brand_url splash_url)"
+    LOGO_URL="$(brand_url app_logo_url)"
+    echo "$ICON_URL" > build/icon_url
+    if [[ -n "$ICON_URL" ]] && curl -fsS -m 60 --retry 3 "$ICON_URL" -o build/brand_icon; then
+      IMAGES=(build/brand_icon)
+      if [[ -n "$LOGO_URL" ]] && curl -fsS -m 60 --retry 3 "$LOGO_URL" -o build/brand_logo; then IMAGES+=(build/brand_logo); fi
+      php scripts/make_brand_images.php . "${IMAGES[@]}" || { echo "::warning::El ícono del panel no se pudo usar: queda el del kit $BRAND."; scripts/apply_brand.sh "$BRAND"; }
+    fi
+  else
+    echo "::warning::No se pudo leer la marca de $SITE: el ícono es el del kit $BRAND."
+  fi
+fi
+
 # Nombre de la app: brand.json del kit como segundo archivo de defines (APP_NAME)
 EXTRA_DEFINES=("--dart-define-from-file=branding/${BRAND}/brand.json")
 # Fecha de esta compilación (hora de Perú): Inicio la muestra como "Última actualización"

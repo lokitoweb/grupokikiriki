@@ -30,7 +30,7 @@ class WhiteLabelSettingsTest extends TestCase
         'success',
         'data' => [
             'tenant' => ['slug', 'company_name', 'trade_name'],
-            'branding' => ['logo_url', 'logo_dark_url', 'favicon_url', 'splash_url', 'primary_color', 'secondary_color', 'accent_color', 'navbar_color'],
+            'branding' => ['logo_url', 'logo_dark_url', 'favicon_url', 'splash_url', 'primary_color', 'secondary_color', 'accent_color', 'navbar_color', 'login_color', 'app_logo_url'],
             'mobile' => ['api_base_url', 'min_supported_version', 'latest_version', 'force_update', 'update_url', 'update_notes', 'android_update', 'selfie_required',
                 'face_detection_required', 'offline_mode_enabled', 'offline_max_hours', 'max_gps_accuracy_meters', 'geofence_strict_mode',
                 'mock_location_policy', 'max_time_drift_seconds', 'geocoding_provider', 'fcm_enabled'],
@@ -163,6 +163,35 @@ class WhiteLabelSettingsTest extends TestCase
             ->assertSee('--brand-navbar: #111827', false)->assertSee($acme->logo_path);
 
         $this->assertTrue(AuditLog::where('action', 'tenant_settings.updated')->where('tenant_id', $acme->id)->exists());
+    }
+
+    public function test_super_admin_changes_the_app_icon_and_login_color(): void
+    {
+        $root = $this->makeUser(null, 'super_admin');
+        $branding = fn () => $this->getJson('/api/app/config')->assertOk()->json('data.branding');
+        $this->assertSame('#D71920', $branding()['login_color']);
+        $this->actingAs($root)->get('/settings/branding')->assertSee('Ícono de la app')->assertSee('Login de la app');
+
+        $this->put('/settings/branding', ['splash' => UploadedFile::fake()->image('chico.png', 100, 100)])->assertSessionHasErrors('splash');
+        $this->put('/settings/branding', ['splash' => UploadedFile::fake()->image('icono.png', 599, 480), 'login_color' => '#aa0000'])->assertSessionHasNoErrors();
+
+        $row = TenantSetting::rowFor(null);
+        $this->assertStringEndsWith($row->splash_path, $branding()['splash_url']);
+        $this->assertSame('#AA0000', $branding()['login_color']);
+        // De una sola vez: la pestaña del navegador usa el mismo ícono, cuadrado
+        $this->assertSame([256, 256], array_slice(getimagesize(Storage::disk('public')->path($row->favicon_path)), 0, 2));
+
+        // El logo de la app va aparte: subirlo no cambia el del panel, y quitarlo vuelve al incluido
+        $this->assertStringEndsWith('/img/app-logo.webp', $branding()['app_logo_url']);
+        $this->put('/settings/branding', ['app_logo' => UploadedFile::fake()->image('app.png', 300, 300)])->assertSessionHasNoErrors();
+        $this->assertStringEndsWith(TenantSetting::rowFor(null)->app_logo_path, $branding()['app_logo_url']);
+        $this->assertNull($branding()['logo_url']);
+        $this->put('/settings/branding', ['remove_app_logo' => '1'])->assertSessionHasNoErrors();
+        $this->assertStringEndsWith('/img/app-logo.webp', $branding()['app_logo_url']);
+
+        // La app es una sola para todas las empresas: cada empresa no ve estos campos
+        $this->actingAs($this->makeUser($this->makeTenant('acme'), 'company_admin'))->get('/settings/branding')
+            ->assertOk()->assertDontSee('Ícono de la app')->assertDontSee('Login de la app');
     }
 
     public function test_settings_validation_and_geofence_policy_is_written_to_company_configuration(): void

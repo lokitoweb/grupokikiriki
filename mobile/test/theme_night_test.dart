@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tunesa_mobile/core/config/app_config.dart';
 import 'package:tunesa_mobile/core/theme/app_theme.dart';
 
 void main() {
@@ -11,6 +12,13 @@ void main() {
     // El texto secundario cumple AA (4.5:1) sobre las tarjetas
     final l1 = AppTheme.nightTextMuted.computeLuminance(), l2 = AppTheme.nightCard.computeLuminance();
     expect((l1 + 0.05) / (l2 + 0.05), greaterThan(4.5));
+  });
+
+  test('el login usa su propio color y el resto de la app el primario', () {
+    const branding = BrandingConfig(primaryColor: '#3C729E', loginColor: '#AA0000');
+    expect(AppTheme.login(branding, Brightness.light).colorScheme.primary, const Color(0xFFAA0000));
+    expect(AppTheme.fromBranding(branding, Brightness.light).colorScheme.primary, const Color(0xFF3C729E));
+    expect(AppTheme.login(const BrandingConfig(), Brightness.light).colorScheme.primary, AppTheme.defaultLogin);
   });
 
   test('el modo claro no cambia', () {

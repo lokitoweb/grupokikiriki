@@ -1,0 +1,35 @@
+# Ícono de la app administrable: cada 3 horas compara el "Ícono de la app" de Marca y app con el de la
+# última versión publicada (icon_url en update.json) y, si cambió, compila una versión nueva.
+# Para no esperar: Actions → "App móvil: ícono del panel" → Run workflow.
+# En repos públicos GitHub apaga los horarios tras 60 días sin cambios; se reactivan desde Actions.
+name: "App móvil: ícono del panel"
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  icon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Comparar y compilar si cambió
+        run: |
+          set -euo pipefail
+          panel=$(curl -fsS -m 30 --retry 3 https://grupokikiriki.com/api/app/config | jq -er '.data.branding | .splash_url // ""')
+          app=$(gh release download --pattern update.json --output - | jq -r '.icon_url // ""')
+          echo "Panel: $panel"
+          echo "App:   $app"
+          if [ "$panel" = "$app" ]; then echo "Sin cambios."; exit 0; fi
+          if gh run list --workflow mobile-apk.yml --branch master --limit 5 --json status --jq '.[].status' | grep -qvx completed; then
+            echo "Ya hay una compilación en curso."; exit 0
+          fi
+          gh workflow run mobile-apk.yml --ref master -f build_ios=false
