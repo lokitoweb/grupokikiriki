@@ -188,6 +188,53 @@ class TreasuryLogisticsSuperAdminRolesTest extends TestCase
         $this->post("/requisitions/{$r->id}/review", ['decision' => 'approved'])->assertForbidden();
     }
 
+    public function test_multi_company_access_is_given_person_by_person_to_logistics_and_treasury(): void
+    {
+        $illari = $this->makeTenant('illari', ['company_name' => 'Illari']);
+        $root = $this->makeUser(null, 'super_admin');
+        // Operador logístico de Turismo con un rol propio de la empresa sobre Logística
+        $operator = app(RolePermissions::class)->createCustom($this->tn, 'Operador logístico', Role::LOGISTICS, null);
+        $luis = $this->makeUser($this->tn, Role::LOGISTICS, ['first_name' => 'Luis', 'last_name' => 'Operador', 'custom_role_id' => $operator->id]);
+        $alice = $this->makeUser($this->cyp, Role::LOGISTICS, ['first_name' => 'Alice', 'last_name' => 'Express']);
+        $pago = $this->makeUser($this->tn, Role::TREASURY, ['first_name' => 'Pedro', 'last_name' => 'Pagos']);
+        $hr = $this->makeUser($this->tn, Role::HR_MANAGER, ['first_name' => 'Rita', 'last_name' => 'Personal']);
+        $sup = $this->makeUser($this->tn, Role::SUPERVISOR, ['first_name' => 'Saúl', 'last_name' => 'Sede']);
+        $worker = $this->makeUser($this->tn, Role::EMPLOYEE, ['first_name' => 'Carla', 'last_name' => 'Colaboradora']);
+
+        // En la pantalla salen Logística (también con rol propio), Tesorería, RR. HH. y Supervisor; un colaborador no
+        $this->actingAs($root)->get('/settings/company-access')->assertOk()
+            ->assertSee(['Luis Operador', 'Alice Express', 'Pedro Pagos', 'Rita Personal', 'Saúl Sede', 'Logística, Tesorería'])->assertDontSee('Carla Colaboradora');
+
+        // Se asigna persona por persona: Luis y Pedro a las tres empresas; Alice se queda solo en la suya
+        $this->put('/settings/company-access', [
+            'people' => [$luis->id, $alice->id, $pago->id],
+            'access' => [$luis->id => [$this->cyp->id, $illari->id], $pago->id => [$this->cyp->id, $illari->id]],
+        ])->assertSessionHasNoErrors();
+        $this->assertEqualsCanonicalizing([$this->cyp->id, $illari->id], $luis->fresh()->extraTenantIds());
+        $this->assertEqualsCanonicalizing([$this->cyp->id, $illari->id], $pago->fresh()->extraTenantIds());
+        $this->assertSame([], $alice->fresh()->extraTenantIds());
+        $this->assertSame([], $hr->fresh()->extraTenantIds());
+        $this->flushSession();
+
+        // Luis registra requerimientos en Illari; Alice no puede entrar a otra empresa
+        app(TenantContext::class)->clear();
+        $this->actingAs($luis->fresh())->post('/admin/switch-tenant', ['tenant_id' => $illari->id])->assertRedirect();
+        $this->get('/requisitions')->assertOk();
+        $this->flushSession();
+        app(TenantContext::class)->clear();
+        $this->actingAs($alice->fresh())->post('/admin/switch-tenant', ['tenant_id' => $this->tn->id])->assertForbidden();
+        $this->flushSession();
+
+        // Pedro paga en cualquiera de las tres
+        foreach ([$this->cyp, $illari] as $company) {
+            app(TenantContext::class)->clear();
+            $this->actingAs($pago->fresh())->post('/admin/switch-tenant', ['tenant_id' => $company->id])->assertRedirect();
+            $this->get('/treasury')->assertOk();
+            $this->assertSame($company->id, app(TenantContext::class)->id());
+            $this->flushSession();
+        }
+    }
+
     // ── Super Admin aprueba como la persona designada ────────────────────────────────────────────
 
     public function test_super_admin_approves_and_rejects_in_any_company_even_with_a_designated_reviewer(): void
@@ -254,15 +301,51 @@ class TreasuryLogisticsSuperAdminRolesTest extends TestCase
         $this->post('/requisitions/999999/review', ['decision' => 'approved'])->assertNotFound();
     }
 
-    public function test_super_admin_still_cannot_approve_what_he_registered_or_requested(): void
+    public function test_super_admin_approves_and_rejects_what_he_registered_or_requested(): void
     {
         $root = $this->makeUser(null, 'super_admin');
         $boss = $this->makeUser($this->tn, 'supervisor');
-        $r = $this->register($boss, $this->tn);
-        $r->forceFill(['requester_id' => $root->id])->saveQuietly();
 
+        // Lo registra él mismo, con la empresa elegida, y lo aprueba
+        $own = $this->register($root, $this->tn, ['requester_id' => $boss->id]);
+        $this->assertSame([$root->id, $this->tn->id], [(int) $own->user_id, (int) $own->tenant_id]);
         app(TenantContext::class)->clear();
-        $this->actingAs($root)->get("/requisitions/{$r->id}")->assertInertia(fn ($p) => $p->where('can.approve', false));
+        $this->actingAs($root)->post('/admin/switch-tenant', ['tenant_id' => $this->tn->id])->assertRedirect();
+        $this->get("/requisitions/{$own->id}")->assertOk()->assertInertia(fn ($p) => $p->where('can.approve', true));
+        $this->post("/requisitions/{$own->id}/review", ['decision' => 'approved'])->assertSessionHasNoErrors();
+        $this->assertSame(['approved', $root->id], [$own->fresh()->stage, $own->fresh()->reviewed_by_id]);
+        $this->flushSession();
+
+        // Lo pide él (colaborador que lo pide), en la vista global: lo rechaza con motivo
+        $asked = $this->register($boss, $this->tn);
+        $asked->forceFill(['requester_id' => $root->id])->saveQuietly();
+        app(TenantContext::class)->clear();
+        $this->actingAs($root)->get("/requisitions/{$asked->id}")->assertOk()->assertInertia(fn ($p) => $p->where('can.approve', true));
+        $this->post("/requisitions/{$asked->id}/review", ['decision' => 'rejected', 'notes' => 'Prueba'])->assertSessionHasNoErrors();
+        $this->assertSame(['rejected', $root->id], [$asked->fresh()->stage, $asked->fresh()->reviewed_by_id]);
+    }
+
+    public function test_other_roles_still_cannot_approve_what_they_registered_or_requested(): void
+    {
+        $rocio = $this->designateRocio();
+        $manager = $this->makeUser($this->tn, 'manager');
+        $admin = $this->makeUser($this->tn, 'company_admin');
+        $boss = $this->makeUser($this->tn, 'supervisor');
+
+        // Gerencia y el administrador de la empresa registran el suyo: no lo aprueban
+        foreach ([$manager, $admin] as $who) {
+            $r = $this->register($who, $this->tn);
+            $this->actingAs($who)->get("/requisitions/{$r->id}")->assertInertia(fn ($p) => $p->where('can.approve', false));
+            $this->post("/requisitions/{$r->id}/review", ['decision' => 'approved'])->assertForbidden();
+            $this->assertSame('requested', $r->fresh()->stage);
+        }
+
+        // La designada (Rocío) tampoco aprueba uno que ella pide
+        $r = $this->register($boss, $this->tn);
+        $r->forceFill(['requester_id' => $rocio->id])->saveQuietly();
+        app(TenantContext::class)->clear();
+        $this->actingAs($rocio->fresh())->post('/admin/switch-tenant', ['tenant_id' => $this->tn->id]);
+        $this->get("/requisitions/{$r->id}")->assertInertia(fn ($p) => $p->where('can.approve', false));
         $this->post("/requisitions/{$r->id}/review", ['decision' => 'approved'])->assertForbidden();
         $this->assertSame('requested', $r->fresh()->stage);
     }
