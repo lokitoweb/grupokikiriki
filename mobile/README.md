@@ -219,7 +219,7 @@ Estado con **Riverpod**; navegación con **go_router** (redirige según la sesi�
 
 - **Código ofuscado:** los release salen con `--obfuscate --split-debug-info` (APK y iOS). R8 ya
   minimiza y ofusca la parte Java/Kotlin. Los símbolos quedan en `build/debug-info/<versión>` (y como
-  artefacto `tunesa-symbols-*` en Actions): guárdalos para leer trazas con `flutter symbolize`.
+  `simbolos-<versión>.tgz` en el Release): guárdalos para leer trazas con `flutter symbolize`.
 - **Sin copias de seguridad:** `allowBackup=false` y `data_extraction_rules.xml`, así la sesión, la cola
   offline cifrada y las selfies no se pueden sacar con `adb backup` ni restaurar en otro teléfono.
 - **Teléfono manipulado:** el canal nativo `tunesa/device_integrity` (`MainActivity.kt`, `AppDelegate.swift`)
