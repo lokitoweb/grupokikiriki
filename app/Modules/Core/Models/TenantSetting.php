@@ -88,7 +88,13 @@ class TenantSetting extends Model
     ];
 
     /** Crédito del desarrollador: solo lo cambia el Super Admin y vale para toda la plataforma */
-    public const CREDIT_FIELDS = ['credit_label', 'credit_name', 'credit_url', 'credit_on_login', 'credit_on_panel', 'login_texts', 'login_color'];
+    public const CREDIT_FIELDS = ['credit_label', 'credit_name', 'credit_url', 'credit_on_login', 'credit_on_panel', 'login_texts', 'login_color', 'login_design'];
+
+    /** Diseños del login de la app: clave (mobile/…/login_designs.dart e img/app-login) => nombre */
+    public const LOGIN_DESIGNS = [
+        'noche' => 'Noche de brasas', 'llamas' => 'Llamas', 'diagonal' => 'Diagonal moderna',
+        'brasa' => 'Brasa', 'restaurante' => 'Restaurante', 'clasico' => 'Clásico elegante',
+    ];
 
     /**
      * Textos del inicio de sesión (Marca y app, solo el Super Admin). Lo que se deja vacío no aparece.
@@ -97,6 +103,8 @@ class TenantSetting extends Model
     public const DEFAULT_LOGIN_TEXTS = [
         'title'        => 'Iniciar sesión',
         'subtitle'     => 'Ingresa tus credenciales para acceder al sistema.',
+        'app_title'    => '¡Bienvenido!',
+        'app_subtitle' => 'Ingresa para marcar tu asistencia',
         'metric1'      => '100%',
         'metric1_text' => 'Control de asistencia',
         'metric2'      => 'Planillas',
@@ -560,6 +568,11 @@ class TenantSetting extends Model
         return self::hexOr($this->navbar_color, self::DEFAULTS['navbar_color']);
     }
 
+    public function loginDesign(): string
+    {
+        return isset(self::LOGIN_DESIGNS[$this->login_design]) ? $this->login_design : array_key_first(self::LOGIN_DESIGNS);
+    }
+
     public function loginColor(): string
     {
         return self::hexOr($this->login_color, self::DEFAULTS['login_color']);
@@ -822,6 +835,10 @@ class TenantSetting extends Model
             'secondary_color' => $this->secondaryColor(),
             'accent_color'    => $this->accentColor(),
             'login_color'     => $this->loginColor(),
+            'login_design'    => $this->loginDesign(),
+            'login_title'     => $this->loginTexts()['app_title'],
+            'login_subtitle'  => $this->loginTexts()['app_subtitle'],
+            'login_photo_url' => $this->loginBackgroundUrls()[0],
             // null si nadie eligió color de barra: la app usa su barra clara (igual que el panel)
             'navbar_color'    => $this->hasCustomNavbar() ? $this->navbarColor() : null,
         ];

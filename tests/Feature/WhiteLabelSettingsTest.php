@@ -189,6 +189,17 @@ class WhiteLabelSettingsTest extends TestCase
         $this->put('/settings/branding', ['remove_app_logo' => '1'])->assertSessionHasNoErrors();
         $this->assertStringEndsWith('/img/app-logo.webp', $branding()['app_logo_url']);
 
+        // Diseño y textos del login de la app: se eligen en el panel y viajan en la configuración
+        $this->assertSame(['noche', '¡Bienvenido!'], [$branding()['login_design'], $branding()['login_title']]);
+        $this->put('/settings/branding', ['login_design' => 'otro'])->assertSessionHasErrors('login_design');
+        $this->put('/settings/branding', ['login_design' => 'llamas', 'login_texts' => ['app_title' => 'Hola', 'app_subtitle' => '']])->assertSessionHasNoErrors();
+        $this->assertSame(['llamas', 'Hola', ''], [$branding()['login_design'], $branding()['login_title'], $branding()['login_subtitle']]);
+        $this->get('/settings/branding')->assertSee('Noche de brasas');
+        foreach (array_keys(TenantSetting::LOGIN_DESIGNS) as $design) {
+            $this->assertFileExists(public_path("img/app-login/{$design}.webp"));
+            $this->assertStringContainsString("  {$design}", file_get_contents(base_path('mobile/lib/features/auth/presentation/login_designs.dart')));
+        }
+
         // La app es una sola para todas las empresas: cada empresa no ve estos campos
         $this->actingAs($this->makeUser($this->makeTenant('acme'), 'company_admin'))->get('/settings/branding')
             ->assertOk()->assertDontSee('Ícono de la app')->assertDontSee('Login de la app');

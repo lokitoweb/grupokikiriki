@@ -408,6 +408,7 @@ final class Labels
         'accent_color'            => 'Color de acento',
         'navbar_color'            => 'Color de la barra de navegación',
         'login_color'             => 'Color del login de la app',
+        'login_design'            => 'Diseño del login de la app',
         'api_base_url'            => 'Dirección del servidor para la app',
         'min_supported_version'   => 'Versión mínima de la app',
         'latest_version'          => 'Última versión de la app',

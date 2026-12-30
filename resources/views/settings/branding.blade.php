@@ -38,7 +38,7 @@
         'navbar_color'    => ['Barra de navegación', 'Barra superior de la app y del panel.'],
     ];
     if ($isGlobal && $has('login_color')) {
-        $colors['login_color'] = ['Login de la app', 'Botón y enlaces al iniciar sesión en el celular. El fondo usa el color Secundario, suave.'];
+        $colors['login_color'] = ['Login de la app', 'Fondo y botón al iniciar sesión en el celular. Los dorados usan el color Secundario.'];
     }
     $previewColor = fn (string $key) => match ($key) {
         'primary_color'   => $effective->primaryColor(),
@@ -153,6 +153,30 @@
                             </div>
                         </div>
                     </div>
+
+                    {{-- Diseño del login de la app: una sola para todas las empresas --}}
+                    @if($isGlobal && $has('login_design'))
+                        <div class="card border-0 shadow-sm branding-card">
+                            <div class="card-header border-0 bg-transparent pt-3 pb-2 px-3">
+                                <h2 class="h6 fw-bold mb-0 text-primary-emphasis">Diseño del inicio de sesión de la app</h2>
+                                <small class="settings-helper-text">Elige uno y guarda: se ve al volver a abrir la app, sin instalar nada. Usa los colores «Login de la app» y «Secundario»; «Restaurante» y «Diagonal» llevan de fondo la primera foto del inicio de sesión.</small>
+                            </div>
+                            <div class="card-body p-3 pt-1">
+                                <div class="row row-cols-2 row-cols-md-3 g-3">
+                                    @foreach(\App\Modules\Core\Models\TenantSetting::LOGIN_DESIGNS as $design => $name)
+                                        <div class="col">
+                                            <input type="radio" class="btn-check" name="login_design" id="login_design_{{ $design }}" value="{{ $design }}" @checked(old('login_design', $effective->loginDesign()) === $design)>
+                                            <label class="btn btn-outline-primary w-100 h-100 p-2" for="login_design_{{ $design }}">
+                                                <img src="{{ asset("img/app-login/{$design}.webp") }}" alt="" width="240" height="519" loading="lazy" class="img-fluid rounded-2 d-block mx-auto mb-2" style="max-height: 260px; width: auto;">
+                                                <span class="small fw-semibold">{{ $name }}</span>
+                                            </label>
+                                        </div>
+                                    @endforeach
+                                </div>
+                                @error('login_design')<div class="text-danger small mt-2">{{ $message }}</div>@enderror
+                            </div>
+                        </div>
+                    @endif
 
                     {{-- Fondo del inicio de sesión (se alternan con fundido) --}}
                     @if($has('login_backgrounds'))
@@ -309,6 +333,7 @@
                                 <div class="row g-3">
                                     @foreach([
                                         'title' => ['Título', 'col-sm-4'], 'subtitle' => ['Texto debajo del título', 'col-sm-8'],
+                                        'app_title' => ['Título en la app', 'col-sm-4'], 'app_subtitle' => ['Texto debajo, en la app', 'col-sm-8'],
                                         'metric1' => ['Dato 1', 'col-4'], 'metric1_text' => ['Texto del dato 1', 'col-8'],
                                         'metric2' => ['Dato 2', 'col-4'], 'metric2_text' => ['Texto del dato 2', 'col-8'],
                                         'metric3' => ['Dato 3', 'col-4'], 'metric3_text' => ['Texto del dato 3', 'col-8'],

@@ -45,7 +45,7 @@ void main() {
       'tenant_branding': '{"slug":"empresa-demo","company_name":"Empresa Demo SAC","primary_color":"#0F766E"}',
     });
     // Solo el acceso: el logo ya identifica a la empresa y el servidor la reconoce por el correo
-    expect(find.text('Iniciar sesión'), findsOneWidget);
+    expect(find.text('¡Bienvenido!'), findsOneWidget);
     expect(find.text('Ingresar'), findsOneWidget);
     expect(find.text('Empresa Demo SAC'), findsNothing);
     expect(find.text('Entrar con otra empresa'), findsNothing);

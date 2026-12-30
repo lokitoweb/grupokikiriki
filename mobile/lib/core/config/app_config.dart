@@ -77,6 +77,10 @@ class BrandingConfig {
     this.navbarColor,
     this.loginColor,
     this.appLogoUrl,
+    this.loginDesign,
+    this.loginTitle,
+    this.loginSubtitle,
+    this.loginPhotoUrl,
   });
 
   final String? logoUrl;
@@ -94,6 +98,14 @@ class BrandingConfig {
   /// Logo del login y del arranque, aparte de [logoUrl] (el del panel y el de adentro de la app).
   final String? appLogoUrl;
 
+  /// Diseño del login elegido en Marca y app ([LoginDesign] de login_designs.dart).
+  final String? loginDesign;
+
+  /// Textos del login: null = los de fábrica, vacío = no aparece.
+  final String? loginTitle;
+  final String? loginSubtitle;
+  final String? loginPhotoUrl;
+
   /// Logo para el brillo indicado (el oscuro solo si existe).
   String? logoFor({required bool dark}) => dark ? (logoDarkUrl ?? logoUrl) : (logoUrl ?? logoDarkUrl);
 
@@ -110,6 +122,10 @@ class BrandingConfig {
       navbarColor: _str(json['navbar_color']),
       loginColor: _str(json['login_color']),
       appLogoUrl: _str(json['app_logo_url']),
+      loginDesign: _str(json['login_design']),
+      loginTitle: json['login_title']?.toString(),
+      loginSubtitle: json['login_subtitle']?.toString(),
+      loginPhotoUrl: _str(json['login_photo_url']),
     );
   }
 
@@ -124,6 +140,10 @@ class BrandingConfig {
         'navbar_color': navbarColor,
         'login_color': loginColor,
         'app_logo_url': appLogoUrl,
+        'login_design': loginDesign,
+        'login_title': loginTitle,
+        'login_subtitle': loginSubtitle,
+        'login_photo_url': loginPhotoUrl,
       };
 }
 

@@ -163,6 +163,7 @@ class TenantSettingsService
             'accent_color'    => ['sometimes', 'nullable', self::HEX],
             'navbar_color'    => ['sometimes', 'nullable', self::HEX],
             'login_color'     => ['sometimes', 'nullable', self::HEX],
+            'login_design'    => ['sometimes', 'nullable', \Illuminate\Validation\Rule::in(array_keys(TenantSetting::LOGIN_DESIGNS))],
 
             'logo'      => $image,
             'logo_dark' => $image,
