@@ -11,7 +11,7 @@
     <div class="antigravity-auth-card" id="resetPasswordCard">
 
         <div class="card-brand-logo-wrap">
-            <img src="{{ $brandSettings->displayLogoUrl() }}" alt="{{ $brandSettings->tradeName() }}" class="card-brand-logo">
+            <img src="{{ $brandSettings->appLogoUrl() }}" alt="{{ $brandSettings->tradeName() }}" class="card-brand-logo">
         </div>
 
         {{-- Enlace de un solo uso del correo (PasswordRecovery): la contraseña cambia recién al enviar --}}

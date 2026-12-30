@@ -21,10 +21,10 @@
     $ownerName = $isGlobal ? 'la plataforma' : $tenant->company_name;
     $images = [
         // [etiqueta, url, accept, ayuda, lado mayor al convertir un SVG a PNG (panel.js, data-svg-to-png)]
-        'logo'      => ['Logo (fondo claro)', $values['logo_url'], 'image/png,image/jpeg,image/webp,image/svg+xml,.svg', 'PNG, JPG, WebP o SVG. Máx. 2 MB. Se usa en el panel, su login y dentro de la app.', 1200],
+        'logo'      => ['Logo (fondo claro)', $values['logo_url'], 'image/png,image/jpeg,image/webp,image/svg+xml,.svg', 'PNG, JPG, WebP o SVG. Máx. 2 MB. Se usa en el panel y dentro de la app.', 1200],
         'logo_dark' => ['Logo (fondo oscuro)', $values['logo_dark_url'], 'image/png,image/jpeg,image/webp,image/svg+xml,.svg', 'Versión clara para el tema oscuro (PNG, JPG, WebP o SVG). Si no lo subes se usa el logo normal.', 1200],
         'favicon'   => ['Favicon', $values['favicon_url'], 'image/png,image/x-icon,.ico,image/svg+xml,.svg', 'PNG, ICO o SVG cuadrado (32×32 o 64×64). Máx. 2 MB.', 256],
-        'app_logo'  => ['Logo de la app (celular)', $values['app_logo_url'], 'image/png,image/jpeg,image/webp,image/svg+xml,.svg', 'Logo del inicio de sesión de la app; no cambia el del panel. PNG, JPG, WebP o SVG. Máx. 2 MB. Se ve al volver a abrir la app. Sin imagen: el que trae el sistema.', 1200],
+        'app_logo'  => ['Logo del inicio de sesión', $values['app_logo_url'], 'image/png,image/jpeg,image/webp,image/svg+xml,.svg', 'Sale al iniciar sesión en la web y en la app; no cambia el del panel. PNG, JPG, WebP o SVG. Máx. 2 MB. Se ve al volver a abrir la app. Sin imagen: el que trae el sistema.', 1200],
         'splash'    => ['Ícono de la app (celular)', $values['splash_url'], 'image/png,image/jpeg,image/webp,image/svg+xml,.svg', 'Ícono que queda en el celular y pantalla de arranque; cambia también el de la pestaña. Cuadrado, mejor 512×512 (PNG, JPG, WebP o SVG). Al cambiarlo se prepara sola una versión nueva de la app en unas horas y los celulares la reciben como actualización.', 1024],
     ];
     // La app instalada es una sola para todas las empresas: su ícono y su logo se cambian en la plataforma

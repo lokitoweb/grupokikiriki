@@ -321,7 +321,7 @@ html, body {
 
 /* Logo más grande y elegante */
 .card-brand-logo {
-    height: 84px;
+    height: clamp(104px, 18vh, 150px); /* logo casi cuadrado: el mismo de la app */
     width: auto;
     max-width: 100%;
     object-fit: contain;

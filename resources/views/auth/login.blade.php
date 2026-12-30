@@ -74,7 +74,7 @@
                 
                 {{-- Logo Oficial Dinámico Centrado y Elevado --}}
                 <div class="card-brand-logo-wrap">
-                    <img src="{{ $brandSettings->displayLogoUrl() }}" alt="{{ $brandSettings->tradeName() }}" class="card-brand-logo">
+                    <img src="{{ $brandSettings->appLogoUrl() }}" alt="{{ $brandSettings->tradeName() }}" class="card-brand-logo">
                 </div>
 
                 {{-- Título y Subtítulo Centrados con Espaciado Generoso y Holgado --}}

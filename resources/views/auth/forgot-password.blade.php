@@ -12,7 +12,7 @@
 
         {{-- Logo Oficial Centrado --}}
         <div class="card-brand-logo-wrap">
-            <img src="{{ $brandSettings->displayLogoUrl() }}" alt="{{ $brandSettings->tradeName() }}" class="card-brand-logo">
+            <img src="{{ $brandSettings->appLogoUrl() }}" alt="{{ $brandSettings->tradeName() }}" class="card-brand-logo">
         </div>
 
         {{-- Enlace de un solo uso por correo (PasswordRecovery): la respuesta es la misma exista o no el correo --}}

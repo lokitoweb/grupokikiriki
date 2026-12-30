@@ -75,6 +75,11 @@ class AppReleaseTest extends TestCase
             ->assertJsonPath('data.mobile.force_update', false);
 
         $this->get('/app/descargar')->assertRedirectContains("app-{$v}-universal.apk");
+        // Dirección escrita o enlace de otro sitio: página https que inicia la descarga (Chrome bloquea el archivo si un salto fue http)
+        foreach (['none', 'cross-site'] as $site) {
+            $this->get('/app/descargar', ['Sec-Fetch-Site' => $site])->assertOk()->assertSee('http-equiv="refresh"', false)->assertSee("app-{$v}-universal.apk")->assertHeader('Vary');
+        }
+        $this->get('/app/descargar', ['Sec-Fetch-Site' => 'same-origin'])->assertRedirect();
     }
 
     public function test_a_file_that_does_not_match_its_hash_is_discarded_and_not_announced(): void

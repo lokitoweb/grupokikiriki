@@ -21,7 +21,7 @@
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/panel.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/auth.css') }}?v=26">
+    <link rel="stylesheet" href="{{ asset('css/auth.css') }}?v=27">
     @include('layouts.partials.brand-head', ['brandSettings' => $brandSettings])
 </head>
 <body class="gn-auth-body">
