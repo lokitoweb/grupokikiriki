@@ -40,8 +40,8 @@ void main() {
   setUpAll(() async {
     final fonts = '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
     final roboto = FontLoader('Roboto');
-    for (final name in ['regular', 'medium', 'bold']) {
-      roboto.addFont(File('$fonts/roboto-$name.ttf').readAsBytes().then(ByteData.sublistView));
+    for (final name in ['Regular', 'Medium', 'Bold']) {
+      roboto.addFont(File('$fonts/Roboto-$name.ttf').readAsBytes().then(ByteData.sublistView));
     }
     await roboto.load();
   });
