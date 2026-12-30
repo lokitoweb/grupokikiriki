@@ -6,7 +6,7 @@
 <header class="page-head">
     <div class="page-head-text">
         <h1 class="page-title">Acceso a varias empresas</h1>
-        <p class="page-subtitle">Asigna a supervisores, gerentes y demás roles de gestión otras empresas del grupo para supervisarlas con su mismo rol. Siguen siendo de su empresa: ahí marcan su asistencia y está su legajo.</p>
+        <p class="page-subtitle">Asigna, persona por persona, otras empresas del grupo a quien tenga un rol de gestión (RR. HH., Gerencia, Contabilidad, Logística, Tesorería, Supervisor o Administrador) para trabajar en ellas con su mismo rol. Siguen siendo de su empresa: ahí marcan su asistencia y está su legajo.</p>
     </div>
 </header>
 
@@ -15,7 +15,7 @@
     <div>
         En el panel, la persona elige la empresa en el selector de la barra superior. En cada empresa asignada hace lo mismo que su rol permite
         en esa empresa (por ejemplo, un supervisor ve las sedes donde figura como supervisor y las que no tienen supervisor).
-        En la app móvil sigue viendo solo su empresa.
+        En la app móvil sigue viendo solo su empresa. Si alguien no aparece, revisa el rol en su ficha: con el rol Colaborador no sale, aunque su cargo sea, por ejemplo, operador logístico.
     </div>
 </div>
 

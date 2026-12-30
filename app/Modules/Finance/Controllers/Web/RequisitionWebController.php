@@ -1007,7 +1007,8 @@ class RequisitionWebController extends Controller
      */
     private function canReview(Requisition $r, User $user): bool
     {
-        if ($r->belongsToUser($user)) {
+        // Nadie aprueba lo que registró o pidió, salvo el Super Admin (prueba el flujo completo de punta a punta)
+        if ($r->belongsToUser($user) && ! $user->isSuperAdmin()) {
             return false;
         }
         if ($r->is_express) {
