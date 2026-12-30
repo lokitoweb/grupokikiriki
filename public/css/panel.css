@@ -291,8 +291,10 @@ body {
 .sidebar-toggle-btn:active { transform: scale(0.94); }
 .sidebar-toggle-btn:focus-visible { outline: none; box-shadow: var(--ring); }
 
-.sidebar-logo-link { display: flex; align-items: center; min-width: 0; text-decoration: none; order: -1; margin-right: auto; }
-.sidebar-logo-img { max-height: 32px; max-width: 150px; width: auto; height: auto; object-fit: contain; }
+/* El logo ocupa el espacio libre de la cabecera (todo el ancho menos el botón), sin deformarse.
+   Selector con .sidebar-header para ganarle a la copia anterior de este archivo dentro del build. */
+.sidebar-header .sidebar-logo-link { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; height: 100%; text-decoration: none; order: -1; margin-right: auto; }
+.sidebar-header .sidebar-logo-img { display: block; max-height: 48px; max-width: 100%; width: auto; height: auto; object-fit: contain; object-position: left center; }
 
 /* Navegación */
 .sidebar-nav {
