@@ -13,8 +13,8 @@
     <link rel="icon" href="{{ $favicon }}">
 @else
     {{-- ?v=: súbelo al cambiar el ícono; Cloudflare y los navegadores guardan el anterior --}}
-    <link rel="icon" href="{{ asset('favicon.ico') }}?v=2" sizes="any">
-    <link rel="apple-touch-icon" href="{{ asset('img/apple-touch-icon.png') }}?v=2">
+    <link rel="icon" href="{{ asset('favicon.ico') }}?v=3" sizes="any">
+    <link rel="apple-touch-icon" href="{{ asset('img/apple-touch-icon.png') }}?v=3">
 @endif
 <meta name="theme-color" content="{{ $bsPrimary }}">
 <style>
