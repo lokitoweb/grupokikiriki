@@ -671,11 +671,20 @@ class TenantSetting extends Model
     /** Fondos del login en orden: los de la empresa, si no los de la plataforma, si no los incluidos */
     public function loginBackgroundUrls(): array
     {
-        $paths = array_values(array_filter((array) $this->login_backgrounds));
+        return array_map(self::backgroundUrl(...), $this->loginBackgroundPaths());
+    }
 
-        return $paths
-            ? array_map(fn (string $p) => self::publicUrl($p), $paths)
-            : array_map(fn (string $p) => asset($p), self::DEFAULT_LOGIN_BACKGROUNDS);
+    /** Lo mismo como rutas: del disco public o, las incluidas en el sistema, de DEFAULT_LOGIN_BACKGROUNDS */
+    public function loginBackgroundPaths(): array
+    {
+        $paths = array_filter((array) $this->login_backgrounds, fn ($p) => $p && (! str_starts_with($p, 'img/') || in_array($p, self::DEFAULT_LOGIN_BACKGROUNDS, true)));
+
+        return array_values($paths) ?: self::DEFAULT_LOGIN_BACKGROUNDS;
+    }
+
+    public static function backgroundUrl(string $path): string
+    {
+        return in_array($path, self::DEFAULT_LOGIN_BACKGROUNDS, true) ? asset($path) : self::publicUrl($path);
     }
 
     /**

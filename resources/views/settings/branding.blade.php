@@ -19,7 +19,7 @@
         ]],
         'Inicio de sesión' => ['box-arrow-in-right', [
             'textos' => ['Textos', 'Lo que dejes vacío no aparece en la pantalla.', $platform && $has('login_texts'), ['login_texts'], 7, ['login', 'app']],
-            'fondos' => ['Fotos de fondo', 'Se alternan con un fundido suave. Usa fotos horizontales (1920×1080), sin texto.', $has('login_backgrounds'), ['login_backgrounds_add', 'login_slide_seconds', 'remove_login_backgrounds'], $platform && $has('login_texts') ? 12 : 7, $platform && $has('login_texts') ? [] : ['login']],
+            'fondos' => ['Fotos de fondo', 'Se alternan con un fundido suave. Usa fotos horizontales (1920×1080), sin texto.', $has('login_backgrounds'), ['login_backgrounds_add', 'login_backgrounds_order', 'login_slide_seconds', 'remove_login_backgrounds'], $platform && $has('login_texts') ? 12 : 7, $platform && $has('login_texts') ? [] : ['login']],
             'login-app' => ['Diseño del inicio de sesión de la app', 'Se ve al volver a abrir la app, sin instalar nada. Usa los colores «Login de la app» y «Secundario»; «Restaurante» y «Diagonal» llevan de fondo la primera foto.', $isGlobal && $has('login_design'), ['login_design'], 12, []],
         ]],
         'App móvil' => ['phone', [
@@ -205,16 +205,135 @@
             });
         });
     });
-    const photos = $$('[data-preview-photo]');
-    const photoInput = document.getElementById('login_backgrounds_add');
-    if (photos.length && photoInput) {
-        const saved = photos[0].style.backgroundImage;
-        let url = null;
-        photoInput.addEventListener('change', () => {
-            if (url) URL.revokeObjectURL(url);
-            url = photoInput.files[0] ? URL.createObjectURL(photoInput.files[0]) : null;
-            photos.forEach((photo) => { photo.style.backgroundImage = url ? 'url("' + url + '")' : saved; });
+
+    {{-- ── Fotos de fondo: cambiar, eliminar y ordenar. Lo que se ve en la rejilla es lo que se guarda ── --}}
+    const grid = document.querySelector('[data-photos]');
+    if (grid) {
+        const add = document.getElementById('login_backgrounds_add');
+        const zone = add.closest('.cfg-drop');
+        const files = document.getElementById('loginPhotosFiles');
+        const order = document.getElementById('loginPhotosOrder');
+        const undo = document.getElementById('loginPhotosUndo');
+        const max = Number(grid.dataset.max);
+        const cards = () => [...grid.querySelectorAll('.cfg-photo')];
+        const picked = new Map(); {{-- foto → archivo nuevo --}}
+        const saved = cards().map((card) => [card, card.querySelector('img').src]);
+
+        function draw() {
+            const list = cards();
+            list.forEach((card, i) => {
+                card.querySelector('.cfg-photo-num').textContent = i + 1;
+                card.querySelector('[data-photo-move="-1"]').disabled = i === 0;
+                card.querySelector('[data-photo-move="1"]').disabled = i === list.length - 1;
+            });
+            zone.hidden = list.length >= max;
+            if (list[0]) $$('[data-preview-photo]').forEach((el) => { el.style.backgroundImage = 'url("' + list[0].querySelector('img').src + '")'; });
+        }
+        function commit() {
+            draw();
+            const upload = new DataTransfer();
+            const items = cards().map((card) => picked.has(card) ? 'new:' + (upload.items.add(picked.get(card)), upload.files.length - 1) : card.dataset.path);
+            files.files = upload.files;
+            {{-- El primero va vacío: así también llega la lista cuando se eliminan todas --}}
+            order.replaceChildren(...['', ...items].map((value) => Object.assign(document.createElement('input'), { type: 'hidden', name: 'login_backgrounds_order[]', value })));
+            undo.hidden = false;
+            files.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        {{-- Los mismos límites del servidor, avisados antes de guardar --}}
+        async function usable(file) {
+            if (!add.accept.split(',').includes(file.type)) return false; {{-- panel.js ya avisa del tipo --}}
+            const image = await createImageBitmap(file).catch(() => null);
+            const problem = !image ? 'no se pudo leer' : file.size > 6144 * 1024 ? 'pesa más de 6 MB' : image.width < 1024 || image.height < 576 ? 'es muy chica: mínimo 1024 × 576 px' : null;
+            if (problem) window.Panel.toast('«' + file.name + '» ' + problem + '.', 'warning');
+            return !problem;
+        }
+        function put(card, file) {
+            const img = card.querySelector('img');
+            if (picked.has(card)) URL.revokeObjectURL(img.src);
+            picked.set(card, file);
+            img.src = URL.createObjectURL(file);
+        }
+
+        grid.addEventListener('change', async (e) => {
+            const input = e.target;
+            const chosen = [...input.files];
+            if (!chosen.length) return;
+            const good = [];
+            for (const file of chosen) if (await usable(file)) good.push(file);
+            input.value = '';
+            const card = input.closest('.cfg-photo');
+            if (!good.length) return;
+            if (card) {
+                put(card, good[0]);
+            } else {
+                const room = max - cards().length;
+                if (good.length > room) window.Panel.toast('Puedes tener hasta ' + max + ' fotos: se agregaron ' + room + '.', 'warning');
+                good.slice(0, room).forEach((file) => {
+                    const fresh = document.getElementById('photoTemplate').content.firstElementChild.cloneNode(true);
+                    put(fresh, file);
+                    zone.before(fresh);
+                });
+            }
+            commit();
         });
+        grid.addEventListener('click', (e) => {
+            const button = e.target.closest('button');
+            const card = button?.closest('.cfg-photo');
+            if (!card) return;
+            if ('photoChange' in button.dataset) return card.querySelector('input[type="file"]').click();
+            if ('photoRemove' in button.dataset) {
+                const next = card.nextElementSibling.querySelector('[data-photo-remove], input') || undo;
+                card.remove();
+                picked.delete(card);
+                commit();
+                return next.focus();
+            }
+            const list = cards();
+            const other = list[list.indexOf(card) + Number(button.dataset.photoMove)];
+            Number(button.dataset.photoMove) < 0 ? other.before(card) : other.after(card);
+            commit();
+            (button.disabled ? card.querySelector('[data-photo-move]:not(:disabled)') : button)?.focus();
+        });
+
+        {{-- Arrastrar para ordenar --}}
+        let moving = null;
+        let before = '';
+        const sequence = () => cards().map((card) => saved.findIndex(([c]) => c === card) + ':' + card.querySelector('img').src).join('|');
+        grid.addEventListener('dragstart', (e) => {
+            moving = e.target.closest?.('.cfg-photo');
+            if (!moving) return;
+            before = sequence();
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', '');
+            requestAnimationFrame(() => moving?.classList.add('is-moving'));
+        });
+        grid.addEventListener('dragover', (e) => {
+            if (!moving) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            const over = e.target.closest('.cfg-photo');
+            if (!over || over === moving) return;
+            const list = cards();
+            list.indexOf(over) > list.indexOf(moving) ? over.after(moving) : over.before(moving);
+        });
+        grid.addEventListener('drop', (e) => { if (moving) e.preventDefault(); });
+        grid.addEventListener('dragend', () => {
+            if (!moving) return;
+            moving.classList.remove('is-moving');
+            moving = null;
+            if (sequence() !== before) commit();
+        });
+
+        undo.addEventListener('click', () => {
+            cards().forEach((card) => card.remove());
+            picked.clear();
+            saved.forEach(([card, src]) => { card.querySelector('img').src = src; zone.before(card); });
+            files.value = '';
+            order.replaceChildren();
+            undo.hidden = true;
+            draw();
+        });
+        'touched' in grid.dataset ? commit() : draw();
     }
 
     {{-- ── Vista previa: nombre y textos ── --}}

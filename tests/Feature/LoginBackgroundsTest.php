@@ -89,4 +89,49 @@ class LoginBackgroundsTest extends TestCase
         $this->actingAs($admin)->put('/settings/branding', ['tab' => 'marca', 'login_slide_seconds' => 2])->assertSessionHasErrors('login_slide_seconds');
         $this->assertCount(1, TenantSetting::rowFor($acme)->login_backgrounds);
     }
+
+    public function test_backgrounds_are_replaced_removed_and_reordered_without_touching_the_platform(): void
+    {
+        $root = $this->makeUser(null, 'super_admin');
+        $save = fn ($user, array $order, array $files = []) => $this->actingAs($user)
+            ->put('/settings/branding', ['tab' => 'fondos', 'login_backgrounds_order' => ['', ...$order], 'login_backgrounds_add' => $files])->assertSessionHasNoErrors();
+        $photo = fn (string $name) => UploadedFile::fake()->image($name, 1920, 1080);
+        $disk  = Storage::disk('public');
+        [$a, $b, $c, $d, $e] = TenantSetting::DEFAULT_LOGIN_BACKGROUNDS;
+
+        // Sin cambios sigue heredando
+        $save($root, [$a, $b, $c, $d, $e]);
+        $this->assertNull(TenantSetting::rowFor(null)?->login_backgrounds);
+
+        // Incluidas: se ordenan, se eliminan y se cambian; una ruta ajena se ignora
+        $save($root, [$c, 'new:0', $a, 'tenants/9/otra.webp', '../.env'], [$photo('nueva.jpg')]);
+        $list = TenantSetting::rowFor(null)->login_backgrounds;
+        $this->assertCount(3, $list);
+        $this->assertSame([$c, $a], [$list[0], $list[2]]);
+        $disk->assertExists($list[1]);
+        $this->assertStringEndsWith($c, TenantSetting::forTenant(null)->loginBackgroundUrls()[0]);
+        $this->get('/settings/branding?tab=fondos')->assertOk()->assertSee('data-path="' . $list[1] . '"', false)->assertSee('data-photo-remove', false);
+        auth()->logout();
+        $this->get('/login')->assertOk()->assertSee($c, false)->assertDontSee($b, false);
+
+        // La empresa parte de las de la plataforma con su propia copia
+        $acme  = $this->makeTenant('acme');
+        $admin = $this->makeUser($acme, 'company_admin');
+        $save($admin, [$list[1], $c]);
+        $own = TenantSetting::rowFor($acme)->login_backgrounds;
+        $this->assertNotSame($list[1], $own[0]);
+        $disk->assertExists($own[0]);
+        $this->assertSame($list, TenantSetting::rowFor(null)->login_backgrounds, 'la plataforma no cambia');
+
+        // La plataforma elimina la suya: su archivo se borra y la empresa conserva el propio
+        $save($root, [$a]);
+        $disk->assertMissing($list[1]);
+        $disk->assertExists($own[0]);
+
+        // Eliminar todas vuelve a heredar
+        $save($admin, []);
+        $disk->assertMissing($own[0]);
+        $this->assertNull(TenantSetting::rowFor($acme)->login_backgrounds);
+        $this->assertSame([$a], TenantSetting::forTenant($acme->fresh())->loginBackgroundPaths());
+    }
 }

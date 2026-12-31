@@ -181,6 +181,9 @@ class TenantSettingsService
             // Fondos del login: se agregan, se quitan y se elige cuántos segundos dura cada uno
             'login_backgrounds_add'      => ['sometimes', 'array', 'max:' . TenantSetting::MAX_LOGIN_BACKGROUNDS],
             'login_backgrounds_add.*'    => ['file', 'image', 'mimes:png,jpg,jpeg,webp', 'max:6144', 'dimensions:min_width=1024,min_height=576'],
+            // Lista completa en orden: rutas que ya se ven y «new:0», «new:1»… = archivos de login_backgrounds_add
+            'login_backgrounds_order'    => ['sometimes', 'array', 'max:' . (TenantSetting::MAX_LOGIN_BACKGROUNDS + 1)],
+            'login_backgrounds_order.*'  => ['nullable', 'string', 'max:255'],
             'remove_login_backgrounds'   => ['sometimes', 'array'],
             'remove_login_backgrounds.*' => ['string', 'max:255'],
             'login_slide_seconds'        => ['sometimes', 'nullable', 'integer', 'between:4,30'],
@@ -523,7 +526,7 @@ class TenantSettingsService
             'splash_url'      => TenantSetting::publicUrl($row->splash_path),
             'app_logo_url'    => TenantSetting::publicUrl($row->app_logo_path),
             // Fondos propios de esta fila (ruta para quitarlos y URL para verlos)
-            'login_backgrounds' => array_map(fn (string $p) => ['path' => $p, 'url' => TenantSetting::publicUrl($p)], array_values(array_filter((array) $row->login_backgrounds))),
+            'login_backgrounds' => array_map(fn (string $p) => ['path' => $p, 'url' => TenantSetting::backgroundUrl($p)], array_values(array_filter((array) $row->login_backgrounds))),
             'geofence_policy' => $tenant ? CompanyConfiguration::forTenantId($tenant->id)->geofence_policy : null,
             'webhook_secret'  => self::mask($row->webhook_secret),
             'maps_api_key'    => self::mask($row->maps_api_key),
@@ -570,6 +573,11 @@ class TenantSettingsService
         $current = array_values(array_filter((array) $row->login_backgrounds));
         $remove  = array_intersect((array) $request->input('remove_login_backgrounds', []), $current);
         $added   = array_filter((array) $request->file('login_backgrounds_add', []), fn ($f) => $f instanceof UploadedFile);
+        if ($request->has('login_backgrounds_order')) {
+            $this->orderLoginBackgrounds($row, (array) $request->input('login_backgrounds_order'), $added, $current, $dir);
+
+            return;
+        }
         if (! $remove && ! $added) {
             return;
         }
@@ -586,6 +594,42 @@ class TenantSettingsService
             $kept[] = $this->storeBackground($file, "{$dir}/login");
         }
         $row->login_backgrounds = $kept ?: null;
+    }
+
+    /**
+     * Deja los fondos tal como se ven en la pantalla: orden, cambios y eliminados. Lo heredado de la plataforma se copia
+     * a la empresa, para que no dependa de un archivo que la plataforma puede borrar. Vacía = vuelve a heredar.
+     *
+     * @param array<int, UploadedFile> $added
+     * @param list<string> $current fondos propios de la fila
+     */
+    private function orderLoginBackgrounds(TenantSetting $row, array $order, array $added, array $current, string $dir): void
+    {
+        $inherited = $row->tenant_id ? TenantSetting::forTenant(null)->loginBackgroundPaths() : TenantSetting::DEFAULT_LOGIN_BACKGROUNDS;
+        $order = array_values(array_unique(array_filter($order)));
+        if (! $current && $order === $inherited) {
+            return;
+        }
+
+        $disk = Storage::disk('public');
+        $list = [];
+        foreach ($order as $item) {
+            if (preg_match('/^new:(\d+)$/', $item, $m)) {
+                if (isset($added[(int) $m[1]])) {
+                    $list[] = $this->storeBackground($added[(int) $m[1]], "{$dir}/login");
+                }
+            } elseif (in_array($item, $current, true) || in_array($item, TenantSetting::DEFAULT_LOGIN_BACKGROUNDS, true)) {
+                $list[] = $item;
+            } elseif (in_array($item, $inherited, true) && $disk->exists($item)) {
+                $copy = "{$dir}/login/" . Str::random(32) . '.' . pathinfo($item, PATHINFO_EXTENSION);
+                $disk->copy($item, $copy);
+                $list[] = $copy;
+            }
+        }
+        foreach (array_diff($current, $list, TenantSetting::DEFAULT_LOGIN_BACKGROUNDS) as $path) {
+            $this->deleteFile($path);
+        }
+        $row->login_backgrounds = $list ?: null;
     }
 
     /** WebP de hasta 1920 px de ancho (calidad 80); si el servidor no tiene WebP, el archivo tal cual */
