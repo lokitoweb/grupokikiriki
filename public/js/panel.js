@@ -1111,6 +1111,67 @@
         }
     }, true);
 
+    /**
+     * Zonas para arrastrar archivos ([data-drop], componente x-settings.drop): el input cubre la zona, así que el clic
+     * y el teclado son los de siempre; al soltar, los archivos pasan al input como si se hubieran elegido.
+     * Lo elegido sale en [data-drop-files="id del input"] y se puede deshacer.
+     */
+    const dropZone = (e) => (e.target instanceof Element ? e.target.closest('[data-drop]') : null);
+    const dragsFiles = (e) => document.querySelector('[data-drop]') && e.dataTransfer?.types.includes('Files');
+    document.addEventListener('dragover', (e) => {
+        if (!dragsFiles(e)) return;
+        // También fuera de la zona: si no, el navegador abriría el archivo y se perdería lo escrito
+        e.preventDefault();
+        const zone = dropZone(e);
+        e.dataTransfer.dropEffect = zone ? 'copy' : 'none';
+        document.querySelectorAll('[data-drop]').forEach((z) => z.classList.toggle('is-over', z === zone));
+    });
+    document.addEventListener('dragleave', (e) => dropZone(e)?.classList.remove('is-over'));
+    document.addEventListener('drop', (e) => {
+        if (!dragsFiles(e)) return;
+        e.preventDefault();
+        const zone = dropZone(e);
+        if (!zone) return;
+        zone.classList.remove('is-over');
+        const input = zone.querySelector('input[type="file"]');
+        const list = new DataTransfer();
+        [...e.dataTransfer.files].slice(0, input.multiple ? undefined : 1).forEach((f) => list.items.add(f));
+        input.files = list.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    document.addEventListener('change', (e) => {
+        const input = e.target;
+        if (!(input instanceof HTMLInputElement) || input.type !== 'file' || !input.closest('[data-drop]')) return;
+        const files = [...input.files];
+        // Al arrastrar, el navegador no aplica "accept": se revisa aquí para avisar antes de guardar
+        const ok = (f) => !input.accept || input.accept.split(',').some((a) => (a.startsWith('.') ? f.name.toLowerCase().endsWith(a) : f.type === a));
+        if (!files.every(ok)) {
+            input.value = '';
+            toast('Ese tipo de archivo no se puede usar aquí. Revisa los formatos indicados en el recuadro.', 'warning');
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+            return;
+        }
+        const box = document.querySelector(`[data-drop-files="${input.id}"]`);
+        if (!box) return;
+        box.querySelectorAll('img').forEach((img) => URL.revokeObjectURL(img.src));
+        box.hidden = files.length === 0;
+        box.innerHTML = files.map((f) => `<span class="cfg-file">${input.multiple ? `<img src="${URL.createObjectURL(f)}" alt="">` : '<i class="bi bi-check-circle-fill text-success"></i>'}<span>${esc(f.name)}</span></span>`).join('')
+            + '<button type="button" class="cfg-file-undo">Deshacer</button>';
+        box.querySelector('.cfg-file-undo').onclick = () => { input.value = ''; input.dispatchEvent(new Event('change', { bubbles: true })); input.focus(); };
+    });
+
+    // Ajustes por secciones (settings/partials/nav): la lista de pantallas angostas y la columna abren lo mismo
+    document.addEventListener('change', (e) => {
+        if (e.target.matches?.('[data-cfg-picker]')) window.bootstrap.Tab.getOrCreateInstance(document.getElementById('tab-' + e.target.value)).show();
+    });
+    document.addEventListener('shown.bs.tab', (e) => {
+        const layout = e.target.matches('.cfg-nav-link') && e.target.closest('.cfg-layout');
+        if (!layout) return;
+        layout.querySelector('[data-cfg-picker]').value = layout.querySelector('input[name="tab"]').value = e.target.dataset.tab; // se envía al guardar para volver a ella
+        const box = layout.closest('.panel-content');
+        if (box && layout.getBoundingClientRect().top < box.getBoundingClientRect().top) layout.scrollIntoView({ block: 'start' });
+    });
+
     window.Panel = { esc, minutes, tiles, mapLayers, fullscreen, cssVar, openPhoto, confirm: confirmDialog, toast, cleanQuery, skeleton, filters, controls };
     window.Toast = Toast;
     window.openPhotoModal = openPhoto;

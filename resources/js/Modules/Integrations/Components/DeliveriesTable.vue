@@ -50,7 +50,7 @@ defineExpose({ load });
     <div class="card border-0 shadow-sm integrations-card overflow-hidden">
         <div class="card-header border-0 bg-transparent pt-3 pb-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div>
-                <h2 class="h6 fw-bold mb-0 text-primary-emphasis">Historial reciente de entregas (Últimos 20)</h2>
+                <h2 class="cfg-section-title">Historial reciente de entregas (Últimos 20)</h2>
                 <small class="settings-helper-text">{{ subtitle }}</small>
             </div>
             <div class="d-flex align-items-center gap-3">

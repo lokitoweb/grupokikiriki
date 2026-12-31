@@ -23,7 +23,8 @@ use Illuminate\View\View;
  */
 class BrandingWebController extends Controller
 {
-    public const TABS = ['marca', 'app', 'reglas'];
+    /** Pestañas de la pantalla: una vista settings/branding/{clave} por cada una (se ordenan en settings/branding) */
+    public const TABS = ['marca', 'logos', 'colores', 'textos', 'fondos', 'login-app', 'plantilla', 'marcacion', 'app', 'privacidad', 'reglas', 'geocerca', 'avisos', 'creditos'];
 
     public function __construct(
         private readonly TenantContext $tenantContext,

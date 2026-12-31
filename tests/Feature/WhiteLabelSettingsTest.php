@@ -583,4 +583,21 @@ class WhiteLabelSettingsTest extends TestCase
         $this->withoutHeader('Authorization')->withHeaders(['X-Tenant-Slug' => 'acme', 'X-App-Version' => '9.9.9'])->getJson('/api/attendance/today')->assertUnauthorized();
         $this->assertSame('1.6.60', TenantSetting::platform()->fresh()->latest_version);
     }
+
+    /** Cada pestaña abre con su enlace, vuelve a ella al guardar y un error abre la pestaña de su campo */
+    public function test_branding_tabs_open_by_link_and_by_the_field_with_error(): void
+    {
+        $root = $this->makeUser(null, 'super_admin');
+        $active = fn (string $url) => preg_match('/tab-pane show active" id="pane-([a-z-]+)"/', $this->get($url)->assertOk()->getContent(), $m) ? $m[1] : null;
+        $this->actingAs($root);
+
+        foreach (\App\Modules\Core\Controllers\Web\BrandingWebController::TABS as $tab) {
+            $this->assertSame($tab, $active("/settings/branding?tab={$tab}"));
+        }
+        $this->assertSame('marca', $active('/settings/branding?tab=no-existe'));
+
+        $this->put('/settings/branding', ['tab' => 'colores', 'primary_color' => '#112233'])->assertRedirect('/settings/branding?tab=colores');
+        $this->from('/settings/branding?tab=marca')->put('/settings/branding', ['tab' => 'marca', 'login_slide_seconds' => 2])->assertSessionHasErrors('login_slide_seconds');
+        $this->assertSame('fondos', $active('/settings/branding?tab=marca'));
+    }
 }
