@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/widgets/app_dialog.dart';
 import 'account_providers.dart';
 import 'privacy_policy_sheet.dart';
 
@@ -109,7 +110,7 @@ class _DeletionDialogState extends State<_DeletionDialog> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return AlertDialog(
+    return AppDialog(
       title: const Text('¿Eliminar tu cuenta?'),
       content: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [

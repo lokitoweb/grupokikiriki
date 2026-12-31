@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/theme/app_design.dart';
+import '../../../core/widgets/app_dialog.dart';
 import '../../../core/network/api_exception.dart';
 
 import '../../../core/utils/formatters.dart';
@@ -145,9 +147,9 @@ class _OvertimeSummary extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 14),
         child: Row(children: [
-          cell('Aprobadas', approved, Colors.green.shade700),
+          cell('Aprobadas', approved, context.style.success),
           divider,
-          cell('Por aprobar', pending, Colors.orange.shade800),
+          cell('Por aprobar', pending, context.style.warning),
           divider,
           cell('No aprobadas', rejected, theme.colorScheme.error),
         ]),
@@ -165,9 +167,9 @@ class _OvertimeTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = attendance;
     final (label, color, icon) = switch (a.overtimeStatus) {
-      'approved' => ('Aprobadas', Colors.green.shade700, Icons.check_circle_rounded),
+      'approved' => ('Aprobadas', context.style.success, Icons.check_circle_rounded),
       'rejected' => ('No aprobadas', Theme.of(context).colorScheme.error, Icons.cancel_rounded),
-      _ => ('Por aprobar', Colors.orange.shade800, Icons.schedule_rounded),
+      _ => ('Por aprobar', context.style.warning, Icons.schedule_rounded),
     };
     final shown = a.overtimeStatus == 'approved' ? (a.overtimeApprovedHours ?? a.overtimeHours) : a.overtimeHours;
 
@@ -196,7 +198,7 @@ class _RequestTile extends ConsumerWidget {
   Future<void> _cancel(BuildContext context, WidgetRef ref) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
+      builder: (c) => AppDialog(
         title: const Text('Cancelar solicitud'),
         content: const Text('¿Retiras esta solicitud de horas extra?'),
         actions: [
@@ -219,10 +221,10 @@ class _RequestTile extends ConsumerWidget {
     final r = request;
     final scheme = Theme.of(context).colorScheme;
     final (label, color) = switch (r.status) {
-      'approved' => ('Aprobada', Colors.green.shade700),
+      'approved' => ('Aprobada', context.style.success),
       'rejected' => ('Rechazada', scheme.error),
       'cancelled' => ('Cancelada', scheme.outline),
-      _ => ('Por revisar', Colors.orange.shade800),
+      _ => ('Por revisar', context.style.warning),
     };
 
     return Card(

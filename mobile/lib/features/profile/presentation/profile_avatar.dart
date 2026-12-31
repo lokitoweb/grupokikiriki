@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/theme/app_design.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../auth/presentation/auth_controller.dart';
@@ -92,6 +94,10 @@ class _ProfileAvatarState extends ConsumerState<ProfileAvatar> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final style = context.style;
+    final (circle, letters) = style.classic
+        ? (scheme.onPrimary.withValues(alpha: 0.2), scheme.onPrimary)
+        : (style.avatar, style.avatar == Colors.white ? style.action : AppTheme.foregroundOn(style.avatar));
     final url = ref.watch(authControllerProvider.select((s) => s.user?.avatarUrl));
 
     return Semantics(
@@ -102,12 +108,12 @@ class _ProfileAvatarState extends ConsumerState<ProfileAvatar> {
         child: Stack(clipBehavior: Clip.none, children: [
           CircleAvatar(
             radius: 36,
-            backgroundColor: scheme.onPrimary.withValues(alpha: 0.2),
+            backgroundColor: circle,
             foregroundImage: url == null ? null : NetworkImage(url),
             child: _busy
-                ? SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: scheme.onPrimary))
+                ? SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: letters))
                 : Text(widget.initials,
-                    style: TextStyle(color: scheme.onPrimary, fontSize: 22, fontWeight: FontWeight.w700)),
+                    style: TextStyle(color: letters, fontSize: 22, fontWeight: FontWeight.w700)),
           ),
           Positioned(
             right: -2,

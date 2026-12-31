@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/async_views.dart';
 import '../domain/models.dart';
@@ -272,15 +273,15 @@ class _StatusBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final (bg, fg, icon, text) = switch (payment.status) {
-      'verified' => (Colors.green.withValues(alpha: 0.12), Colors.green.shade700, Icons.verified_user_outlined, 'Verificado por RRHH'),
-      'pending' => (Colors.orange.withValues(alpha: 0.12), Colors.orange.shade800, Icons.hourglass_top_rounded, 'Enviado, RRHH lo está verificando'),
+      'verified' => (context.style.success.withValues(alpha: 0.12), context.style.success, Icons.verified_user_outlined, 'Verificado por RRHH'),
+      'pending' => (context.style.warning.withValues(alpha: 0.12), context.style.warning, Icons.hourglass_top_rounded, 'Enviado, RRHH lo está verificando'),
       'rejected' => (scheme.errorContainer, scheme.onErrorContainer, Icons.report_gmailerrorred_outlined, 'Observado: ${payment.rejectionReason ?? 'revisa tus datos'}'),
       _ => (scheme.surfaceContainerHighest, scheme.onSurfaceVariant, Icons.info_outline, 'Aún no registras tu cuenta de abono'),
     };
 
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(color: bg, borderRadius: context.corner(10)),
       child: Row(children: [
         Icon(icon, color: fg),
         const SizedBox(width: 10),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/theme/app_theme.dart';
@@ -222,7 +223,7 @@ class _SizeOption extends StatelessWidget {
       child: Material(
         color: selected ? scheme.primary : scheme.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppTheme.radius),
+          borderRadius: context.corner(AppTheme.radius),
           side: BorderSide(color: selected ? scheme.primary : scheme.outlineVariant),
         ),
         clipBehavior: Clip.antiAlias,

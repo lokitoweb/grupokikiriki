@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../config/app_config.dart';
+import 'app_design.dart';
 
 /// Sistema visual de la app: Material 3 generado desde los colores de marca
 /// de la empresa ([BrandingConfig] de `/v1/app/config`), con variante clara y
@@ -48,14 +49,23 @@ class AppTheme {
   static ThemeData dark({Color? primary, Color? secondary, Color? accent, Color? navbar}) =>
       _build(Brightness.dark, primary: primary, secondary: secondary, accent: accent, navbar: navbar);
 
-  /// Tema claro u oscuro desde la marca de [AppConfig] (colores null → por defecto).
-  static ThemeData fromBranding(BrandingConfig branding, Brightness brightness) => _build(
+  /// Tema claro u oscuro desde la marca de [AppConfig]: el de la plantilla elegida en Marca y app.
+  static ThemeData fromBranding(BrandingConfig branding, Brightness brightness) {
+    final design = AppDesign.of(branding.appDesign);
+    return design == AppDesign.clasico ? _classic(branding, brightness) : designTheme(branding, design, brightness);
+  }
+
+  /// Diseño original: colores Primario, Secundario y Acento del panel (null → por defecto).
+  static ThemeData _classic(BrandingConfig branding, Brightness brightness) => _build(
         brightness,
         primary: parseHex(branding.primaryColor),
         secondary: parseHex(branding.secondaryColor),
         accent: parseHex(branding.accentColor),
         navbar: parseHex(branding.navbarColor),
       );
+
+  static SystemUiOverlayStyle overlayOn(Color bar) =>
+      foregroundOn(bar) == Colors.white ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark;
 
   /// Texto/íconos legibles sobre [background] (blanco o casi negro según su luminancia).
   static Color foregroundOn(Color background) =>

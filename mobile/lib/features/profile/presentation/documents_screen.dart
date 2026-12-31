@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/async_views.dart';
@@ -91,11 +92,11 @@ class _DocumentsSummary extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: (complete ? Colors.green : scheme.primary).withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
+                color: (complete ? context.style.success : scheme.primary).withValues(alpha: 0.12),
+                borderRadius: context.corner(12),
               ),
               child: Icon(complete ? Icons.verified_rounded : Icons.folder_shared_outlined,
-                  color: complete ? Colors.green.shade600 : scheme.primary),
+                  color: complete ? context.style.success : scheme.primary),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -111,7 +112,7 @@ class _DocumentsSummary extends StatelessWidget {
           if (total > 0) ...[
             const SizedBox(height: 14),
             ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: context.corner(8),
               child: LinearProgressIndicator(value: ready / total, minHeight: 8),
             ),
           ],
@@ -227,8 +228,8 @@ class _DocumentCardState extends ConsumerState<_DocumentCard> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final (color, icon, statusText) = switch (doc?.status) {
-      DocumentStatus.approved => (Colors.green.shade600, Icons.verified_rounded, 'Aprobado'),
-      DocumentStatus.pending => (Colors.orange.shade700, Icons.hourglass_top_rounded, 'En revisión'),
+      DocumentStatus.approved => (context.style.success, Icons.verified_rounded, 'Aprobado'),
+      DocumentStatus.pending => (context.style.warning, Icons.hourglass_top_rounded, 'En revisión'),
       DocumentStatus.rejected => (scheme.error, Icons.error_outline_rounded, 'Rechazado'),
       _ => (scheme.primary, Icons.upload_file_rounded, 'Sin subir'),
     };
@@ -245,7 +246,7 @@ class _DocumentCardState extends ConsumerState<_DocumentCard> {
               Container(
                 width: 44,
                 height: 44,
-                decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: context.corner(12)),
                 child: Icon(icon, color: color),
               ),
               const SizedBox(width: 14),
@@ -272,7 +273,7 @@ class _DocumentCardState extends ConsumerState<_DocumentCard> {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
                   color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: context.corner(10),
                 ),
                 child: Row(children: [
                   Icon(doc.originalName.toLowerCase().endsWith('.pdf') ? Icons.picture_as_pdf_outlined : Icons.image_outlined,
@@ -339,7 +340,7 @@ class _Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: context.corner(20)),
         child: Text(text, style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w600)),
       );
 }

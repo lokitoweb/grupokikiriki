@@ -377,11 +377,11 @@ void main() {
     });
 
     test('sin navbar_color las barras son claras con el acento de la marca', () {
-      final dark = AppTheme.fromBranding(const BrandingConfig(), Brightness.dark);
+      final dark = AppTheme.fromBranding(const BrandingConfig(appDesign: 'clasico'), Brightness.dark);
       expect(dark.appBarTheme.backgroundColor, dark.colorScheme.surface);
       expect(dark.brightness, Brightness.dark);
 
-      final light = AppTheme.fromBranding(const BrandingConfig(primaryColor: '#0050A0'), Brightness.light);
+      final light = AppTheme.fromBranding(const BrandingConfig(primaryColor: '#0050A0', appDesign: 'clasico'), Brightness.light);
       expect(light.appBarTheme.backgroundColor, light.colorScheme.surface);
       expect(light.navigationBarTheme.backgroundColor, light.colorScheme.surface);
       expect(light.colorScheme.primary, const Color(0xFF0050A0));

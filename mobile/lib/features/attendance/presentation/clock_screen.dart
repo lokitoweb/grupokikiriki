@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/app_design.dart';
+import '../../../core/widgets/app_dialog.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../onboarding/presentation/onboarding_providers.dart';
 import '../../../core/config/app_config.dart';
@@ -116,7 +118,7 @@ class _ClockScreenState extends ConsumerState<ClockScreen> {
     final ok = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (c) => AlertDialog(
+      builder: (c) => AppDialog(
         icon: Icon(Icons.warning_amber_rounded, color: Theme.of(c).colorScheme.error),
         title: const Text('¿Salir antes de hora?'),
         content: Text('$warning\n\nTu supervisor y RR. HH. verán la salida anticipada.'),
@@ -145,7 +147,7 @@ class _ClockScreenState extends ConsumerState<ClockScreen> {
     final askLeave = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (c) => AlertDialog(
+      builder: (c) => AppDialog(
         icon: Icon(Icons.schedule_rounded, color: Theme.of(c).colorScheme.error),
         title: const Text('Aún no es tu hora de salida'),
         content: Text(message),
@@ -840,7 +842,7 @@ class _StatusHero extends StatelessWidget {
     final scheme = theme.colorScheme;
     final color = switch (status.tone) {
       _Tone.busy || _Tone.info => scheme.primary,
-      _Tone.success => Colors.green.shade600,
+      _Tone.success => context.style.success,
       _Tone.error => scheme.error,
     };
     final busy = status.tone == _Tone.busy;
@@ -946,7 +948,7 @@ class _LocationCard extends StatelessWidget {
       ),
       (inside: true, :final branch, distance: _) => (
         Icons.check_circle_rounded,
-        Colors.green.shade600,
+        context.style.success,
         'Estás en ${branch.name}',
       ),
       // Con geocerca estricta el título de arriba ya dice la sede y la distancia

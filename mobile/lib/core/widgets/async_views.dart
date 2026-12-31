@@ -124,7 +124,7 @@ void showSnack(BuildContext context, String message, {bool error = false}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
-      content: Text(message),
+      content: Text(message, style: error ? TextStyle(color: scheme.onError) : null),
       backgroundColor: error ? scheme.error : null,
       behavior: SnackBarBehavior.floating,
     ));

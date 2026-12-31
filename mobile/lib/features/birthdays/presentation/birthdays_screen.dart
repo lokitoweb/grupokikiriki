@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/utils/list_filters.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/page_padding.dart';
@@ -74,7 +75,7 @@ class _BirthdaysScreenState extends ConsumerState<BirthdaysScreen> {
             if (_search.isEmpty && (data.value?.team.isNotEmpty ?? false)) ...[
               _Heading('Mi equipo'),
               SizedBox(
-                height: 190,
+                height: 92 + MediaQuery.textScalerOf(context).scale(98),
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -169,7 +170,7 @@ class _TeamCard extends StatelessWidget {
         shape: birthdayCardShape(context),
         color: birthday.isToday ? theme.colorScheme.primaryContainer : null,
         child: InkWell(
-          borderRadius: BorderRadius.circular(birthdayRadius),
+          borderRadius: context.corner(birthdayRadius),
           onTap: () => showBirthdayDetail(context, birthday),
           child: Padding(
             padding: const EdgeInsets.all(12),
@@ -257,7 +258,7 @@ class _BirthdayMonthStripState extends State<BirthdayMonthStrip> {
             labelStyle: TextStyle(fontWeight: FontWeight.w600, color: widget.month == i + 1 ? scheme.onPrimary : null),
             selectedColor: scheme.primary,
             // Esquinas sobrias, en línea con las tarjetas
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            shape: RoundedRectangleBorder(borderRadius: context.corner(8)),
             onSelected: (_) => widget.onSelected(i + 1),
           ),
         ],

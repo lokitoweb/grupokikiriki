@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/async_views.dart';
@@ -58,7 +59,7 @@ class AnnouncementTile extends StatelessWidget {
     return Material(
       color: scheme.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppTheme.radius),
+        borderRadius: context.corner(AppTheme.radius),
         side: BorderSide(color: a.read ? scheme.outlineVariant : style.color.withValues(alpha: 0.5)),
       ),
       clipBehavior: Clip.antiAlias,

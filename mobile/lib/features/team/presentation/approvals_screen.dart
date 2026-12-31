@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/widgets/app_dialog.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/async_views.dart';
@@ -93,7 +94,7 @@ class _ApprovalCardState extends ConsumerState<_ApprovalCard> {
     }
     final ok = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
+      builder: (c) => AppDialog(
         title: const Text('Aprobar solicitud'),
         content: Text('¿Aprobar la solicitud de ${widget.item.employeeName}?'),
         actions: [
@@ -178,14 +179,13 @@ class _ApprovalCardState extends ConsumerState<_ApprovalCard> {
               child: SizedBox.square(dimension: 28, child: CircularProgressIndicator(strokeWidth: 3)),
             )
           else
-            Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+            OverflowBar(alignment: MainAxisAlignment.end, overflowAlignment: OverflowBarAlignment.end, spacing: 8, overflowSpacing: 8, children: [
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(foregroundColor: theme.colorScheme.error),
                 onPressed: _reject,
                 icon: const Icon(Icons.close_rounded),
                 label: const Text('Rechazar'),
               ),
-              const SizedBox(width: 8),
               FilledButton.icon(onPressed: _approve, icon: const Icon(Icons.check_rounded), label: const Text('Aprobar')),
             ]),
         ]),
@@ -211,7 +211,7 @@ class _PayChoiceDialogState extends State<_PayChoiceDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return AppDialog(
       title: const Text('Aprobar solicitud'),
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('${widget.typeLabel} de ${widget.employeeName}. Elige cómo se trata:'),
@@ -262,7 +262,7 @@ class _RejectDialogState extends State<_RejectDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return AppDialog(
       title: const Text('Rechazar solicitud'),
       content: Form(
         key: _formKey,
@@ -306,7 +306,7 @@ class _OvertimeCardState extends ConsumerState<_OvertimeCard> {
   Future<void> _approve() async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
+      builder: (c) => AppDialog(
         title: const Text('Aprobar horas extra'),
         content: Text('¿Aprobar las horas extra de $_name? Se pagan las que marque ese día, hasta lo aprobado.'),
         actions: [
@@ -361,14 +361,13 @@ class _OvertimeCardState extends ConsumerState<_OvertimeCard> {
           if (_busy)
             const Align(alignment: Alignment.centerRight, child: SizedBox.square(dimension: 28, child: CircularProgressIndicator(strokeWidth: 3)))
           else
-            Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+            OverflowBar(alignment: MainAxisAlignment.end, overflowAlignment: OverflowBarAlignment.end, spacing: 8, overflowSpacing: 8, children: [
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(foregroundColor: theme.colorScheme.error),
                 onPressed: _reject,
                 icon: const Icon(Icons.close_rounded),
                 label: const Text('Rechazar'),
               ),
-              const SizedBox(width: 8),
               FilledButton.icon(onPressed: _approve, icon: const Icon(Icons.check_rounded), label: const Text('Aprobar')),
             ]),
         ]),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../theme/app_design.dart';
 import '../theme/app_theme.dart';
 
 /// Skeleton loaders: siluetas de tarjetas, avatares y botones con brillo
@@ -180,12 +181,11 @@ class SkeletonCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final dark = theme.brightness == Brightness.dark;
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: dark ? theme.colorScheme.surfaceContainerHigh : Colors.white,
-        borderRadius: BorderRadius.circular(AppTheme.radius),
+        color: theme.cardTheme.color,
+        borderRadius: context.corner(AppTheme.radius),
         border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5)),
       ),
       child: ShimmerMask(child: child),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/widgets/module_icons.dart';
 import '../domain/models.dart';
 
@@ -48,7 +49,7 @@ class HighlightBadge extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: scheme.inverseSurface, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: scheme.inverseSurface, borderRadius: context.corner(20)),
       child: Text(text, style: TextStyle(color: scheme.onInverseSurface, fontWeight: FontWeight.w800, fontSize: 13)),
     );
   }

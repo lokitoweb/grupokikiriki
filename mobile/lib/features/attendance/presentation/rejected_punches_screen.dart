@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/widgets/async_views.dart';
 import '../domain/punch.dart';
 import 'offline_sync.dart';
@@ -29,6 +30,7 @@ class RejectedPunchesScreen extends ConsumerWidget {
         actions: [
           if (hasItems)
             TextButton(
+              style: TextButton.styleFrom(foregroundColor: context.style.onBar),
               onPressed: () => ref.read(offlineSyncProvider.notifier).clearRejected(),
               child: const Text('Descartar todas'),
             ),

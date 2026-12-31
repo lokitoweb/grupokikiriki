@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/async_views.dart';
 import 'auth_controller.dart';
@@ -75,6 +76,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
           actions: [
             if (forced)
               TextButton(
+              style: TextButton.styleFrom(foregroundColor: context.style.onBar),
                 onPressed: () => ref.read(authControllerProvider.notifier).logout(),
                 child: const Text('Salir'),
               ),

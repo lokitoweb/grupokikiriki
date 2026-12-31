@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/theme/app_theme.dart';
 import '../domain/models.dart';
 
@@ -24,7 +25,7 @@ class AnnouncementIcon extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(color: style.color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(8)),
+      decoration: BoxDecoration(color: style.color.withValues(alpha: 0.12), borderRadius: context.corner(8)),
       child: Icon(style.icon, color: style.color, size: size * 0.55),
     );
   }

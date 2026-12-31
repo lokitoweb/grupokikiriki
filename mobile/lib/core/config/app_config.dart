@@ -78,6 +78,7 @@ class BrandingConfig {
     this.loginColor,
     this.appLogoUrl,
     this.loginDesign,
+    this.appDesign,
     this.loginTitle,
     this.loginSubtitle,
     this.loginPhotoUrl,
@@ -92,7 +93,7 @@ class BrandingConfig {
   final String? accentColor;
   final String? navbarColor;
 
-  /// Botón y enlaces del login; el resto de la app usa [primaryColor].
+  /// Color de la marca en la app: login y plantillas. La plantilla «Clásico azul» usa [primaryColor].
   final String? loginColor;
 
   /// Logo del login y del arranque, aparte de [logoUrl] (el del panel y el de adentro de la app).
@@ -100,6 +101,9 @@ class BrandingConfig {
 
   /// Diseño del login elegido en Marca y app ([LoginDesign] de login_designs.dart).
   final String? loginDesign;
+
+  /// Plantilla de la app por dentro ([AppDesign] de app_design.dart).
+  final String? appDesign;
 
   /// Textos del login: null = los de fábrica, vacío = no aparece.
   final String? loginTitle;
@@ -123,6 +127,7 @@ class BrandingConfig {
       loginColor: _str(json['login_color']),
       appLogoUrl: _str(json['app_logo_url']),
       loginDesign: _str(json['login_design']),
+      appDesign: _str(json['app_design']),
       loginTitle: json['login_title']?.toString(),
       loginSubtitle: json['login_subtitle']?.toString(),
       loginPhotoUrl: _str(json['login_photo_url']),
@@ -141,6 +146,7 @@ class BrandingConfig {
         'login_color': loginColor,
         'app_logo_url': appLogoUrl,
         'login_design': loginDesign,
+        'app_design': appDesign,
         'login_title': loginTitle,
         'login_subtitle': loginSubtitle,
         'login_photo_url': loginPhotoUrl,

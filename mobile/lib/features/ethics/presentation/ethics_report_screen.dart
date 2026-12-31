@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/page_padding.dart';
@@ -239,7 +240,7 @@ class EthicsCreatedScreen extends StatelessWidget {
       body: ListView(
         padding: pagePadding(context),
         children: [
-          Icon(Icons.verified_user_outlined, size: 72, color: Colors.green.shade600),
+          Icon(Icons.verified_user_outlined, size: 72, color: context.style.success),
           const SizedBox(height: 12),
           const Text('Recibimos tu denuncia', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),

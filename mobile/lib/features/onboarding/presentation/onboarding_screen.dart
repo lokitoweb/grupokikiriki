@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/page_padding.dart';
@@ -55,7 +56,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         // Se llega aquí directo tras el primer ingreso: sin pantalla anterior
         actions: [
           if (!Navigator.of(context).canPop())
-            TextButton(onPressed: () => context.go('/home'), child: const Text('Inicio')),
+            TextButton(
+              style: TextButton.styleFrom(foregroundColor: context.style.onBar),
+              onPressed: () => context.go('/home'), child: const Text('Inicio')),
         ],
       ),
       body: RefreshIndicator(
@@ -137,7 +140,7 @@ class _StatusHeader extends StatelessWidget {
         ),
       OnboardingStatus.approved => (
           Icons.verified_rounded,
-          Colors.green.shade600,
+          context.style.success,
           'Incorporación aprobada',
           'Ya puedes marcar tu asistencia desde Inicio.',
         ),
@@ -203,8 +206,8 @@ class _StageCard extends StatelessWidget {
           Row(children: [
             CircleAvatar(
               radius: 14,
-              backgroundColor: done ? Colors.green.shade600 : scheme.surfaceContainerHighest,
-              foregroundColor: done ? Colors.white : scheme.onSurfaceVariant,
+              backgroundColor: done ? context.style.success : scheme.surfaceContainerHighest,
+              foregroundColor: done ? Theme.of(context).colorScheme.surface : scheme.onSurfaceVariant,
               child: done ? const Icon(Icons.check_rounded, size: 18) : Text('$index', style: const TextStyle(fontWeight: FontWeight.w700)),
             ),
             const SizedBox(width: 12),

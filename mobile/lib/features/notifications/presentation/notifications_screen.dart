@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/async_views.dart';
@@ -48,6 +49,7 @@ class NotificationsScreen extends ConsumerWidget {
         title: const Text('Notificaciones'),
         actions: [
           TextButton(
+              style: TextButton.styleFrom(foregroundColor: context.style.onBar),
             onPressed: hasUnread ? () => _markAll(context, ref) : null,
             child: const Text('Marcar todas'),
           ),

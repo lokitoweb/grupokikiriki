@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_design.dart';
 import '../theme/app_theme.dart';
 
 /// Campo que abre un selector (fechas, hora, archivo): se ve igual que un
@@ -25,7 +26,7 @@ class PickerField extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppTheme.radius),
+      borderRadius: context.corner(AppTheme.radius),
       child: InputDecorator(
         decoration: InputDecoration(
           labelText: label,

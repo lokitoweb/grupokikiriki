@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/async_views.dart';
 import '../domain/models.dart';
@@ -136,7 +137,7 @@ class QuizResultView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = result.passed ? Colors.green.shade600 : Theme.of(context).colorScheme.error;
+    final color = result.passed ? context.style.success : Theme.of(context).colorScheme.error;
     return Scaffold(
       appBar: AppBar(title: const Text('Resultado')),
       body: Center(

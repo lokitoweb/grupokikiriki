@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/widgets/app_dialog.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/async_views.dart';
 import '../domain/models.dart';
@@ -36,7 +37,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
   Future<bool> _confirm(String title, String body) async =>
       await showDialog<bool>(
         context: context,
-        builder: (c) => AlertDialog(
+        builder: (c) => AppDialog(
           title: Text(title),
           content: Text(body),
           actions: [

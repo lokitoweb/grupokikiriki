@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/attachment_picker.dart';
 import '../../../core/utils/formatters.dart';
@@ -125,9 +126,9 @@ class _SummaryRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 14),
         child: Row(children: [
-          cell('Normal', '${summary.present}', Colors.green.shade700),
+          cell('Normal', '${summary.present}', context.style.success),
           divider,
-          cell('Tardanzas', '${summary.late}', Colors.orange.shade800),
+          cell('Tardanzas', '${summary.late}', context.style.warning),
           divider,
           cell('Faltas', '${summary.absent}', theme.colorScheme.error),
           divider,
@@ -149,17 +150,18 @@ class _AttendanceTile extends StatelessWidget {
   /// Estado de la jornada con la misma etiqueta que el panel y los reportes
   /// (status_label del API: Normal, Tardanza, Faltó, Marcación incompleta…,
   /// QA Ronda 2 · RP-03). Solo "En curso" es propio de la app: hoy sin salida aún.
-  static (String, Color) dayState(Attendance a, ColorScheme scheme) {
+  static (String, Color) dayState(Attendance a, BuildContext context) {
     final today = DateUtils.isSameDay(a.workDate, DateTime.now());
+    final scheme = Theme.of(context).colorScheme;
     String label(String fallback) => a.statusLabel.isNotEmpty ? a.statusLabel : fallback;
     if (a.status == 'absent') return (label('Faltó'), scheme.error);
-    if (a.status == 'excused') return (label('Falta justificada'), Colors.blue.shade700);
+    if (a.status == 'excused') return (label('Falta justificada'), context.style.info);
     if (a.clockIn != null && a.clockOut == null) {
-      return today ? ('En curso', AppTheme.skyDeep) : ('Marcación incompleta', Colors.orange.shade800);
+      return today ? ('En curso', context.style.info) : ('Marcación incompleta', context.style.warning);
     }
-    if (a.status == 'late') return (label('Tardanza'), Colors.orange.shade800);
-    if (a.status == 'incomplete' || a.status == 'half_day') return (a.statusLabel, Colors.orange.shade800);
-    if (a.clockIn != null && a.clockOut != null) return (label('Normal'), Colors.green.shade700);
+    if (a.status == 'late') return (label('Tardanza'), context.style.warning);
+    if (a.status == 'incomplete' || a.status == 'half_day') return (a.statusLabel, context.style.warning);
+    if (a.clockIn != null && a.clockOut != null) return (label('Normal'), context.style.success);
     return (a.statusLabel, scheme.onSurfaceVariant);
   }
 
@@ -168,7 +170,7 @@ class _AttendanceTile extends StatelessWidget {
     final a = attendance;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final (stateLabel, stateColor) = dayState(a, scheme);
+    final (stateLabel, stateColor) = dayState(a, context);
     final weekday = DateFormat('EEE', 'es').format(a.workDate).replaceAll('.', '').toUpperCase();
     final justification = switch (a.justificationStatus) {
       'pending' => 'Justificación en revisión',
@@ -198,7 +200,7 @@ class _AttendanceTile extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     decoration: BoxDecoration(
                       color: scheme.primary.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(AppTheme.radius),
+                      borderRadius: context.corner(AppTheme.radius),
                     ),
                     child: Column(children: [
                       Text(weekday,
@@ -233,7 +235,7 @@ class _AttendanceTile extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: stateColor.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: context.corner(20),
                     ),
                     child: Text(stateLabel,
                         style: TextStyle(color: stateColor, fontSize: 12, fontWeight: FontWeight.w700)),
@@ -241,9 +243,9 @@ class _AttendanceTile extends StatelessWidget {
                 ]),
                 const SizedBox(height: 12),
                 Row(children: [
-                  Expanded(child: _PunchCell(label: 'ENTRADA', time: a.clockIn, icon: Icons.login_rounded, color: Colors.green.shade700)),
+                  Expanded(child: _PunchCell(label: 'ENTRADA', time: a.clockIn, icon: Icons.login_rounded, color: context.style.success)),
                   const SizedBox(width: 10),
-                  Expanded(child: _PunchCell(label: 'SALIDA', time: a.clockOut, icon: Icons.logout_rounded, color: AppTheme.skyDeep)),
+                  Expanded(child: _PunchCell(label: 'SALIDA', time: a.clockOut, icon: Icons.logout_rounded, color: context.style.info)),
                 ]),
                 if (notes.isNotEmpty || (a.canJustify && a.justificationStatus != 'pending')) ...[
                   const SizedBox(height: 8),
@@ -287,7 +289,7 @@ class _PunchCell extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: (missing ? theme.colorScheme.onSurfaceVariant : color).withValues(alpha: 0.07),
-        borderRadius: BorderRadius.circular(AppTheme.radius),
+        borderRadius: context.corner(AppTheme.radius),
       ),
       child: Row(children: [
         Icon(icon, size: 20, color: missing ? theme.colorScheme.onSurfaceVariant : color),

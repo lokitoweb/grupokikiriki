@@ -200,9 +200,20 @@ class WhiteLabelSettingsTest extends TestCase
             $this->assertStringContainsString("  {$design}", file_get_contents(base_path('mobile/lib/features/auth/presentation/login_designs.dart')));
         }
 
+        // Plantilla de la app por dentro: la principal es «Fuego» y cada una existe en la app y en el panel
+        $this->assertSame('fuego', $branding()['app_design']);
+        $this->put('/settings/branding', ['app_design' => 'otro'])->assertSessionHasErrors('app_design');
+        $this->put('/settings/branding', ['app_design' => 'clasico'])->assertSessionHasNoErrors();
+        $this->assertSame('clasico', $branding()['app_design']);
+        $this->get('/settings/branding')->assertSee('Diseño de la app por dentro')->assertSee('Clásico azul');
+        foreach (array_keys(TenantSetting::APP_DESIGNS) as $design) {
+            $this->assertFileExists(public_path("img/app-design/{$design}.webp"));
+            $this->assertStringContainsString("  {$design}(", file_get_contents(base_path('mobile/lib/core/theme/app_design.dart')));
+        }
+
         // La app es una sola para todas las empresas: cada empresa no ve estos campos
         $this->actingAs($this->makeUser($this->makeTenant('acme'), 'company_admin'))->get('/settings/branding')
-            ->assertOk()->assertDontSee('Ícono de la app')->assertDontSee('Login de la app');
+            ->assertOk()->assertDontSee('Ícono de la app')->assertDontSee('Login de la app')->assertDontSee('Diseño de la app por dentro');
     }
 
     public function test_settings_validation_and_geofence_policy_is_written_to_company_configuration(): void

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/config/app_config_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../announcements/presentation/announcement_providers.dart';
@@ -36,6 +37,9 @@ class QuickActions extends ConsumerWidget {
     ];
     final visible = visibleQuickActions(actions);
     if (visible.isEmpty) return const SizedBox.shrink();
+
+    final kind = context.style.design.quick;
+    if (kind != QuickKind.cards) return Padding(padding: const EdgeInsets.only(bottom: 16), child: _DesignActions(kind: kind, actions: visible));
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -82,7 +86,7 @@ class _ActionTile extends StatelessWidget {
       margin: EdgeInsets.zero,
       child: InkWell(
         key: Key('quick-${a.label}'),
-        borderRadius: BorderRadius.circular(AppTheme.radius),
+        borderRadius: context.corner(AppTheme.radius),
         onTap: () => context.push(a.route),
         child: Container(
           // Filo de color a la izquierda: identifica el acceso sin recargar la tarjeta
@@ -93,7 +97,7 @@ class _ActionTile extends StatelessWidget {
               Container(
                 width: 38,
                 height: 38,
-                decoration: BoxDecoration(color: a.color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(8)),
+                decoration: BoxDecoration(color: a.color.withValues(alpha: 0.12), borderRadius: context.corner(8)),
                 child: Icon(a.icon, color: a.color, size: 22),
               ),
               const Spacer(),
@@ -113,6 +117,101 @@ class _ActionTile extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Los mismos accesos en las plantillas: cuatro en fila, dos por fila o en lista, con el color de la marca.
+class _DesignActions extends StatelessWidget {
+  const _DesignActions({required this.kind, required this.actions});
+
+  final QuickKind kind;
+  final List<_Action> actions;
+
+  static Widget _oneLine(String text, TextStyle? style, [Alignment alignment = Alignment.center]) => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: alignment,
+        child: Text(text, maxLines: 1, style: style),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final name = theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700);
+    Widget icon(_Action a) => Badge(
+          isLabelVisible: a.badge > 0,
+          label: Text(a.badge > 99 ? '99+' : '${a.badge}'),
+          child: Icon(a.icon, color: scheme.primary, size: 24),
+        );
+    Widget boxed(_Action a) => Container(
+          width: 38,
+          height: 38,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: context.corner(8)),
+          child: icon(a),
+        );
+    Widget tap(_Action a, Widget child) => InkWell(key: Key('quick-${a.label}'), onTap: () => context.push(a.route), child: child);
+
+    switch (kind) {
+      case QuickKind.row:
+        return Row(children: [
+          for (final (i, a) in actions.indexed) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(
+              child: Card(
+                child: tap(
+                  a,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 13),
+                    child: Column(children: [icon(a), const SizedBox(height: 8), SizedBox(height: 18, child: _oneLine(a.label, name?.copyWith(fontSize: 11.5)))]),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ]);
+      case QuickKind.list:
+        return Card(
+          child: Column(children: [
+            for (final (i, a) in actions.indexed) ...[
+              if (i > 0) const Divider(),
+              ListTile(
+                key: Key('quick-${a.label}'),
+                leading: boxed(a),
+                title: Text(a.label, style: name?.copyWith(fontSize: 15)),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push(a.route),
+              ),
+            ],
+          ]),
+        );
+      case QuickKind.cards || QuickKind.compact:
+        return Column(children: [
+          for (var i = 0; i < actions.length; i += 2) ...[
+            if (i > 0) const SizedBox(height: 10),
+            Row(children: [
+              for (final (j, a) in actions.skip(i).take(2).indexed) ...[
+                if (j > 0) const SizedBox(width: 10),
+                Expanded(
+                  child: Card(
+                    child: tap(
+                      a,
+                      Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Row(children: [
+                          boxed(a),
+                          const SizedBox(width: 10),
+                          Expanded(child: _oneLine(a.label, name, Alignment.centerLeft)),
+                        ]),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ]),
+          ],
+        ]);
+    }
   }
 }
 

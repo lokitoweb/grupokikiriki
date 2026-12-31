@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/async_views.dart';
@@ -80,7 +81,7 @@ class _EthicsCaseScreenState extends ConsumerState<EthicsCaseScreen> {
                 ),
               if (c.isClosed && c.resolution != null)
                 Card(
-                  color: Colors.green.withValues(alpha: 0.12),
+                  color: context.style.success.withValues(alpha: 0.12),
                   child: ListTile(
                     leading: const Icon(Icons.check_circle_outline),
                     title: const Text('Conclusión'),
@@ -150,7 +151,7 @@ class _Bubble extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: mine ? scheme.primaryContainer : scheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: context.corner(14),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(mine ? 'Tú' : 'Quien investiga', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),

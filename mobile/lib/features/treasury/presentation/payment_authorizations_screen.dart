@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/widgets/app_dialog.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/providers.dart';
 import '../../../core/utils/formatters.dart';
@@ -82,7 +83,7 @@ class _AuthorizationCardState extends ConsumerState<_AuthorizationCard> {
     final item = widget.item;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
+      builder: (c) => AppDialog(
         title: const Text('Autorizar pago'),
         content: Text('¿Autorizar ${item.amountLabel} a ${item.supplierName ?? 'el beneficiario'} (${item.order ?? 'orden'})?'),
         actions: [

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/theme/app_design.dart';
+import '../../../core/widgets/app_dialog.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/async_views.dart';
@@ -50,7 +52,7 @@ class _CompanyDocumentViewerScreenState extends ConsumerState<CompanyDocumentVie
   Future<void> _acknowledge(CompanyDocument doc) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
+      builder: (c) => AppDialog(
         title: const Text('Leído y conforme'),
         content: Text('Confirmas que leíste "${doc.title}" y estás conforme con su contenido. Queda registrada la fecha y hora.'),
         actions: [
@@ -117,11 +119,11 @@ class _CompanyDocumentViewerScreenState extends ConsumerState<CompanyDocumentVie
                       style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
                     )
                   : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Icon(Icons.verified_rounded, color: Colors.green.shade700),
+                      Icon(Icons.verified_rounded, color: context.style.success),
                       const SizedBox(width: 8),
                       Text(
                         d.acknowledgedAt != null ? 'Conforme desde el ${Fmt.date(d.acknowledgedAt)}' : 'Confirmaste este documento',
-                        style: TextStyle(color: Colors.green.shade700, fontWeight: FontWeight.w700),
+                        style: TextStyle(color: context.style.success, fontWeight: FontWeight.w700),
                       ),
                     ]),
             ),

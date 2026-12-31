@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/config/app_config_controller.dart';
 import '../../../core/config/version_gate.dart';
@@ -226,16 +227,16 @@ class UpdateBanner extends ConsumerWidget {
         margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
         padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
         decoration: BoxDecoration(
-          color: dark ? scheme.surfaceContainerHigh : Colors.white,
-          borderRadius: BorderRadius.circular(14),
+          color: Theme.of(context).cardTheme.color,
+          borderRadius: context.corner(14),
           border: Border.all(color: scheme.primary.withValues(alpha: dark ? 0.35 : 0.18)),
-          boxShadow: dark ? null : [BoxShadow(color: scheme.primary.withValues(alpha: 0.12), blurRadius: 16, offset: const Offset(0, 6))],
+          boxShadow: dark ? null : [BoxShadow(color: context.style.shadow.withValues(alpha: context.style.classic ? 0.12 : 0.06), blurRadius: 16, offset: const Offset(0, 6))],
         ),
         child: Row(children: [
           Container(
             width: 40,
             height: 40,
-            decoration: BoxDecoration(color: scheme.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: scheme.primary.withValues(alpha: 0.12), borderRadius: context.corner(10)),
             child: Icon(Icons.rocket_launch_rounded, color: scheme.primary, size: 22),
           ),
           const SizedBox(width: 12),
@@ -255,7 +256,7 @@ class UpdateBanner extends ConsumerWidget {
               style: FilledButton.styleFrom(
                 visualDensity: VisualDensity.compact,
                 padding: const EdgeInsets.symmetric(horizontal: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(borderRadius: context.corner(10)),
               ),
               onPressed: () => startUpdate(context, ref),
               child: const Text('Actualizar'),

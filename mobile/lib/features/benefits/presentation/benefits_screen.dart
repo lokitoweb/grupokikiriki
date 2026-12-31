@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/async_views.dart';
@@ -49,7 +50,8 @@ class _BenefitsScreenState extends ConsumerState<BenefitsScreen> {
                       if (featured.isNotEmpty) ...[
                         const _Heading('Destacados'),
                         SizedBox(
-                          height: 210,
+                          // La foto mide lo mismo; el texto crece con la letra del celular
+                          height: 110 + MediaQuery.textScalerOf(context).scale(100),
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
                             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -123,7 +125,7 @@ class _CategoryChip extends StatelessWidget {
         showCheckmark: false,
         selectedColor: scheme.primary,
         labelStyle: TextStyle(fontWeight: FontWeight.w600, color: selected ? scheme.onPrimary : null),
-        shape: const StadiumBorder(),
+        shape: context.style.classic ? const StadiumBorder() : null,
         onSelected: (_) => onTap(),
       ),
     );
@@ -149,7 +151,7 @@ class BenefitCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => context.push('/benefits/${b.id}'),
-        borderRadius: BorderRadius.circular(AppTheme.radius),
+        borderRadius: context.corner(AppTheme.radius),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Stack(children: [
             BenefitImage(benefit: b, height: compact ? 110 : 140),

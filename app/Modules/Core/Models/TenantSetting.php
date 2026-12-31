@@ -31,7 +31,7 @@ class TenantSetting extends Model
         'secondary_color'         => '#F59E0B',
         'accent_color'            => '#10B981',
         'navbar_color'            => '#0F172A',
-        'login_color'             => '#D71920',   // botón y enlaces del login de la app
+        'login_color'             => '#D71920',   // color de marca de la app: login y plantillas
         'api_base_url'            => null,
         'min_supported_version'   => '1.0.0',
         'latest_version'          => null,
@@ -88,12 +88,23 @@ class TenantSetting extends Model
     ];
 
     /** Crédito del desarrollador: solo lo cambia el Super Admin y vale para toda la plataforma */
-    public const CREDIT_FIELDS = ['credit_label', 'credit_name', 'credit_url', 'credit_on_login', 'credit_on_panel', 'login_texts', 'login_color', 'login_design'];
+    public const CREDIT_FIELDS = ['credit_label', 'credit_name', 'credit_url', 'credit_on_login', 'credit_on_panel', 'login_texts', 'login_color', 'login_design', 'app_design'];
 
     /** Diseños del login de la app: clave (mobile/…/login_designs.dart e img/app-login) => nombre */
     public const LOGIN_DESIGNS = [
         'noche' => 'Noche de brasas', 'llamas' => 'Llamas', 'diagonal' => 'Diagonal moderna',
         'brasa' => 'Brasa', 'restaurante' => 'Restaurante', 'clasico' => 'Clásico elegante',
+    ];
+
+    /** Plantillas de la app por dentro: clave (mobile/…/app_design.dart e img/app-design) => [nombre, descripción] */
+    public const APP_DESIGNS = [
+        'fuego'   => ['Fuego', 'Cabecera roja con franja dorada'],
+        'noche'   => ['Noche de brasas', 'Fondo oscuro, detalles dorados'],
+        'casa'    => ['Casa', 'Crema y rojo ladrillo, cálido'],
+        'dorado'  => ['Dorado', 'Barra y cabecera doradas'],
+        'blanco'  => ['Blanco', 'Limpio y minimalista'],
+        'carbon'  => ['Carbón', 'Barras negras con filo dorado'],
+        'clasico' => ['Clásico azul', 'El diseño original: usa el color «Primario»'],
     ];
 
     /**
@@ -573,6 +584,11 @@ class TenantSetting extends Model
         return isset(self::LOGIN_DESIGNS[$this->login_design]) ? $this->login_design : array_key_first(self::LOGIN_DESIGNS);
     }
 
+    public function appDesign(): string
+    {
+        return isset(self::APP_DESIGNS[$this->app_design]) ? $this->app_design : array_key_first(self::APP_DESIGNS);
+    }
+
     public function loginColor(): string
     {
         return self::hexOr($this->login_color, self::DEFAULTS['login_color']);
@@ -838,6 +854,7 @@ class TenantSetting extends Model
             'accent_color'    => $this->accentColor(),
             'login_color'     => $this->loginColor(),
             'login_design'    => $this->loginDesign(),
+            'app_design'      => $this->appDesign(),
             'login_title'     => $this->loginTexts()['app_title'],
             'login_subtitle'  => $this->loginTexts()['app_subtitle'],
             'login_photo_url' => $this->loginBackgroundUrls()[0],

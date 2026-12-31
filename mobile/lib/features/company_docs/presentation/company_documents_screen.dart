@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/config/app_config_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
@@ -107,14 +108,14 @@ class _FolderCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
-        borderRadius: BorderRadius.circular(AppTheme.radius),
+        borderRadius: context.corner(AppTheme.radius),
         onTap: () => context.push('/company-documents/folders/${folder.id}', extra: folder.name),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
           child: Row(children: [
             Container(
               padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: context.corner(12)),
               child: Icon(moduleIcon(folder.icon), color: color, size: 28),
             ),
             const SizedBox(width: 14),
@@ -181,7 +182,7 @@ class CompanyDocumentTile extends StatelessWidget {
     final (label, color) = d.pendingAcknowledgement
         ? ('Por confirmar', scheme.error)
         : d.acknowledgedAt != null
-            ? ('Leído y conforme', Colors.green.shade700)
+            ? ('Leído y conforme', context.style.success)
             : !d.read
                 ? ('Nuevo', scheme.primary)
                 : ('Leído', scheme.onSurfaceVariant);
@@ -196,12 +197,12 @@ class CompanyDocumentTile extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
-        borderRadius: BorderRadius.circular(AppTheme.radius),
+        borderRadius: context.corner(AppTheme.radius),
         onTap: () => context.push('/company-documents/${d.id}'),
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(children: [
-            Icon(Icons.picture_as_pdf_rounded, size: 36, color: Colors.red.shade400),
+            Icon(Icons.picture_as_pdf_rounded, size: 36, color: Theme.of(context).colorScheme.error),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -211,7 +212,7 @@ class CompanyDocumentTile extends StatelessWidget {
                 const SizedBox(height: 6),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
+                  decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: context.corner(20)),
                   child: Text(label, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w700)),
                 ),
               ]),

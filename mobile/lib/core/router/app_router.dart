@@ -308,13 +308,17 @@ class _AppShell extends ConsumerWidget {
         const PlayUpdateListener(),
         Expanded(child: shell),
       ]),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: selected < 0 ? 0 : selected,
-        onDestinationSelected: (i) {
-          final branch = branches[i];
-          shell.goBranch(branch, initialLocation: branch == shell.currentIndex);
-        },
-        destinations: [for (final b in branches) _destinations[b]],
+      // Con la letra grande del celular los nombres se partían en dos líneas: cinco entran a tamaño normal
+      bottomNavigationBar: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1,
+        child: NavigationBar(
+          selectedIndex: selected < 0 ? 0 : selected,
+          onDestinationSelected: (i) {
+            final branch = branches[i];
+            shell.goBranch(branch, initialLocation: branch == shell.currentIndex);
+          },
+          destinations: [for (final b in branches) _destinations[b]],
+        ),
       ),
     );
   }

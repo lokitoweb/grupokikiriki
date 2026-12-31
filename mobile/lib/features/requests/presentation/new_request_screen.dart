@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/attachment_picker.dart';
 import '../../../core/utils/formatters.dart';
@@ -265,7 +266,7 @@ class _TypeOption extends StatelessWidget {
       child: Material(
         color: selected ? scheme.primary : scheme.primary.withValues(alpha: 0.07),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppTheme.radius),
+          borderRadius: context.corner(AppTheme.radius),
           side: BorderSide(color: selected ? scheme.primary : scheme.primary.withValues(alpha: 0.18)),
         ),
         clipBehavior: Clip.antiAlias,

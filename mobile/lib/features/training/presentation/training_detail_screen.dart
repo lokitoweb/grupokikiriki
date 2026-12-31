@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/async_views.dart';
 import '../domain/models.dart';
@@ -65,8 +66,8 @@ class TrainingDetailBody extends StatelessWidget {
               ListTile(
                 key: Key('lesson-${l.id}'),
                 leading: CircleAvatar(
-                  backgroundColor: l.completed ? Colors.green.shade50 : scheme.primaryContainer,
-                  foregroundColor: l.completed ? Colors.green.shade700 : scheme.onPrimaryContainer,
+                  backgroundColor: l.completed ? context.style.success.withValues(alpha: 0.12) : scheme.primaryContainer,
+                  foregroundColor: l.completed ? context.style.success : scheme.onPrimaryContainer,
                   child: l.completed ? const Icon(Icons.check_rounded) : Text('${i + 1}'),
                 ),
                 title: Text(l.title),

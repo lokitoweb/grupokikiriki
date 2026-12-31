@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/config/app_config_controller.dart';
 import '../../../core/config/version_gate.dart';
@@ -65,7 +66,7 @@ class UpdatePanel extends ConsumerWidget {
           tween: Tween(end: state.progress),
           duration: const Duration(milliseconds: 300),
           builder: (_, value, _) => ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: context.corner(8),
             child: LinearProgressIndicator(
               value: state.step == UpdateStep.verifying ? null : value,
               minHeight: 10,
@@ -84,7 +85,7 @@ class UpdatePanel extends ConsumerWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: scheme.primary.withValues(alpha: 0.06),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: context.corner(16),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Novedades', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),

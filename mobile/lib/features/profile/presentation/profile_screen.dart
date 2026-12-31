@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/app_design.dart';
+import '../../../core/widgets/app_dialog.dart';
 import '../../../core/config/app_config_controller.dart';
 import '../../../core/config/version_gate.dart';
 import '../../../core/theme/app_theme.dart';
@@ -142,7 +144,10 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final initials = file.fullName.trim().split(RegExp(r'\s+')).take(2).map((p) => p.isEmpty ? '' : p[0]).join().toUpperCase();
 
-    // Mismos colores que el saludo de Inicio: azul de la marca y acento verde
+    final style = context.style;
+    final onHero = style.onHero;
+
+    // Mismos colores que el saludo de Inicio
     return BrandHero(
       child: Row(children: [
         Container(
@@ -153,22 +158,22 @@ class _Header extends StatelessWidget {
         const SizedBox(width: 16),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(file.fullName, style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
+            Text(file.fullName, style: TextStyle(color: onHero, fontSize: 19, fontWeight: FontWeight.w800)),
             const SizedBox(height: 2),
             Text(
               [file.position, file.employeeCode].whereType<String>().join(' · '),
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.82)),
+              style: TextStyle(color: onHero.withValues(alpha: 0.86)),
             ),
             if (file.hireDate != null)
-              Text('Ingreso: ${file.hireDate}', style: TextStyle(color: Colors.white.withValues(alpha: 0.82), fontSize: 13)),
+              Text('Ingreso: ${file.hireDate}', style: TextStyle(color: onHero.withValues(alpha: 0.86), fontSize: 13)),
             const SizedBox(height: 6),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(6)),
+              decoration: BoxDecoration(color: onHero.withValues(alpha: style.hero == HeroKind.plain ? 0.07 : 0.16), borderRadius: BorderRadius.circular(6)),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(Icons.photo_camera_outlined, size: 13, color: AppTheme.success.withValues(alpha: 0.95)),
+                Icon(Icons.photo_camera_outlined, size: 13, color: style.classic ? AppTheme.success.withValues(alpha: 0.95) : onHero),
                 const SizedBox(width: 6),
-                const Flexible(child: Text('Toca tu foto para cambiarla', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600))),
+                Flexible(child: Text('Toca tu foto para cambiarla', style: TextStyle(color: onHero, fontSize: 12, fontWeight: FontWeight.w600))),
               ]),
             ),
           ]),
@@ -193,7 +198,7 @@ class _OnboardingCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Icon(done ? Icons.verified_rounded : Icons.rocket_launch_outlined, color: done ? Colors.green : scheme.primary),
+            Icon(done ? Icons.verified_rounded : Icons.rocket_launch_outlined, color: done ? context.style.success : scheme.primary),
             const SizedBox(width: 8),
             Expanded(
               child: Text(done ? 'Tu ficha está completa' : 'Completa tu ficha de ingreso',
@@ -203,7 +208,7 @@ class _OnboardingCard extends StatelessWidget {
           ]),
           const SizedBox(height: 12),
           ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: context.corner(8),
             child: LinearProgressIndicator(value: file.progress / 100, minHeight: 8),
           ),
         ]),
@@ -317,7 +322,7 @@ class _SectionTile extends StatelessWidget {
               Container(
                 width: 44,
                 height: 44,
-                decoration: BoxDecoration(color: scheme.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: scheme.primary.withValues(alpha: 0.1), borderRadius: context.corner(12)),
                 child: Icon(icon, color: scheme.primary),
               ),
               const SizedBox(width: 14),
@@ -332,7 +337,7 @@ class _SectionTile extends StatelessWidget {
                 ]),
               ),
               const SizedBox(width: 8),
-              if (done) const Icon(Icons.check_circle_rounded, color: Colors.green, size: 22),
+              if (done) Icon(Icons.check_circle_rounded, color: context.style.success, size: 22),
               Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
             ]),
           ),
@@ -496,7 +501,7 @@ Future<bool?> confirmLogout(BuildContext context, {int pending = 0}) {
   final scheme = Theme.of(context).colorScheme;
   return showDialog<bool>(
     context: context,
-    builder: (c) => AlertDialog(
+    builder: (c) => AppDialog(
       icon: CircleAvatar(
         radius: 26,
         backgroundColor: scheme.errorContainer,

@@ -1,6 +1,9 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/status_chip.dart';
@@ -76,11 +79,11 @@ class _TeamBody extends StatelessWidget {
           ),
         Wrap(spacing: 8, runSpacing: 8, children: [
           _Stat(label: 'Equipo', value: s.teamSize, icon: Icons.groups_outlined),
-          _Stat(label: 'Marcaron', value: s.present, icon: Icons.login_rounded, color: Colors.green),
-          _Stat(label: 'Tardanzas', value: s.late, icon: Icons.schedule_rounded, color: Colors.orange),
-          _Stat(label: 'En descanso', value: s.onBreak, icon: Icons.free_breakfast_outlined, color: Colors.blue),
+          _Stat(label: 'Marcaron', value: s.present, icon: Icons.login_rounded, color: context.style.success),
+          _Stat(label: 'Tardanzas', value: s.late, icon: Icons.schedule_rounded, color: context.style.warning),
+          _Stat(label: 'En descanso', value: s.onBreak, icon: Icons.free_breakfast_outlined, color: context.style.info),
           _Stat(label: 'Salieron', value: s.clockedOut, icon: Icons.logout_rounded),
-          _Stat(label: 'Sin marcar', value: s.absent, icon: Icons.person_off_outlined, color: Colors.red),
+          _Stat(label: 'Sin marcar', value: s.absent, icon: Icons.person_off_outlined, color: Theme.of(context).colorScheme.error),
         ]),
         const SizedBox(height: 20),
         if (matched) ...[
@@ -125,7 +128,7 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final c = color ?? theme.colorScheme.primary;
-    final width = (MediaQuery.sizeOf(context).width - 32 - 16) / 3;
+    final width = (min(MediaQuery.sizeOf(context).width, 640) - 32 - 16) / 3;
 
     return SizedBox(
       width: width,
@@ -157,6 +160,7 @@ class _MemberTile extends StatelessWidget {
     final a = attendance;
     if (a == null) {
       return Card(
+        margin: const EdgeInsets.only(bottom: 10),
         child: ListTile(
           leading: const Icon(Icons.person_off_outlined),
           title: Text(member.fullName),
@@ -198,7 +202,7 @@ class _AttendanceTile extends StatelessWidget {
             const SizedBox(height: 6),
             Wrap(spacing: 8, runSpacing: 4, children: [
               if (item.isLate)
-                _Flag(icon: Icons.schedule_rounded, text: a.lateMinutes > 0 ? 'Tardanza ${Fmt.minutes(a.lateMinutes)}' : 'Tardanza', color: Colors.orange),
+                _Flag(icon: Icons.schedule_rounded, text: a.lateMinutes > 0 ? 'Tardanza ${Fmt.minutes(a.lateMinutes)}' : 'Tardanza', color: context.style.warning),
               if (item.outOfGeofence)
                 _Flag(icon: Icons.wrong_location_outlined, text: 'Fuera de geocerca', color: theme.colorScheme.error),
             ]),

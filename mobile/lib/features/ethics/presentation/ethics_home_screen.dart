@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/widgets/app_dialog.dart';
 import '../../../core/widgets/page_padding.dart';
 import '../domain/models.dart';
 import 'ethics_providers.dart';
@@ -29,8 +30,10 @@ class EthicsHomeScreen extends ConsumerWidget {
                 Row(children: [
                   Icon(Icons.shield_outlined, color: scheme.onSecondaryContainer),
                   const SizedBox(width: 8),
-                  Text('Tu denuncia es anónima',
-                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: scheme.onSecondaryContainer)),
+                  Expanded(
+                    child: Text('Tu denuncia es anónima',
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: scheme.onSecondaryContainer)),
+                  ),
                 ]),
                 const SizedBox(height: 8),
                 Text(
@@ -98,7 +101,7 @@ class EthicsHomeScreen extends ConsumerWidget {
     final token = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
+      builder: (c) => AppDialog(
         title: const Text('Consultar denuncia'),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(
@@ -129,7 +132,7 @@ class EthicsHomeScreen extends ConsumerWidget {
   Future<void> _remove(BuildContext context, WidgetRef ref, SavedEthicsCase c) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (d) => AlertDialog(
+      builder: (d) => AppDialog(
         title: const Text('¿Quitar de este celular?'),
         content: Text('La denuncia sigue abierta. Para volver a verla necesitarás el código ${c.code} y su clave.'),
         actions: [

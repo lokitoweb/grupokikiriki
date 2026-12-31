@@ -18,8 +18,8 @@ void main() {
     expect((l1 + 0.05) / (l2 + 0.05), greaterThan(4.5));
   });
 
-  test('el login usa su propio color y el resto de la app el primario', () {
-    const branding = BrandingConfig(primaryColor: '#3C729E', loginColor: '#AA0000');
+  test('el login usa su propio color y el diseño clásico de la app el primario', () {
+    const branding = BrandingConfig(primaryColor: '#3C729E', loginColor: '#AA0000', appDesign: 'clasico');
     expect(loginTheme(branding, LoginDesign.brasa).colorScheme.primary, const Color(0xFFAA0000));
     expect(AppTheme.fromBranding(branding, Brightness.light).colorScheme.primary, const Color(0xFF3C729E));
     expect(loginTheme(const BrandingConfig(), LoginDesign.of('otro')).colorScheme.secondary, AppTheme.defaultGold);

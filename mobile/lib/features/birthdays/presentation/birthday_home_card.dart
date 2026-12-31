@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../domain/models.dart';
 import 'birthday_providers.dart';
 import 'birthday_widgets.dart';
@@ -37,7 +38,7 @@ class BirthdayHomeCard extends ConsumerWidget {
               Container(
                 width: 36,
                 height: 36,
-                decoration: BoxDecoration(color: scheme.primary.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(10)),
+                decoration: BoxDecoration(color: scheme.primary.withValues(alpha: 0.10), borderRadius: context.corner(10)),
                 child: Icon(Icons.cake_rounded, color: scheme.primary, size: 20),
               ),
               const SizedBox(width: 10),
@@ -93,7 +94,7 @@ class _Person extends StatelessWidget {
     return SizedBox(
       width: 84,
       child: InkWell(
-        borderRadius: BorderRadius.circular(birthdayRadius),
+        borderRadius: context.corner(birthdayRadius),
         onTap: () => showBirthdayDetail(context, birthday),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
@@ -139,7 +140,7 @@ class _More extends StatelessWidget {
     return SizedBox(
       width: 84,
       child: InkWell(
-        borderRadius: BorderRadius.circular(birthdayRadius),
+        borderRadius: context.corner(birthdayRadius),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),

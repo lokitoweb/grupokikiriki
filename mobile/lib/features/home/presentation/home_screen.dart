@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/config/env.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/theme/app_theme.dart';
@@ -132,12 +133,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       data: (status) => Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          ShiftCard(schedule: status.schedule),
-                          const SizedBox(height: 12),
+                          // En las plantillas, marcar va primero; en el diseño clásico, el horario
+                          if (context.style.classic) ...[ShiftCard(schedule: status.schedule), const SizedBox(height: 12)],
                           if (canPunch)
                             PunchBoard(status: status, onPunch: (action) => context.push('/clock/${action.apiName}'))
                           else
                             const OnboardingGateCard(),
+                          if (!context.style.classic) ...[const SizedBox(height: 12), ShiftCard(schedule: status.schedule)],
                         ],
                       ),
                     ),
@@ -161,7 +163,7 @@ class HomeTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(children: [
         const SizedBox(width: 16),
-        const BrandLogo(height: 40),
+        BrandLogo(height: 40, background: Theme.of(context).appBarTheme.backgroundColor),
         if (buildDate.isNotEmpty)
           Expanded(
             // 12 a la izquierda = margen interno del botón de la campana: mismo aire a ambos lados
@@ -210,7 +212,8 @@ class HomeGreeting extends StatelessWidget {
     final hour = DateTime.now().hour;
     final greeting = hour < 12 ? 'Buenos días' : (hour < 19 ? 'Buenas tardes' : 'Buenas noches');
 
-    const accent = AppTheme.success;
+    final style = context.style;
+    final accent = style.classic ? AppTheme.success : style.onHero;
 
     return BrandHero(
       child: Row(
@@ -221,13 +224,13 @@ class HomeGreeting extends StatelessWidget {
             child: CircleAvatar(
               key: const Key('greeting-avatar'),
               radius: 28,
-              backgroundColor: scheme.primaryContainer,
+              backgroundColor: style.avatar,
               foregroundImage: avatarUrl == null ? null : NetworkImage(avatarUrl!),
               // Si la foto no carga, quedan las iniciales debajo
               onForegroundImageError: avatarUrl == null ? null : (_, _) {},
               child: Text(
                 initials,
-                style: TextStyle(color: scheme.onPrimaryContainer, fontSize: 20, fontWeight: FontWeight.w700),
+                style: TextStyle(color: style.classic ? scheme.onPrimaryContainer : _onAvatar(style), fontSize: 20, fontWeight: FontWeight.w700),
               ),
             ),
           ),
@@ -245,23 +248,28 @@ class HomeGreeting extends StatelessWidget {
                     '$greeting, $name',
                     maxLines: 1,
                     softWrap: false,
-                    style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800),
+                    style: TextStyle(color: style.onHero, fontSize: 19, fontWeight: FontWeight.w800),
                   ),
                 ),
                 const SizedBox(height: 6),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(6)),
+                  padding: style.classic ? const EdgeInsets.symmetric(horizontal: 10, vertical: 3) : EdgeInsets.zero,
+                  decoration: style.classic
+                      ? BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(6))
+                      : null,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(Icons.calendar_today_rounded, size: 13, color: accent.withValues(alpha: 0.95)),
                       const SizedBox(width: 6),
                       Flexible(
-                        child: Text(
-                          Fmt.dayLong(DateTime.now()),
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            Fmt.dayLong(DateTime.now()),
+                            maxLines: 1,
+                            style: TextStyle(color: style.onHero, fontSize: 12.5, fontWeight: FontWeight.w600),
+                          ),
                         ),
                       ),
                     ],
@@ -275,6 +283,9 @@ class HomeGreeting extends StatelessWidget {
     );
   }
 }
+
+/// Iniciales sobre el círculo del avatar: en blanco, el rojo de la marca.
+Color _onAvatar(AppStyle style) => style.avatar == Colors.white ? style.action : AppTheme.foregroundOn(style.avatar);
 
 /// Accesos del supervisor / RRHH: bandeja de aprobaciones y equipo en vivo.
 class _TeamSection extends ConsumerWidget {
@@ -403,7 +414,7 @@ class ShiftCard extends StatelessWidget {
             Container(
               width: 48,
               height: 48,
-              decoration: BoxDecoration(color: accent.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: accent.withValues(alpha: 0.12), borderRadius: context.corner(14)),
               child: Icon(works ? Icons.schedule_rounded : Icons.event_busy_outlined, color: accent, size: 26),
             ),
             const SizedBox(width: 14),

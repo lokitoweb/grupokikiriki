@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/page_padding.dart';
@@ -82,9 +83,9 @@ class _Body extends StatelessWidget {
               const SizedBox(height: 20),
               Material(
                 color: scheme.primaryContainer,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: context.corner(14),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: context.corner(14),
                   onTap: () async {
                     await Clipboard.setData(ClipboardData(text: b.promoCode!));
                     if (context.mounted) {

@@ -38,7 +38,7 @@
         'navbar_color'    => ['Barra de navegación', 'Barra superior de la app y del panel.'],
     ];
     if ($isGlobal && $has('login_color')) {
-        $colors['login_color'] = ['Login de la app', 'Fondo y botón al iniciar sesión en el celular. Los dorados usan el color Secundario.'];
+        $colors['login_color'] = ['Login de la app', 'Rojo de la app del celular: inicio de sesión y pantallas por dentro. Los dorados usan el color Secundario.'];
     }
     $previewColor = fn (string $key) => match ($key) {
         'primary_color'   => $effective->primaryColor(),
@@ -174,6 +174,31 @@
                                     @endforeach
                                 </div>
                                 @error('login_design')<div class="text-danger small mt-2">{{ $message }}</div>@enderror
+                            </div>
+                        </div>
+                    @endif
+
+                    {{-- Plantilla de la app por dentro: cambia la apariencia, no lo que cada rol ve --}}
+                    @if($isGlobal && $has('app_design'))
+                        <div class="card border-0 shadow-sm branding-card">
+                            <div class="card-header border-0 bg-transparent pt-3 pb-2 px-3">
+                                <h2 class="h6 fw-bold mb-0 text-primary-emphasis">Diseño de la app por dentro</h2>
+                                <small class="settings-helper-text">Elige uno y guarda: se ve al volver a abrir la app, sin instalar nada. Usa los colores «Login de la app» y «Secundario»; «Clásico azul» usa el «Primario».</small>
+                            </div>
+                            <div class="card-body p-3 pt-1">
+                                <div class="row row-cols-2 row-cols-md-3 g-3">
+                                    @foreach(\App\Modules\Core\Models\TenantSetting::APP_DESIGNS as $design => [$name, $about])
+                                        <div class="col">
+                                            <input type="radio" class="btn-check" name="app_design" id="app_design_{{ $design }}" value="{{ $design }}" @checked(old('app_design', $effective->appDesign()) === $design)>
+                                            <label class="btn btn-outline-primary w-100 h-100 p-2" for="app_design_{{ $design }}">
+                                                <img src="{{ asset("img/app-design/{$design}.webp") }}?v=1" alt="" width="240" height="474" loading="lazy" class="img-fluid rounded-2 d-block mx-auto mb-2" style="max-height: 260px; width: auto;">
+                                                <span class="small fw-semibold d-block">{{ $name }}</span>
+                                                <span class="small d-block opacity-75">{{ $about }}</span>
+                                            </label>
+                                        </div>
+                                    @endforeach
+                                </div>
+                                @error('app_design')<div class="text-danger small mt-2">{{ $message }}</div>@enderror
                             </div>
                         </div>
                     @endif

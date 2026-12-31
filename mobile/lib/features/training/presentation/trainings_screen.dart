@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/app_design.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/async_views.dart';
 import '../domain/models.dart';
@@ -75,7 +76,7 @@ class TrainingCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final days = t.daysLeft();
     final (Color tone, IconData icon) = switch (t.status) {
-      TrainingStatus.completed => (Colors.green.shade700, Icons.verified_rounded),
+      TrainingStatus.completed => (context.style.success, Icons.verified_rounded),
       TrainingStatus.overdue => (scheme.error, Icons.alarm_rounded),
       TrainingStatus.locked => (scheme.error, Icons.lock_rounded),
       TrainingStatus.inProgress => (scheme.primary, Icons.play_circle_rounded),
@@ -94,7 +95,7 @@ class TrainingCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.corner(12),
         onTap: () => context.push('/trainings/${t.id}'),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -102,7 +103,7 @@ class TrainingCard extends StatelessWidget {
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Container(
                 padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(color: tone.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: tone.withValues(alpha: 0.12), borderRadius: context.corner(12)),
                 child: Icon(icon, color: tone),
               ),
               const SizedBox(width: 12),
@@ -119,11 +120,11 @@ class TrainingCard extends StatelessWidget {
             ]),
             const SizedBox(height: 14),
             ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: context.corner(8),
               child: LinearProgressIndicator(
                 value: t.progress / 100,
                 minHeight: 8,
-                color: t.isCompleted ? Colors.green.shade600 : null,
+                color: t.isCompleted ? context.style.success : null,
                 semanticsLabel: 'Avance',
                 semanticsValue: '${t.progress}%',
               ),

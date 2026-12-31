@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/widgets/app_dialog.dart';
+
 /// Aviso destacado (política de datos de usuario de Google Play) antes de
 /// pedir por primera vez la ubicación y la cámara para marcar: explica qué se
 /// toma, cuándo y para qué. Se muestra una sola vez por instalación.
@@ -30,7 +32,7 @@ class _PunchDisclosureDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return AlertDialog(
+    return AppDialog(
       key: const Key('punch-disclosure'),
       icon: Icon(Icons.verified_user_outlined, color: scheme.primary, size: 32),
       title: const Text('Antes de marcar'),
@@ -77,7 +79,7 @@ class _Point extends StatelessWidget {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
           const SizedBox(width: 12),
-          Expanded(child: Text(text)),
+          Expanded(child: Text(text, textAlign: TextAlign.start)),
         ]),
       );
 }
