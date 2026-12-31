@@ -36,7 +36,10 @@ const tabTitle = computed(() => [props.title, person.value.full_name || auth.val
                     <span v-else class="fw-bold">{{ brand.trade_name }}</span>
                 </Link>
                 <div class="portal-user d-none d-sm-flex">
-                    <span class="portal-avatar" aria-hidden="true">{{ auth.initials }}</span>
+                    <span class="portal-avatar" aria-hidden="true">
+                        {{ auth.initials }}
+                        <img v-if="auth.avatar_url" :key="auth.avatar_url" :src="auth.avatar_url" alt="" @error="$event.target.hidden = true" />
+                    </span>
                     <span class="lh-sm">
                         <span class="d-block fw-semibold">{{ person.full_name || auth.name }}</span>
                         <span class="d-block small text-body-secondary">{{ person.position || person.company }}</span>
@@ -77,7 +80,8 @@ const tabTitle = computed(() => [props.title, person.value.full_name || auth.val
 .portal-top { background: var(--bg-surface); border-bottom: 1px solid var(--border-color); padding: .75rem 0; }
 .portal-logo { max-height: 38px; max-width: 150px; object-fit: contain; }
 .portal-user { align-items: center; gap: .65rem; }
-.portal-avatar { width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: .85rem;
+.portal-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.portal-avatar { position: relative; overflow: hidden; width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: .85rem;
     color: var(--brand); background: rgba(var(--brand-rgb), .12); letter-spacing: .02em; flex-shrink: 0; }
 .portal-logout { border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: .4rem .75rem; color: var(--text-primary); }
 .portal-logout:hover { background: var(--bg-surface-elevated); }

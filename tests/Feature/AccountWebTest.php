@@ -109,4 +109,36 @@ class AccountWebTest extends TestCase
         $this->actingAs($root)->put('/account/profile', ['phone' => '988777666'])->assertRedirect(route('account.edit'));
         $this->assertSame('988777666', $root->fresh()->phone);
     }
+
+    /** La foto de Mi cuenta es la misma de la barra superior (Blade) y de las pantallas Inertia */
+    public function test_profile_photo_shows_in_the_top_bar_of_every_screen(): void
+    {
+        Storage::fake('public');
+        foreach ([$this->makeUser(null, 'super_admin'), $this->makeUser($this->makeTenant('acme'), 'company_admin')] as $user) {
+            $this->actingAs($user)->get('/account')->assertOk()->assertDontSee('onerror="this.remove()"', false);
+            $this->get('/settings/integrations')->assertInertia(fn ($page) => $page->where('auth.avatar_url', null)->etc());
+
+            $this->put('/account/profile', ['avatar' => UploadedFile::fake()->image('yo.jpg')])->assertSessionHasNoErrors();
+            $url = asset('storage/' . $user->fresh()->avatar_path);
+
+            $this->actingAs($user->fresh())->get('/account')->assertOk()->assertSee('<img src="' . $url . '" alt="" onerror="this.remove()">', false);
+            $this->get('/settings/integrations')->assertInertia(fn ($page) => $page->where('auth.avatar_url', $url)->etc());
+        }
+    }
+
+    public function test_own_name_is_edited_from_my_account_and_is_audited(): void
+    {
+        foreach ([$this->makeUser(null, 'super_admin'), $this->makeUser($this->makeTenant('acme'), 'company_admin')] as $user) {
+            $role = $user->role;
+            $this->actingAs($user)->put('/account/profile', ['first_name' => 'José', 'last_name' => 'Loyola', 'role' => 'employee', 'email' => 'otro@x.com'])
+                ->assertRedirect(route('account.edit'));
+            $fresh = $user->fresh();
+            $this->assertSame(['José Loyola', $role, $user->email], [$fresh->full_name, $fresh->role, $fresh->email], 'solo cambia el nombre');
+            $this->actingAs($fresh)->get('/account')->assertOk()->assertSee('<span class="topbar-user-name">José Loyola</span>', false);
+            $this->assertDatabaseHas('audit_logs', ['action' => 'account.updated', 'user_id' => $user->id]);
+
+            $this->put('/account/profile', ['first_name' => ' ', 'last_name' => 'X'])->assertSessionHasErrors('first_name');
+            $this->assertSame('José Loyola', $user->fresh()->full_name);
+        }
+    }
 }

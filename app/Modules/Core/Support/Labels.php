@@ -49,6 +49,7 @@ final class Labels
         'auth.password_reset_requested'      => ['Pidió un enlace para crear una nueva contraseña', 'info', 'envelope'],
         'auth.password_reset'                => ['Contraseña restablecida', 'info', 'key'],
         'auth.password_changed'              => ['Contraseña cambiada', 'info', 'key'],
+        'account.updated'                    => ['Datos de mi cuenta actualizados', 'primary', 'person-gear'],
 
         // Configuración
         'company_configuration.updated'      => ['Configuración actualizada', 'primary', 'sliders'],

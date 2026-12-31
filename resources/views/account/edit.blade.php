@@ -25,7 +25,7 @@
         </span>
         <button type="button" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1.5 shadow-sm" data-bs-toggle="modal" data-bs-target="#editProfileModal" style="border-radius: 8px; font-weight: 600; padding: 7px 14px;">
             <i class="bi bi-pencil-square"></i>
-            <span>Editar datos de contacto</span>
+            <span>Editar mis datos</span>
         </button>
     </div>
 </div>
@@ -366,7 +366,7 @@
     </div>
 </div>
 
-{{-- Modal para Editar Datos de Contacto y Foto de Perfil --}}
+{{-- Modal para editar foto de perfil, nombre y teléfono --}}
 <div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden; border: 1px solid var(--border-color) !important;">
@@ -375,7 +375,7 @@
                     <div class="d-inline-flex align-items-center justify-content-center rounded-2 bg-primary-subtle text-primary" style="width: 32px; height: 32px;">
                         <i class="bi bi-person-gear"></i>
                     </div>
-                    <h5 class="modal-title h6 fw-bold mb-0 text-body" id="editProfileModalLabel">Editar datos de contacto</h5>
+                    <h5 class="modal-title h6 fw-bold mb-0 text-body" id="editProfileModalLabel">Editar mis datos</h5>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
@@ -404,6 +404,26 @@
                             </label>
                             <input type="file" id="avatarFileInput" name="avatar" class="d-none" accept="image/png,image/jpeg,image/webp" onchange="previewAvatarImage(this)">
                             <div class="text-secondary small mt-1" style="font-size: 0.75rem;">JPG, PNG o WEBP. Máximo 3 MB.</div>
+                        </div>
+                    </div>
+
+                    {{-- Nombre: el que sale en la barra superior y en todo el sistema --}}
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label class="form-label fw-semibold text-body small mb-1.5" for="first_nameInput">Nombre</label>
+                            <div class="position-relative">
+                                <i class="bi bi-person position-absolute top-50 translate-middle-y text-secondary" style="left: 0.95rem; pointer-events: none; font-size: 0.95rem; z-index: 5;"></i>
+                                <input type="text" id="first_nameInput" name="first_name" class="form-control @error('first_name') is-invalid @enderror" value="{{ old('first_name', $user->first_name) }}" required maxlength="100" autocomplete="given-name" style="padding-left: 2.6rem; height: 42px; border-radius: 8px; border-color: var(--border-color); font-size: 0.875rem;">
+                            </div>
+                            @error('first_name')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label fw-semibold text-body small mb-1.5" for="last_nameInput">Apellido</label>
+                            <div class="position-relative">
+                                <i class="bi bi-person position-absolute top-50 translate-middle-y text-secondary" style="left: 0.95rem; pointer-events: none; font-size: 0.95rem; z-index: 5;"></i>
+                                <input type="text" id="last_nameInput" name="last_name" class="form-control @error('last_name') is-invalid @enderror" value="{{ old('last_name', $user->last_name) }}" required maxlength="100" autocomplete="family-name" style="padding-left: 2.6rem; height: 42px; border-radius: 8px; border-color: var(--border-color); font-size: 0.875rem;">
+                            </div>
+                            @error('last_name')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                         </div>
                     </div>
 
@@ -442,6 +462,10 @@
 </div>
 
 <script>
+@if($errors->hasAny(['first_name', 'last_name', 'phone', 'avatar']))
+document.addEventListener('DOMContentLoaded', () => bootstrap.Modal.getOrCreateInstance('#editProfileModal').show());
+@endif
+
 function togglePasswordVisibility(fieldId, btn) {
     const input = document.getElementById(fieldId);
     const icon = btn.querySelector('i');

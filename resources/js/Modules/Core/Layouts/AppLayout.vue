@@ -273,7 +273,11 @@ onUnmounted(() => {
                     <!-- Menú de Usuario -->
                     <div class="dropdown">
                         <button type="button" class="topbar-user" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menú de usuario">
-                            <div class="topbar-avatar">{{ auth.initials }}</div>
+                            <div class="topbar-avatar">
+                                {{ auth.initials }}
+                                <!-- Encima de las iniciales: si el archivo falta, se oculta y quedan ellas -->
+                                <img v-if="auth.avatar_url" :key="auth.avatar_url" :src="auth.avatar_url" alt="" @error="$event.target.hidden = true" />
+                            </div>
                             <div class="topbar-user-info d-none d-md-block text-start">
                                 <span class="topbar-user-name">{{ auth.name }}</span>
                                 <span class="topbar-user-role">{{ auth.role_label }}</span>

@@ -179,6 +179,8 @@
                     <button type="button" class="topbar-user" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menú de usuario">
                         <div class="topbar-avatar">
                             {{ strtoupper(mb_substr($navUser->first_name ?? 'U', 0, 1) . mb_substr($navUser->last_name ?? '', 0, 1)) }}
+                            {{-- Encima de las iniciales: si el archivo falta, se quita y quedan ellas --}}
+                            @if($navUser->avatar_path)<img src="{{ asset('storage/' . $navUser->avatar_path) }}" alt="" onerror="this.remove()">@endif
                         </div>
                         <div class="topbar-user-info d-none d-md-block text-start">
                             <span class="topbar-user-name">{{ $navUser->first_name }} {{ $navUser->last_name }}</span>

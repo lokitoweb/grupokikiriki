@@ -4,8 +4,10 @@ namespace App\Modules\Core\Controllers\Web;
 
 use App\Modules\Core\Controllers\Controller;
 use App\Modules\Core\Notifications\SecurityAlert;
+use App\Modules\Core\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rules\Password as PasswordRule;
@@ -26,14 +28,18 @@ class AccountWebController extends Controller
         return view('account.edit', compact('user', 'activeTokensCount', 'primaryBranch'));
     }
 
-    public function updateProfile(Request $request): RedirectResponse
+    public function updateProfile(Request $request, AuditLogger $audit): RedirectResponse
     {
         $user = $request->user();
 
         $validated = $request->validate([
+            'first_name' => ['sometimes', 'required', 'string', 'max:100'],
+            'last_name'  => ['sometimes', 'required', 'string', 'max:100'],
             'phone'  => ['nullable', 'string', 'max:25'],
             'avatar' => ['nullable', 'image', 'mimes:jpeg,png,webp,jpg', 'max:3072'],
         ], [
+            'first_name.required' => 'Escribe tu nombre.',
+            'last_name.required'  => 'Escribe tu apellido.',
             'avatar.image' => 'El archivo debe ser una imagen válida (JPG, PNG o WEBP).',
             'avatar.max'   => 'La foto de perfil no debe superar los 3 MB.',
         ]);
@@ -46,11 +52,7 @@ class AccountWebController extends Controller
             $user->avatar_path = $request->file('avatar')->store('avatars', 'public');
         }
 
-        if (array_key_exists('phone', $validated)) {
-            $user->phone = $validated['phone'];
-        }
-
-        $user->save();
+        $audit->updateWithAudit('account.updated', $user, Arr::only($validated, ['first_name', 'last_name', 'phone']));
 
         return redirect()->route('account.edit')->with('success', 'Datos de perfil actualizados correctamente.');
     }

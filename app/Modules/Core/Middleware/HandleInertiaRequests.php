@@ -53,6 +53,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => fn () => $user ? [
                 'name'           => trim("{$user->first_name} {$user->last_name}"),
                 'initials'       => Str::upper(mb_substr($user->first_name ?? 'U', 0, 1) . mb_substr($user->last_name ?? '', 0, 1)),
+                'avatar_url'     => $user->avatar_path ? asset('storage/' . $user->avatar_path) : null,
                 'email'          => $user->email,
                 'role_label'     => Labels::enum('user_role', $user->role),
                 'is_super_admin' => $user->isSuperAdmin(),
