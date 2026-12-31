@@ -4,10 +4,7 @@
     $shownBackgrounds = $ownBackgrounds ? array_column($ownBackgrounds, 'url') : $effective->loginBackgroundUrls();
     $bgError = $errors->first('login_backgrounds_add') ?: $errors->first('login_backgrounds_add.*');
 @endphp
-<x-settings.section title="Fotos de fondo" help="Las imágenes se alternan con un fundido suave. Usa fotos horizontales (1920×1080), sin texto.">
-    @unless($ownBackgrounds)
-        <p class="cfg-lead"><i class="bi bi-info-circle"></i> {{ $isGlobal ? 'Se usan las imágenes incluidas.' : 'Se usan las de la plataforma.' }} Al subir las tuyas, las reemplazan.</p>
-    @endunless
+<x-settings.section grow>
     <div class="cfg-photos">
         @foreach($shownBackgrounds as $i => $bgUrl)
             <figure class="cfg-photo">
@@ -21,17 +18,17 @@
                 @endif
             </figure>
         @endforeach
+        <x-settings.drop name="login_backgrounds_add[]" id="login_backgrounds_add" accept="image/jpeg,image/png,image/webp" label="Agregar imágenes" multiple class="is-photo" :invalid="(bool) $bgError"
+            hint="JPG, PNG o WebP de al menos 1024 px de ancho, máx. 6 MB. Hasta {{ \App\Modules\Core\Models\TenantSetting::MAX_LOGIN_BACKGROUNDS }} en total; se optimizan solas." />
     </div>
-</x-settings.section>
-
-<x-settings.section title="Agregar fotos" help="Puedes soltar varias a la vez.">
-    <x-settings.drop name="login_backgrounds_add[]" id="login_backgrounds_add" accept="image/jpeg,image/png,image/webp" label="Agregar imágenes" multiple class="is-wide" :invalid="(bool) $bgError"
-        hint="JPG, PNG o WebP de al menos 1024 px de ancho, máx. 6 MB. Hasta {{ \App\Modules\Core\Models\TenantSetting::MAX_LOGIN_BACKGROUNDS }} en total; se optimizan solas." />
     <div class="cfg-file-chosen" data-drop-files="login_backgrounds_add" hidden></div>
     @if($bgError)<div class="invalid-feedback d-block">{{ $bgError }}</div>@endif
 </x-settings.section>
 
 <x-settings.section title="Ritmo del cambio">
-    <x-settings.field type="number" name="login_slide_seconds" label="Segundos por imagen" icon="stopwatch" min="4" max="30" step="1" suffix="s" :value="$stored('login_slide_seconds')"
+    <div class="cfg-fields">
+        <x-settings.field type="number" name="login_slide_seconds" label="Segundos por imagen" icon="stopwatch" min="4" max="30" step="1" suffix="s" :value="$stored('login_slide_seconds')"
         :placeholder="$isGlobal ? \App\Modules\Core\Models\TenantSetting::DEFAULTS['login_slide_seconds'] : $inherited->loginSlideSeconds()" :help="'De 4 a 30. ' . ($isGlobal ? 'Vacío: 8.' : 'Vacío: el de la plataforma.')" />
+        <p class="cfg-hint"><i class="bi bi-info-circle" aria-hidden="true"></i><span>@if($ownBackgrounds)Hay {{ count($shownBackgrounds) }} fotos propias.@else{{ $isGlobal ? 'Se usan las imágenes incluidas.' : 'Se usan las de la plataforma.' }} Al subir las tuyas, las reemplazan.@endif</span></p>
+    </div>
 </x-settings.section>

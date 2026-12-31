@@ -8,12 +8,11 @@
         ['Pie de página', '{empresa} pone el nombre comercial y {año} el año actual.', ['footer' => 'Texto al pie de la página']],
     ];
 @endphp
-<p class="cfg-lead"><i class="bi bi-info-circle"></i> Lo que dejes vacío no aparece en la pantalla.</p>
 @foreach($textBlocks as [$title, $help, $fields])
     <x-settings.section :title="$title" :help="$help">
-        <div class="{{ isset($fields['metric1']) ? 'cfg-pairs' : 'cfg-stack' }}">
+        <div class="cfg-fields {{ isset($fields['metric1']) ? 'is-columns' : '' }}">
             @foreach($fields as $key => $label)
-                <x-settings.field name="login_texts[{{ $key }}]" id="login_texts_{{ $key }}" error="login_texts.{{ $key }}" :label="$label" maxlength="120" :value="$loginTexts[$key]" data-login-text="{{ $key }}" />
+                <x-settings.field name="login_texts[{{ $key }}]" id="login_texts_{{ $key }}" error="login_texts.{{ $key }}" :label="$label" maxlength="120" :value="$loginTexts[$key]" :wide="$key === 'footer'" data-login-text="{{ $key }}" />
             @endforeach
         </div>
     </x-settings.section>

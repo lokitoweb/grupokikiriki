@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive, ref } from 'vue';
+import { computed, nextTick, reactive, ref } from 'vue';
 import { useForm, usePage } from '@inertiajs/vue3';
 import AppLayout from '@/Modules/Core/Layouts/AppLayout.vue';
 import DeliveriesTable from '../../Components/DeliveriesTable.vue';
@@ -67,8 +67,13 @@ function save() {
             forceFormData: true,
             preserveScroll: true,
             // Sin form.reset(): Inertia toma como defaults lo último enviado; se vacían a mano los secretos
-            // Lo que falta corregir puede estar en otra sección: se abre la del primer error
-            onError: (errors) => { section.value = sectionOf(Object.keys(errors)[0]) ?? section.value; },
+            // Lo que falta corregir puede estar en otro grupo: se abre y se enfoca el primer campo con error
+            onError: async (errors) => {
+                const field = Object.keys(errors)[0];
+                group.value = groupOf(field) ?? group.value;
+                await nextTick();
+                document.getElementById(field)?.focus();
+            },
             onSuccess: () => Object.assign(form, {
                 maps_api_key: '', clear_maps_api_key: false, fcm_service_account_json: '', fcm_service_account_file: null, clear_fcm_service_account_json: false,
                 ...Object.fromEntries(SERVICE_SECRETS.flatMap((s) => [[s, ''], [`clear_${s}`, false]])),
@@ -169,29 +174,15 @@ async function testGeocode() {
 const pushEmail = ref('');
 const mailTestEmail = ref(''); // correo de prueba (SMTP): vacío = el propio
 
-// Secciones: grupo → [clave, etiqueta, ícono, ¿listo?, campos (para abrirla si traen error)]
-const groups = computed(() => {
-    const s = props.services?.effective;
-    return [
-        ['Conexiones', [
-            ['webhooks', 'Webhooks', 'send', !!form.webhook_url, ['webhook_url', 'webhook_secret', 'notification_endpoint']],
-            ['historial', 'Historial de envíos', 'clock-history'],
-        ]],
-        ['Servicios', [
-            ['mapas', 'Mapas y direcciones', 'geo-alt', true, ['geocoding_provider', 'maps_api_key']],
-            ...(props.has.fcm_enabled || props.has.fcm_account ? [['push', 'Notificaciones push', 'bell', !!props.fcm?.configured, ['fcm_enabled', 'fcm_service_account_json', 'fcm_service_account_file']]] : []),
-        ]],
-        ...(s ? [['Credenciales', [
-            ['correo', 'Correo (SMTP)', 'envelope', !!s.smtp, ['smtp_host', 'smtp_port', 'smtp_encryption', 'smtp_username', 'smtp_password', 'mail_from_address', 'mail_from_name']],
-            ['migo', 'Consulta RUC / DNI', 'search', !!s.migo_configured, ['migo_api_token', 'migo_ruc_url', 'migo_dni_url']],
-            ['nubefact', 'Facturación', 'receipt', !!s.nubefact_configured, ['nubefact_url', 'nubefact_token']],
-            ['telegram', 'Alertas por Telegram', 'telegram', !!s.telegram_configured, ['telegram_bot_token']],
-        ]]] : []),
-    ];
-});
-const section = ref('webhooks');
-const sectionOf = (field) => groups.value.flatMap(([, items]) => items).find(([, , , , fields]) => fields?.includes(field))?.[0];
-const hasError = (fields) => fields?.some((f) => form.errors[f]);
+// Grupos: [nombre, ícono, n.º de secciones, campos (para abrirlo si traen error)]
+const groups = computed(() => [
+    ['Conexiones', 'send', 4, ['webhook_url', 'webhook_secret', 'notification_endpoint']],
+    ['Servicios', 'geo-alt', props.has.fcm_enabled || props.has.fcm_account ? 2 : 1, ['geocoding_provider', 'maps_api_key', 'fcm_enabled', 'fcm_service_account_json', 'fcm_service_account_file']],
+    ...(props.services ? [['Credenciales', 'key', 4, ['smtp_host', 'smtp_port', 'smtp_encryption', 'smtp_username', 'smtp_password', 'mail_from_address', 'mail_from_name', 'migo_api_token', 'migo_ruc_url', 'migo_dni_url', 'nubefact_url', 'nubefact_token', 'telegram_bot_token']]] : []),
+]);
+const group = ref('Conexiones');
+const groupOf = (field) => groups.value.find(([, , , fields]) => fields.includes(field))?.[0];
+const hasError = (fields) => fields.some((f) => form.errors[f]);
 const credentialsNote = computed(() => (props.isGlobal ? 'Valores de la plataforma: los usan las empresas que no definan los suyos.' : `Propias de ${props.ownerName}. Vacío = usar los de la plataforma.`)
     + ' Las claves se guardan cifradas y nunca se muestran completas.');
 const dragging = ref(false);
@@ -202,22 +193,17 @@ const dragging = ref(false);
         <header class="page-head">
             <div class="page-head-text">
                 <h1 class="page-title">Integraciones y webhooks</h1>
-                <p class="page-subtitle">Endpoints de webhook, geocodificación inversa y notificaciones push de {{ isGlobal ? 'la plataforma' : ownerName }}.</p>
+                <p class="page-subtitle">Endpoints de webhook, geocodificación inversa y notificaciones push de {{ isGlobal ? 'la plataforma' : ownerName }}.<template v-if="isGlobal"> El proveedor de mapas, su clave y las notificaciones push los heredan las empresas que no configuraron los suyos.</template></p>
                 <span v-if="!isGlobal" class="status-pill mt-2 tone-blue">{{ ownerName }}</span>
             </div>
             <nav class="page-actions" aria-label="Secciones de ajustes">
-                <div class="seg-tabs">
+                <div class="seg-tabs cfg-seg">
                     <a href="/settings/branding" class="seg-tab"><i class="bi bi-palette"></i>Marca y apariencia</a>
                     <a href="/settings/mobile" class="seg-tab"><i class="bi bi-phone"></i>App móvil</a>
                     <a href="/settings/integrations" class="seg-tab is-active" aria-current="page"><i class="bi bi-plug"></i>Integraciones</a>
                 </div>
             </nav>
         </header>
-
-        <div v-if="isGlobal" class="cfg-scope" role="status">
-            <i class="bi bi-globe-americas" aria-hidden="true"></i>
-            <span><strong>Valores por defecto de la plataforma.</strong> El proveedor de geocodificación, la clave de mapas y las notificaciones push los heredan las empresas que no hayan configurado los suyos.</span>
-        </div>
 
         <!-- Resumen -->
         <div class="cfg-stats">
@@ -231,67 +217,59 @@ const dragging = ref(false);
             </div>
         </div>
 
-        <form class="cfg-layout" novalidate @submit.prevent="save">
-            <div class="cfg-nav-col">
-                <label class="visually-hidden" for="sectionPicker">Sección</label>
-                <select id="sectionPicker" v-model="section" class="form-select cfg-nav-select">
-                    <optgroup v-for="[group, items] in groups" :key="group" :label="group">
-                        <option v-for="[key, label] in items" :key="key" :value="key">{{ label }}</option>
-                    </optgroup>
-                </select>
-                <nav class="cfg-nav" aria-label="Secciones de integraciones">
-                    <template v-for="[group, items] in groups" :key="group">
-                        <div class="cfg-nav-group">{{ group }}</div>
-                        <button v-for="[key, label, icon, ready, fields] in items" :key="key" type="button" class="cfg-nav-link" :class="{ active: section === key }" :aria-current="section === key ? 'true' : undefined" @click="section = key">
-                            <i class="bi" :class="`bi-${icon}`" aria-hidden="true"></i><span>{{ label }}</span>
-                            <i v-if="hasError(fields)" class="bi bi-exclamation-circle-fill text-danger ms-auto" title="Tiene datos por corregir"></i>
-                            <span v-else-if="fields" class="cfg-nav-dot" :class="{ 'is-on': ready }" :title="ready ? 'Configurado' : 'Sin configurar'"></span>
-                        </button>
-                    </template>
-                </nav>
+        <form class="cfg-page" novalidate @submit.prevent="save">
+            <div class="cfg-groups" role="tablist" aria-label="Secciones de integraciones">
+                <button v-for="[name, icon, count, fields] in groups" :key="name" type="button" role="tab" class="cfg-group" :class="{ active: group === name }" :aria-selected="group === name" @click="group = name">
+                    <i class="bi" :class="`bi-${icon}`" aria-hidden="true"></i>
+                    <span><strong>{{ name }}</strong><small>{{ count === 1 ? '1 sección' : `${count} secciones` }}</small></span>
+                    <i v-if="hasError(fields)" class="bi bi-exclamation-circle-fill cfg-group-error" title="Tiene datos por corregir"></i>
+                </button>
             </div>
 
-            <div class="cfg-content">
                 <!-- Webhooks y endpoint de notificaciones -->
-                <div v-show="section === 'webhooks'" class="cfg-pane-stack">
-                    <section class="cfg-section">
-                        <header class="cfg-section-head"><div>
-                            <h2 class="cfg-section-title">Webhook de eventos</h2>
-                            <p class="cfg-help mb-0">Recibe un POST JSON en tiempo real por cada entrada, descanso, salida y cambio en solicitudes.<template v-if="isGlobal"> El webhook y el endpoint son específicos de cada empresa: en la vista global solo sirven para validar conectividad.</template></p>
+                <div v-show="group === 'Conexiones'" class="cfg-cards">
+                    <section class="cfg-card" style="--span: 6">
+                        <header class="cfg-card-head"><div>
+                            <h2 class="cfg-card-title">Webhook de eventos</h2>
+                            <p class="cfg-help mt-0 mb-0">Recibe un POST JSON en tiempo real por cada entrada, descanso, salida y cambio en solicitudes.<template v-if="isGlobal"> El webhook y el endpoint son específicos de cada empresa: en la vista global solo sirven para validar conectividad.</template></p>
                         </div></header>
-                        <div class="cfg-section-body">
+                        <div class="cfg-card-body">
+                            <div class="cfg-inline">
                             <Field id="webhook_url" v-model="form.webhook_url" label="URL del webhook de eventos" icon="link-45deg" type="url" maxlength="255" placeholder="https://erp.empresa.com/webhooks/asistencia" :error="form.errors.webhook_url"
                                    :help="form.webhook_url === receivers.webhook_url ? 'Precargada con el receptor de la plataforma. Reemplázala por la de tu sistema cuando la tengas.' : ''" />
-                            <button type="button" class="btn btn-outline-secondary cfg-btn mt-3" :disabled="busy.webhook" @click="test('webhook', '/settings/branding/test-webhook', { url: form.webhook_url?.trim(), secret: form.webhook_secret })">
+                            <button type="button" class="btn btn-outline-secondary cfg-btn" :disabled="busy.webhook" @click="test('webhook', '/settings/branding/test-webhook', { url: form.webhook_url?.trim(), secret: form.webhook_secret })">
                                 <span v-if="busy.webhook" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
                                 <i v-else class="bi bi-send me-2"></i>Probar webhook ahora
                             </button>
+                            </div>
                             <TestResult :result="results.webhook" />
                         </div>
                     </section>
 
-                    <section class="cfg-section">
-                        <header class="cfg-section-head"><div>
-                            <h2 class="cfg-section-title">Notificaciones in-app</h2>
-                            <p class="cfg-help mb-0">Recibe avisos creados para usuarios de la empresa, firmados con el mismo secreto.</p>
+                    <section class="cfg-card" style="--span: 6">
+                        <header class="cfg-card-head"><div>
+                            <h2 class="cfg-card-title">Notificaciones in-app</h2>
+                            <p class="cfg-help mt-0 mb-0">Recibe avisos creados para usuarios de la empresa, firmados con el mismo secreto.</p>
                         </div></header>
-                        <div class="cfg-section-body">
+                        <div class="cfg-card-body">
+                            <div class="cfg-inline">
                             <Field id="notification_endpoint" v-model="form.notification_endpoint" label="Endpoint de notificaciones in-app" icon="bell" type="url" maxlength="255" placeholder="https://notificaciones.empresa.com/push" :error="form.errors.notification_endpoint"
                                    :help="form.notification_endpoint === receivers.notification_endpoint ? 'Precargada con el receptor de la plataforma.' : ''" />
-                            <button type="button" class="btn btn-outline-secondary cfg-btn mt-3" :disabled="busy.notification" @click="test('notification', '/settings/branding/test-notification', { url: form.notification_endpoint?.trim(), secret: form.webhook_secret })">
+                            <button type="button" class="btn btn-outline-secondary cfg-btn" :disabled="busy.notification" @click="test('notification', '/settings/branding/test-notification', { url: form.notification_endpoint?.trim(), secret: form.webhook_secret })">
                                 <span v-if="busy.notification" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
                                 <i v-else class="bi bi-bell me-2"></i>Enviar notificación de prueba
                             </button>
+                            </div>
                             <TestResult :result="results.notification" />
                         </div>
                     </section>
 
-                    <section class="cfg-section">
-                        <header class="cfg-section-head"><div>
-                            <h2 class="cfg-section-title">Firma de seguridad</h2>
-                            <p class="cfg-help mb-0">Se almacena cifrada. El secreto solo es visible para administradores y nunca se expone a la app móvil.</p>
+                    <section class="cfg-card">
+                        <header class="cfg-card-head"><div>
+                            <h2 class="cfg-card-title">Firma de seguridad</h2>
+                            <p class="cfg-help mt-0 mb-0">Se almacena cifrada. El secreto solo es visible para administradores y nunca se expone a la app móvil.</p>
                         </div></header>
-                        <div class="cfg-section-body">
+                        <div class="cfg-card-body">
                             <Field id="webhook_secret" v-model="form.webhook_secret" label="Secreto compartido de firma (Secret Key)" icon="key" mono :type="showSecret ? 'text' : 'password'" maxlength="255" minlength="16" autocomplete="off" spellcheck="false" required :error="form.errors.webhook_secret">
                                 <template #end>
                                     <div class="d-flex align-items-center gap-1 pe-2">
@@ -306,27 +284,27 @@ const dragging = ref(false);
                                 <i class="bi" :class="secretNote.ok ? 'bi-check-circle-fill' : 'bi-x-circle-fill'"></i>
                                 <span>{{ secretNote.text }}</span>
                             </div>
-                            <p class="cfg-lead mt-3 mb-0"><i class="bi bi-info-circle"></i><span>
+                            <p class="cfg-hint mt-3"><i class="bi bi-info-circle"></i><span>
                                 Las pruebas se transmiten sincrónicamente con el evento <code>ping</code> o <code>notification.test</code>.
                                 En producción, los eventos reales se procesan asíncronamente en cola y se reintentan hasta <strong>5 veces</strong> con espera exponencial ante caídas del servidor receptor.
                             </span></p>
                         </div>
                     </section>
-                </div>
 
-                <!-- Historial de envíos -->
-                <div v-show="section === 'historial'">
+                    <!-- Historial de envíos -->
                     <DeliveriesTable ref="deliveries" :request="requestJson"
                                      :subtitle="isGlobal ? 'Pruebas hechas desde la vista global.' : `Webhook y endpoint de notificaciones de ${ownerName}. Se guardan 30 días.`" />
                 </div>
 
+                <div v-show="group === 'Servicios'" class="cfg-cards">
                 <!-- Geocodificación -->
-                <section v-show="section === 'mapas'" class="cfg-section">
-                    <header class="cfg-section-head"><div>
-                        <h2 class="cfg-section-title">Geocodificación inversa</h2>
-                        <p class="cfg-help mb-0">Convierte automáticamente coordenadas GPS en direcciones de texto en sucursales.</p>
+                <section class="cfg-card" style="--span: 12">
+                    <header class="cfg-card-head"><div>
+                        <h2 class="cfg-card-title">Geocodificación inversa</h2>
+                        <p class="cfg-help mt-0 mb-0">Convierte automáticamente coordenadas GPS en direcciones de texto en sucursales.</p>
                     </div></header>
-                    <div class="cfg-section-body cfg-stack">
+                    <div class="cfg-card-body">
+                        <div class="cfg-fields">
                         <div v-if="has.geocoding_provider" class="cfg-field">
                             <label for="geocoding_provider" class="cfg-label">Proveedor de mapas</label>
                             <select id="geocoding_provider" v-model="form.geocoding_provider" class="form-select" :class="{ 'is-invalid': form.errors.geocoding_provider }">
@@ -343,6 +321,7 @@ const dragging = ref(false);
                             </div>
                             <label v-if="maps.own" class="cfg-remove" for="clear_maps_api_key"><input id="clear_maps_api_key" v-model="form.clear_maps_api_key" class="form-check-input" type="checkbox"> Eliminar clave personalizada guardada</label>
                         </Field>
+                        </div>
 
                         <div>
                             <div class="d-flex flex-wrap align-items-center gap-2">
@@ -377,15 +356,17 @@ const dragging = ref(false);
                 </section>
 
                 <!-- Notificaciones push (Firebase Cloud Messaging) -->
-                <div v-if="has.fcm_enabled || has.fcm_account" v-show="section === 'push'" class="cfg-pane-stack">
-                    <section class="cfg-section">
-                        <header class="cfg-section-head"><div>
-                            <h2 class="cfg-section-title">Notificaciones push (Firebase FCM)</h2>
-                            <p class="cfg-help mb-0">Transmisión de avisos a teléfonos inteligentes mediante Firebase Cloud Messaging.</p>
-                        </div></header>
-                        <div class="cfg-section-body cfg-stack">
+                <section v-if="has.fcm_enabled || has.fcm_account" class="cfg-card">
+                    <header class="cfg-card-head"><div>
+                        <h2 class="cfg-card-title">Notificaciones push (Firebase FCM)</h2>
+                        <p class="cfg-help mt-0 mb-0">Transmisión de avisos a teléfonos inteligentes mediante Firebase Cloud Messaging.</p>
+                    </div></header>
+                    <div class="cfg-card-body">
+                        <div class="cfg-split">
+                        <div class="cfg-col">
                             <template v-if="has.fcm_enabled">
-                                <div v-if="isGlobal" class="form-check form-switch d-flex justify-content-between align-items-center gap-3 mb-0 ps-0">
+                                <div v-if="isGlobal" class="form-check form-switch cfg-tile">
+                                    <i class="bi bi-bell" aria-hidden="true"></i>
                                     <label class="form-check-label" for="fcm_enabled">
                                         <span class="cfg-item-title">Habilitar notificaciones push</span>
                                         <span class="cfg-help mt-0">Envía notificaciones nativas a los dispositivos Android/iOS además del aviso in-app.</span>
@@ -422,59 +403,56 @@ const dragging = ref(false);
                                     </div>
                                     <div v-if="form.errors.fcm_service_account_file" class="invalid-feedback d-block">{{ form.errors.fcm_service_account_file }}</div>
                                     <button v-if="form.fcm_service_account_file" type="button" class="cfg-file-undo mt-2" @click="form.fcm_service_account_file = null">Quitar el archivo elegido</button>
-
-                                    <label for="fcm_service_account_json" class="cfg-label mt-3">O pega el contenido del JSON</label>
+                                </template>
+                                <div v-if="!isGlobal" class="cfg-help">La credencial de Firebase se administra centralizadamente desde la plataforma.</div>
+                            </div>
+                        </div>
+                        <div class="cfg-col">
+                            <div v-if="has.fcm_account && isGlobal" class="cfg-field is-grow">
+                                    <label for="fcm_service_account_json" class="cfg-label">O pega el contenido del JSON</label>
                                     <textarea id="fcm_service_account_json" v-model="form.fcm_service_account_json" rows="3" spellcheck="false" autocomplete="off"
                                               class="form-control font-monospace" :class="{ 'is-invalid': form.errors.fcm_service_account_json }"
                                               placeholder='{"type": "service_account", "project_id": "…", "private_key": "…", "client_email": "…"}'></textarea>
                                     <div v-if="form.errors.fcm_service_account_json" class="invalid-feedback d-block">{{ form.errors.fcm_service_account_json }}</div>
                                     <label v-if="fcm.configured" class="cfg-remove" for="clear_fcm_service_account_json"><input id="clear_fcm_service_account_json" v-model="form.clear_fcm_service_account_json" class="form-check-input" type="checkbox"> Eliminar credencial guardada</label>
-                                </template>
-                                <div v-else class="cfg-help">La credencial de Firebase se administra centralizadamente desde la plataforma.</div>
                             </div>
-                        </div>
-                    </section>
-
-                    <section class="cfg-section">
-                        <header class="cfg-section-head"><div>
-                            <h2 class="cfg-section-title">Probar el envío</h2>
-                            <p class="cfg-help mb-0">Manda una notificación de prueba a un teléfono con la app instalada.</p>
-                        </div></header>
-                        <div class="cfg-section-body">
+                            <section class="cfg-section">
+                                <header class="cfg-section-head">
+                                    <h3 class="cfg-section-title">Probar el envío</h3>
+                                    <p class="cfg-help mt-0 mb-0">Manda una notificación de prueba a un teléfono con la app instalada.</p>
+                                </header>
+                            <div class="cfg-inline">
                             <Field id="push_email" v-model="pushEmail" label="Destinatario para prueba push" icon="phone-vibrate" type="email" maxlength="255" :placeholder="userEmail" help="Correo del usuario registrado en la app (dejar vacío para tu propio dispositivo)." />
-                            <button type="button" class="btn btn-outline-secondary cfg-btn mt-3" :disabled="busy.push" @click="test('push', '/settings/branding/test-push', { email: pushEmail.trim() })">
+                            <button type="button" class="btn btn-outline-secondary cfg-btn" :disabled="busy.push" @click="test('push', '/settings/branding/test-push', { email: pushEmail.trim() })">
                                 <span v-if="busy.push" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
                                 <i v-else class="bi bi-phone-vibrate me-2"></i>Enviar push de prueba
                             </button>
+                            </div>
                             <TestResult :result="results.push" />
+                            </section>
                         </div>
-                    </section>
+                        </div>
+                    </div>
+                </section>
                 </div>
 
                 <!-- Credenciales de servicios externos (solo SuperAdmin) -->
-                <template v-if="services">
-                    <div v-show="section === 'correo'" class="cfg-pane-stack">
-                        <section class="cfg-section">
-                            <header class="cfg-section-head">
-                                <div><h2 class="cfg-section-title">Correo (SMTP)</h2><p class="cfg-help mb-0">{{ credentialsNote }}</p></div>
+                <div v-if="services" v-show="group === 'Credenciales'" class="cfg-cards">
+                        <section class="cfg-card">
+                            <header class="cfg-card-head">
+                                <div><h2 class="cfg-card-title">Correo (SMTP)</h2><p class="cfg-help mt-0 mb-0">{{ credentialsNote }}</p></div>
                                 <span class="status-pill text-nowrap" :class="services.effective.smtp ? 'tone-emerald' : 'tone-neutral'">{{ services.effective.smtp ?? 'mailer del servidor' }}</span>
                             </header>
-                            <div class="cfg-section-body">
+                            <div class="cfg-card-body">
                                 <!-- Aviso: sin SMTP en el panel y el servidor en "log": ningún correo sale (contraseñas temporales, alertas…) -->
-                                <div v-if="!services.effective.smtp && !services.effective.server_mailer_sends" class="cfg-note is-warning mb-3" role="alert">
+                                <div v-if="!services.effective.smtp && !services.effective.server_mailer_sends" class="cfg-note is-warning" role="alert">
                                     <i class="bi bi-exclamation-triangle me-1"></i>Hoy <strong>no sale ningún correo</strong>: no hay SMTP configurado y el servidor está en modo «{{ services.effective.server_mailer }}».
                                     Completa estos datos, guarda y envía un correo de prueba.
                                 </div>
-                                <div class="cfg-fields">
+                                <div class="cfg-fields is-three">
                                     <Field id="smtp_host" v-model="form.smtp_host" trim label="Servidor" icon="hdd-network" placeholder="smtp.gmail.com" :error="form.errors.smtp_host" />
                                     <Field id="smtp_port" v-model="form.smtp_port" label="Puerto" icon="plug" type="number" min="1" max="65535" placeholder="587" :error="form.errors.smtp_port" />
-                                    <Field id="smtp_username" v-model="form.smtp_username" trim label="Usuario" icon="person" autocomplete="off" :error="form.errors.smtp_username" />
-                                    <Field id="smtp_password" v-model="form.smtp_password" label="Contraseña de aplicación" icon="key" mono type="password" autocomplete="new-password" :placeholder="services.secrets.smtp_password.mask ?? 'Sin contraseña'" :error="form.errors.smtp_password">
-                                        <label v-if="services.secrets.smtp_password.own" class="cfg-remove" for="clear_smtp_password"><input id="clear_smtp_password" v-model="form.clear_smtp_password" class="form-check-input" type="checkbox"> Eliminar contraseña guardada</label>
-                                    </Field>
-                                    <Field id="mail_from_address" v-model="form.mail_from_address" trim label="Remitente" icon="envelope" type="email" placeholder="notificaciones@empresa.com" :error="form.errors.mail_from_address" />
-                                    <Field id="mail_from_name" v-model="form.mail_from_name" label="Nombre" icon="card-text" maxlength="150" :error="form.errors.mail_from_name" />
-                                    <div class="cfg-field cfg-span">
+                                    <div class="cfg-field">
                                         <label for="smtp_encryption" class="cfg-label">Cifrado</label>
                                         <select id="smtp_encryption" v-model="form.smtp_encryption" class="form-select" :class="{ 'is-invalid': form.errors.smtp_encryption }">
                                             <option :value="null">TLS (por defecto)</option>
@@ -482,48 +460,59 @@ const dragging = ref(false);
                                             <option value="ssl">SSL</option>
                                         </select>
                                         <div v-if="form.errors.smtp_encryption" class="invalid-feedback d-block">{{ form.errors.smtp_encryption }}</div>
-                                        <small class="cfg-help">Sin servidor propio, los avisos salen por el correo del servidor. Cada aviso se envía una sola vez.</small>
                                     </div>
                                 </div>
-                            </div>
-                        </section>
-
-                        <!-- Prueba con lo guardado (guarda primero si cambiaste algo) -->
-                        <section class="cfg-section">
-                            <header class="cfg-section-head"><div><h2 class="cfg-section-title">Probar el envío</h2><p class="cfg-help mb-0">La prueba usa lo guardado.</p></div></header>
-                            <div class="cfg-section-body">
+                                <div class="cfg-fields">
+                                    <Field id="smtp_username" v-model="form.smtp_username" trim label="Usuario" icon="person" autocomplete="off" :error="form.errors.smtp_username" />
+                                    <Field id="smtp_password" v-model="form.smtp_password" label="Contraseña de aplicación" icon="key" mono type="password" autocomplete="new-password" :placeholder="services.secrets.smtp_password.mask ?? 'Sin contraseña'" :error="form.errors.smtp_password">
+                                        <label v-if="services.secrets.smtp_password.own" class="cfg-remove" for="clear_smtp_password"><input id="clear_smtp_password" v-model="form.clear_smtp_password" class="form-check-input" type="checkbox"> Eliminar contraseña guardada</label>
+                                    </Field>
+                                    <Field id="mail_from_address" v-model="form.mail_from_address" trim label="Remitente" icon="envelope" type="email" placeholder="notificaciones@empresa.com" :error="form.errors.mail_from_address" />
+                                    <Field id="mail_from_name" v-model="form.mail_from_name" label="Nombre" icon="card-text" maxlength="150" :error="form.errors.mail_from_name" />
+                                </div>
+                                <p class="cfg-hint"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Sin servidor propio, los avisos salen por el correo del servidor. Cada aviso se envía una sola vez.</span></p>
+                                <!-- Prueba con lo guardado (guarda primero si cambiaste algo) -->
+                                <section class="cfg-section">
+                                    <header class="cfg-section-head">
+                                        <h3 class="cfg-section-title">Probar el envío</h3>
+                                        <p class="cfg-help mt-0 mb-0">La prueba usa lo guardado.</p>
+                                    </header>
+                            <div class="cfg-inline">
                                 <Field id="mail_test_email" v-model="mailTestEmail" label="Enviar la prueba a" icon="envelope-check" type="email" maxlength="255" :placeholder="userEmail" />
-                                <button type="button" class="btn btn-outline-secondary cfg-btn mt-3" :disabled="busy.mail || form.isDirty" :title="form.isDirty ? 'Guarda los cambios antes de probar' : 'Enviar un correo de prueba con lo guardado'"
+                                <button type="button" class="btn btn-outline-secondary cfg-btn" :disabled="busy.mail || form.isDirty" :title="form.isDirty ? 'Guarda los cambios antes de probar' : 'Enviar un correo de prueba con lo guardado'"
                                         @click="test('mail', '/settings/branding/test-mail', { email: mailTestEmail.trim() })">
                                     <span v-if="busy.mail" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
                                     <i v-else class="bi bi-send me-2"></i>Enviar correo de prueba
                                 </button>
+                            </div>
                                 <small v-if="form.isDirty" class="cfg-help">Guarda los cambios antes de probar.</small>
                                 <TestResult :result="results.mail" />
+                                </section>
                             </div>
                         </section>
-                    </div>
 
-                    <section v-show="section === 'migo'" class="cfg-section">
-                        <header class="cfg-section-head">
-                            <div><h2 class="cfg-section-title">Migo (RUC / DNI)</h2><p class="cfg-help mb-0">{{ credentialsNote }}</p></div>
+                    <section class="cfg-card" style="--span: 6">
+                        <header class="cfg-card-head">
+                            <div><h2 class="cfg-card-title">Migo (RUC / DNI)</h2><p class="cfg-help mt-0 mb-0">{{ credentialsNote }}</p></div>
                             <span class="status-pill text-nowrap" :class="services.effective.migo_configured ? 'tone-emerald' : 'tone-neutral'">{{ services.effective.migo_configured ? 'activo' : 'sin token' }}</span>
                         </header>
-                        <div class="cfg-section-body cfg-stack">
+                        <div class="cfg-card-body">
                             <Field id="migo_api_token" v-model="form.migo_api_token" label="Token" icon="key" mono type="password" maxlength="500" autocomplete="new-password" :placeholder="services.secrets.migo_api_token.mask ?? (isGlobal ? 'Sin token' : 'Usa el de la plataforma')" :error="form.errors.migo_api_token">
                                 <label v-if="services.secrets.migo_api_token.own" class="cfg-remove" for="clear_migo_api_token"><input id="clear_migo_api_token" v-model="form.clear_migo_api_token" class="form-check-input" type="checkbox"> Eliminar token guardado</label>
                             </Field>
+                            <div class="cfg-fields">
                             <Field id="migo_ruc_url" v-model="form.migo_ruc_url" label="URL RUC" icon="link-45deg" type="url" placeholder="https://api.migo.pe/api/v1/ruc" :error="form.errors.migo_ruc_url" />
                             <Field id="migo_dni_url" v-model="form.migo_dni_url" label="URL DNI" icon="link-45deg" type="url" placeholder="https://api.migo.pe/api/v1/dni" :error="form.errors.migo_dni_url" />
+                            </div>
                         </div>
                     </section>
 
-                    <section v-show="section === 'nubefact'" class="cfg-section">
-                        <header class="cfg-section-head">
-                            <div><h2 class="cfg-section-title">Nubefact (facturación)</h2><p class="cfg-help mb-0">{{ credentialsNote }}</p></div>
+                    <section class="cfg-card" style="--span: 6">
+                        <header class="cfg-card-head">
+                            <div><h2 class="cfg-card-title">Nubefact (facturación)</h2><p class="cfg-help mt-0 mb-0">{{ credentialsNote }}</p></div>
                             <span v-if="services.effective.nubefact_configured" class="status-pill text-nowrap" :class="services.effective.nubefact_demo ? 'tone-amber' : 'tone-emerald'">{{ services.effective.nubefact_demo ? 'demo' : 'producción' }}</span>
                         </header>
-                        <div class="cfg-section-body cfg-stack">
+                        <div class="cfg-card-body">
                             <Field id="nubefact_url" v-model="form.nubefact_url" label="Ruta de la API" icon="link-45deg" mono type="url" placeholder="https://api.nubefact.com/api/v1/…" :error="form.errors.nubefact_url" />
                             <Field id="nubefact_token" v-model="form.nubefact_token" label="Token" icon="key" mono type="password" maxlength="500" autocomplete="new-password" :placeholder="services.secrets.nubefact_token.mask ?? (isGlobal ? 'Sin token' : 'Usa el de la plataforma')" :error="form.errors.nubefact_token">
                                 <label v-if="services.secrets.nubefact_token.own" class="cfg-remove" for="clear_nubefact_token"><input id="clear_nubefact_token" v-model="form.clear_nubefact_token" class="form-check-input" type="checkbox"> Eliminar token guardado</label>
@@ -531,31 +520,30 @@ const dragging = ref(false);
                         </div>
                     </section>
 
-                    <section v-show="section === 'telegram'" class="cfg-section">
-                        <header class="cfg-section-head">
-                            <div><h2 class="cfg-section-title">Telegram (alertas)</h2><p class="cfg-help mb-0">{{ credentialsNote }}</p></div>
+                    <section class="cfg-card" style="--span: 12">
+                        <header class="cfg-card-head">
+                            <div><h2 class="cfg-card-title">Telegram (alertas)</h2><p class="cfg-help mt-0 mb-0">{{ credentialsNote }}</p></div>
                             <span class="status-pill text-nowrap" :class="services.effective.telegram_configured ? 'tone-emerald' : 'tone-neutral'">{{ services.effective.telegram_configured ? 'activo' : 'sin bot' }}</span>
                         </header>
-                        <div class="cfg-section-body">
+                        <div class="cfg-card-body">
                             <Field id="telegram_bot_token" v-model="form.telegram_bot_token" label="Token del bot" icon="key" mono type="password" maxlength="100" autocomplete="new-password" :placeholder="services.secrets.telegram_bot_token.mask ?? (isGlobal ? 'Sin bot' : 'Usa el de la plataforma')" :error="form.errors.telegram_bot_token"
                                    help="Créalo en Telegram con @BotFather (comando newbot). Un solo bot de la plataforma sirve para todas las empresas; a quién avisar se elige en Vencimientos.">
                                 <label v-if="services.secrets.telegram_bot_token.own" class="cfg-remove" for="clear_telegram_bot_token"><input id="clear_telegram_bot_token" v-model="form.clear_telegram_bot_token" class="form-check-input" type="checkbox"> Eliminar token guardado</label>
                             </Field>
                         </div>
                     </section>
-                </template>
+                </div>
 
-                <div v-show="section !== 'historial'" class="cfg-savebar">
+                <div class="cfg-savebar">
                     <span class="cfg-help m-0" :class="{ 'is-dirty': form.isDirty }">
                         <template v-if="form.isDirty">Hay cambios sin guardar</template>
                         <template v-else-if="updatedAt"><strong>Último cambio:</strong> {{ updatedAt }}</template>
                     </span>
                     <button type="submit" class="btn btn-primary cfg-btn" :disabled="form.processing">
                         <span v-if="form.processing" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-                        <i v-else class="bi bi-floppy2-fill me-2"></i>Guardar cambios
+                        <i v-else class="bi bi-check-lg me-2"></i>Guardar cambios
                     </button>
                 </div>
-            </div>
         </form>
     </AppLayout>
 </template>

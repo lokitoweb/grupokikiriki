@@ -1,17 +1,17 @@
-<x-settings.section title="Marcación desde el celular" help="Lo que la app exige al registrar una entrada o salida." flush>
-    @foreach([
-        'selfie_required'         => ['Selfie obligatoria', 'Solicita una fotografía facial al marcar entrada y salida.'],
-        'face_detection_required' => ['Detección de rostro biométrica', 'La app verifica que exista un rostro visible en la selfie antes de enviar la marcación.'],
-        'offline_mode_enabled'    => ['Marcación sin conexión (Offline)', 'Si no hay red, la app almacena temporalmente la marcación y la transmite al recuperar señal.'],
-        'self_password_change'    => ['Cambio autónomo de contraseña', 'El colaborador puede cambiar su contraseña desde Mi perfil cuando lo desee.'],
-    ] as $flag => [$label, $desc])
-        <div class="cfg-row">
-            @include('settings.partials.bool-setting', ['flag' => $flag, 'label' => $label, 'desc' => $desc])
-        </div>
-    @endforeach
+<x-settings.section title="Al marcar" grow>
+    <div class="cfg-tiles">
+        @foreach([
+            'selfie_required'         => ['Selfie obligatoria', 'Solicita una fotografía facial al marcar entrada y salida.', 'camera'],
+            'face_detection_required' => ['Detección de rostro biométrica', 'La app verifica que exista un rostro visible en la selfie antes de enviar la marcación.', 'person-bounding-box'],
+            'offline_mode_enabled'    => ['Marcación sin conexión (Offline)', 'Si no hay red, la app almacena temporalmente la marcación y la transmite al recuperar señal.', 'wifi-off'],
+            'self_password_change'    => ['Cambio autónomo de contraseña', 'El colaborador puede cambiar su contraseña desde Mi perfil cuando lo desee.', 'key'],
+        ] as $flag => [$label, $desc, $icon])
+            @include('settings.partials.bool-setting', ['flag' => $flag, 'label' => $label, 'desc' => $desc, 'icon' => $icon])
+        @endforeach
+    </div>
 </x-settings.section>
 
-<x-settings.section title="Límites de la marcación">
+<x-settings.section title="Límites">
     <div class="cfg-fields">
         <div id="offlineHoursRow">
             <x-settings.field type="number" name="offline_max_hours" label="Antigüedad máxima permitida offline" icon="clock-history" suffix="horas" min="1" max="72" :value="$val('offline_max_hours')" :placeholder="$inh('offline_max_hours')"

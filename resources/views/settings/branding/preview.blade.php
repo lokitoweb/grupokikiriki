@@ -1,27 +1,20 @@
 {{--
     Vista previa en vivo: repite el nombre, los logos, los colores, los textos y la foto que se están editando,
-    antes de guardar. Tres pantallas: panel, inicio de sesión web y app. La pinta el script de settings/branding.
+    antes de guardar. $views = pantallas a mostrar (panel, login, app). La pinta el script de settings/branding.
 --}}
 @php
     $previewTexts = $effective->loginTexts();
     $previewIcon  = $effective->faviconUrl() ?? asset('favicon.ico') . '?v=3';
 @endphp
-<aside class="cfg-preview" id="brandPreview" aria-label="Vista previa" @if($isGlobal) data-app-design="{{ old('app_design', $effective->appDesign()) }}" @endif
-       style="@foreach(['primary_color' => 'primary', 'secondary_color' => 'secondary', 'accent_color' => 'accent', 'navbar_color' => 'navbar', 'login_color' => 'login'] as $key => $var) --p-{{ $var }}: {{ $previewColor($key) }}; @endforeach">
-    <div class="cfg-preview-head">
-        <div>
-            <div class="cfg-section-title">Vista previa</div>
-            <span class="cfg-help m-0" id="previewNote">Cambia mientras editas</span>
-        </div>
-        <div class="seg-tabs" role="group" aria-label="Pantalla de la vista previa">
-            @foreach(['panel' => 'Panel', 'login' => 'Acceso web', 'app' => 'App'] as $view => $label)
-                <button type="button" class="seg-tab {{ $view === 'panel' ? 'is-active' : '' }}" data-preview-view="{{ $view }}" aria-pressed="{{ $view === 'panel' ? 'true' : 'false' }}">{{ $label }}</button>
-            @endforeach
-        </div>
-    </div>
-
+<article class="cfg-card is-preview" style="--span: 5" aria-label="Vista previa">
+    <header class="cfg-card-head"><div>
+        <h2 class="cfg-card-title">Vista previa</h2>
+        <p class="cfg-help mt-0 mb-0">{{ ['panel' => 'Así queda el panel mientras editas.', 'login' => 'Así queda el acceso web mientras editas.', 'app' => 'Así queda la app con tu marca.', 'login app' => 'Así quedan el acceso web y la app mientras editas.'][implode(' ', $views)] }}</p>
+    </div></header>
+    <div class="cfg-card-body">
     {{-- Panel --}}
-    <div class="pv-frame" data-preview-pane="panel" aria-hidden="true">
+    @if(in_array('panel', $views, true))
+    <div class="pv-frame" aria-hidden="true">
         <div class="pv-browser"><i></i><i></i><i></i><span class="pv-tab"><img src="{{ $previewIcon }}" alt="" data-preview="favicon"><b data-preview-name>{{ $effective->tradeName() }}</b></span></div>
         <div class="pv-panel">
             <div class="pv-side">
@@ -37,12 +30,15 @@
                 @foreach([['Turno mañana', 'Puntual', 'accent'], ['Turno tarde', 'Por iniciar', 'secondary']] as [$text, $tag, $tone])
                     <div class="pv-line"><span>{{ $text }}</span><em class="is-{{ $tone }}">{{ $tag }}</em></div>
                 @endforeach
+                <div class="pv-bars">@foreach([62, 88, 46, 95, 78, 70] as $h)<i style="height: {{ $h }}%"></i>@endforeach</div>
             </div>
         </div>
     </div>
+    @endif
 
     {{-- Inicio de sesión web --}}
-    <div class="pv-frame" data-preview-pane="login" aria-hidden="true" hidden>
+    @if(in_array('login', $views, true))
+    <div class="pv-frame" aria-hidden="true">
         <div class="pv-browser"><i></i><i></i><i></i><span class="pv-tab"><img src="{{ $previewIcon }}" alt="" data-preview="favicon"><b>Iniciar sesión</b></span></div>
         <div class="pv-login" style="background-image: url('{{ $effective->loginBackgroundUrls()[0] }}')" data-preview-photo>
             <div class="pv-login-body">
@@ -60,11 +56,14 @@
                 </div>
             </div>
             <div class="pv-foot" data-preview-text="footer">{{ $effective->loginFooter() }}</div>
+            @if($isGlobal && $has('credit_name'))<div class="pv-credit" data-preview-credit @if(! $effective->credit_on_login) hidden @endif><span>{{ $effective->credit_label }}</span> <b>{{ $effective->credit_name }}</b></div>@endif
         </div>
     </div>
+    @endif
 
     {{-- App del celular --}}
-    <div class="pv-frame is-plain" data-preview-pane="app" aria-hidden="true" hidden>
+    @if(in_array('app', $views, true))
+    <div class="pv-frame is-plain" aria-hidden="true">
         <div class="pv-phones">
             <figure>
                 <div class="pv-phone">
@@ -91,6 +90,7 @@
                 <figcaption>Por dentro</figcaption>
             </figure>
         </div>
-        <p class="cfg-help mb-0 mt-2 text-center">Referencia de logo, textos y colores.{{ $isGlobal ? ' La plantilla exacta se ve en «Diseño por dentro».' : '' }}</p>
     </div>
-</aside>
+    @endif
+    </div>
+</article>

@@ -1,7 +1,7 @@
-<x-settings.section title="Logos e imágenes" help="Arrastra cada archivo a su recuadro. Se aplican al guardar." flush>
+<div class="cfg-images">
     @foreach($images as $input => [$label, $url, $accept, $help, $svgSide, $hint])
         @php $shown = $url ?: ($input === 'app_logo' ? $effective->appLogoUrl() : null); @endphp
-        <div class="cfg-image-row">
+        <div class="cfg-image">
             <x-settings.drop :name="$input" :accept="$accept" :label="$label" :hint="$hint" :invalid="$errors->has($input)" :data-preview-input="$input" :data-svg-to-png="$svgSide" class="{{ $input === 'logo_dark' ? 'is-dark' : '' }}">
                 <img src="{{ $shown }}" alt="Vista previa: {{ $label }}" data-preview="{{ $input }}" class="{{ $shown ? '' : 'd-none' }}">
             </x-settings.drop>
@@ -19,4 +19,4 @@
             </div>
         </div>
     @endforeach
-</x-settings.section>
+</div>

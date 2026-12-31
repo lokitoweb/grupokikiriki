@@ -1,13 +1,18 @@
 {{-- Una sola para todas las empresas --}}
-<x-settings.section title="Diseño del inicio de sesión de la app" help="Elige uno y guarda: se ve al volver a abrir la app, sin instalar nada. Usa los colores «Login de la app» y «Secundario»; «Restaurante» y «Diagonal» llevan de fondo la primera foto del inicio de sesión.">
+@php $chosen = old('login_design', $effective->loginDesign()); @endphp
+<div class="cfg-designer">
+    <figure class="cfg-design-big">
+        <div><img src="{{ asset("img/app-login/{$chosen}.webp") }}?v=2" alt="" width="240" height="520" data-design-image></div>
+        <figcaption>Elegido<strong data-design-name>{{ \App\Modules\Core\Models\TenantSetting::LOGIN_DESIGNS[$chosen] ?? '' }}</strong></figcaption>
+    </figure>
     <div class="cfg-designs">
         @foreach(\App\Modules\Core\Models\TenantSetting::LOGIN_DESIGNS as $design => $name)
             <label class="cfg-design" for="login_design_{{ $design }}">
-                <input type="radio" name="login_design" id="login_design_{{ $design }}" value="{{ $design }}" @checked(old('login_design', $effective->loginDesign()) === $design)>
+                <input type="radio" name="login_design" id="login_design_{{ $design }}" value="{{ $design }}" @checked($chosen === $design)>
                 <img src="{{ asset("img/app-login/{$design}.webp") }}?v=2" alt="" width="240" height="520" loading="lazy">
-                <span class="cfg-design-name">{{ $name }}</span>
+                <span class="cfg-design-text"><span class="cfg-design-name">{{ $name }}</span></span>
             </label>
         @endforeach
     </div>
-    @error('login_design')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
-</x-settings.section>
+</div>
+@error('login_design')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror

@@ -1,3 +1,29 @@
+{{-- Dos columnas: servidor y versiones · actualizaciones --}}
+<div class="cfg-split">
+<div class="cfg-col">
+<x-settings.section title="Versión publicada" help="La que descargan los celulares Android.">
+    <div id="appReleaseStatus" class="cfg-note">
+        @if($release)
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <span class="cfg-item-title"><i class="bi bi-check-circle-fill text-success me-1"></i>Versión {{ $release->version }} lista para descargar</span>
+                    <span class="cfg-help">Publicada el {{ $release->published_at->timezone(tenant_timezone())->format('d/m/Y H:i') }}</span>
+                </div>
+                <a href="{{ route('app.download') }}" class="btn btn-outline-secondary cfg-btn"><i class="bi bi-download me-1"></i>Descargar APK</a>
+            </div>
+            @if($adoption['total'] > 0)
+                @php $adoptionPct = (int) floor($adoption['updated'] * 100 / $adoption['total']); @endphp
+                <div class="progress mt-3" role="progressbar" aria-label="Colaboradores con la última versión" aria-valuenow="{{ $adoptionPct }}" aria-valuemin="0" aria-valuemax="100" style="height: 6px;">
+                    <div class="progress-bar bg-success" style="width: {{ $adoptionPct }}%"></div>
+                </div>
+                <span class="cfg-help">{{ $adoption['updated'] }} de {{ $adoption['total'] }} colaboradores ya la tienen ({{ $adoptionPct }} %)</span>
+            @endif
+        @else
+            <span class="cfg-help"><i class="bi bi-hourglass-split me-1"></i>Aún no hay una versión descargada. La próxima que se compile aparecerá aquí sola.</span>
+        @endif
+    </div>
+</x-settings.section>
+
 <x-settings.section title="Conexión de servidor (API)" help="La dirección a la que se conecta la app.">
     @php
         // Dominio actual: el de esta página (https) o APP_URL. Vacío = automático.
@@ -50,30 +76,17 @@
     </script>
 </x-settings.section>
 
-<x-settings.section title="Versión publicada" help="La que descargan los celulares Android.">
-    <div id="appReleaseStatus">
-        @if($release)
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-                <div>
-                    <span class="cfg-item-title"><i class="bi bi-check-circle-fill text-success me-1"></i>Versión {{ $release->version }} lista para descargar</span>
-                    <span class="cfg-help">Publicada el {{ $release->published_at->timezone(tenant_timezone())->format('d/m/Y H:i') }}</span>
-                </div>
-                <a href="{{ route('app.download') }}" class="btn btn-outline-secondary cfg-btn"><i class="bi bi-download me-1"></i>Descargar APK</a>
-            </div>
-            @if($adoption['total'] > 0)
-                @php $adoptionPct = (int) floor($adoption['updated'] * 100 / $adoption['total']); @endphp
-                <div class="progress mt-3" role="progressbar" aria-label="Colaboradores con la última versión" aria-valuenow="{{ $adoptionPct }}" aria-valuemin="0" aria-valuemax="100" style="height: 6px;">
-                    <div class="progress-bar bg-success" style="width: {{ $adoptionPct }}%"></div>
-                </div>
-                <span class="cfg-help">{{ $adoption['updated'] }} de {{ $adoption['total'] }} colaboradores ya la tienen ({{ $adoptionPct }} %)</span>
-            @endif
-        @else
-            <span class="cfg-help"><i class="bi bi-hourglass-split me-1"></i>Aún no hay una versión descargada. La próxima que se compile aparecerá aquí sola.</span>
-        @endif
+<x-settings.section title="Control de versiones">
+    <div class="cfg-fields">
+        <x-settings.field name="min_supported_version" label="Versión mínima soportada" icon="shield-check" mono maxlength="40" :value="$val('min_supported_version')" :placeholder="$inh('min_supported_version')" />
+        <x-settings.field name="latest_version" label="Última versión publicada" icon="stars" mono maxlength="40" :value="$val('latest_version')" :placeholder="$inh('latest_version') ?: '1.4.0'" />
+        <x-settings.field type="url" name="update_url" label="Enlace de Google Play (opcional)" icon="box-arrow-up-right" wide maxlength="500" :value="$val('update_url')" :placeholder="$inh('update_url') ?: 'https://play.google.com/store/apps/details?id=…'"
+            help="Complétalo cuando la app esté en Google Play. La app instalada con el APK se actualiza sola desde este servidor y no lo necesita." />
     </div>
 </x-settings.section>
-
-<x-settings.section title="Actualizaciones" help="Qué pasa en el celular cuando sale una versión nueva.">
+</div>
+<div class="cfg-col">
+<x-settings.section title="Actualizaciones" help="Qué pasa en el celular cuando sale una versión nueva." grow>
     <div class="cfg-stack">
         <div class="cfg-field">
             <label for="update_deadline_hours" class="cfg-label">¿Bloquear la app hasta que instalen la versión nueva?</label>
@@ -89,25 +102,16 @@
             @error('update_deadline_hours')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             <small class="cfg-help">Mientras corre el plazo la app solo avisa. Al vencer, no se puede usar ni marcar hasta actualizar. Vale para Android instalado con el APK.</small>
         </div>
-        <div class="cfg-field">
+        <div class="cfg-field is-grow">
             <label for="update_notes" class="cfg-label">Novedades (opcional)</label>
             <textarea id="update_notes" name="update_notes" rows="3" maxlength="600" class="form-control @error('update_notes') is-invalid @enderror" placeholder="{{ $inh('update_notes') ?: 'Una novedad por línea' }}">{{ $val('update_notes') }}</textarea>
             @error('update_notes')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             <small class="cfg-help">Se muestran en la pantalla de actualizar.</small>
         </div>
-    </div>
-</x-settings.section>
-
-<x-settings.section title="Control de versiones">
-    <div class="cfg-fields">
-        <x-settings.field name="min_supported_version" label="Versión mínima soportada" icon="shield-check" mono maxlength="40" :value="$val('min_supported_version')" :placeholder="$inh('min_supported_version')" />
-        <x-settings.field name="latest_version" label="Última versión publicada" icon="stars" mono maxlength="40" :value="$val('latest_version')" :placeholder="$inh('latest_version') ?: '1.4.0'" />
-        <x-settings.field type="url" name="update_url" label="Enlace de Google Play (opcional)" icon="box-arrow-up-right" wide maxlength="500" :value="$val('update_url')" :placeholder="$inh('update_url') ?: 'https://play.google.com/store/apps/details?id=…'"
-            help="Complétalo cuando la app esté en Google Play. La app instalada con el APK se actualiza sola desde este servidor y no lo necesita." />
-    </div>
-    <div class="cfg-switches">
-        @include('settings.partials.bool-setting', ['flag' => 'force_update',
+        @include('settings.partials.bool-setting', ['flag' => 'force_update', 'icon' => 'arrow-up-circle',
             'label' => 'Obligar a actualizar',
             'desc'  => 'Las versiones de app inferiores a la mínima no podrán registrar marcaciones hasta que se actualicen.'])
     </div>
 </x-settings.section>
+</div>
+</div>

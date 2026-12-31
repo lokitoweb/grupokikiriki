@@ -1160,18 +1160,6 @@
         box.querySelector('.cfg-file-undo').onclick = () => { input.value = ''; input.dispatchEvent(new Event('change', { bubbles: true })); input.focus(); };
     });
 
-    // Ajustes por secciones (settings/partials/nav): la lista de pantallas angostas y la columna abren lo mismo
-    document.addEventListener('change', (e) => {
-        if (e.target.matches?.('[data-cfg-picker]')) window.bootstrap.Tab.getOrCreateInstance(document.getElementById('tab-' + e.target.value)).show();
-    });
-    document.addEventListener('shown.bs.tab', (e) => {
-        const layout = e.target.matches('.cfg-nav-link') && e.target.closest('.cfg-layout');
-        if (!layout) return;
-        layout.querySelector('[data-cfg-picker]').value = layout.querySelector('input[name="tab"]').value = e.target.dataset.tab; // se envía al guardar para volver a ella
-        const box = layout.closest('.panel-content');
-        if (box && layout.getBoundingClientRect().top < box.getBoundingClientRect().top) layout.scrollIntoView({ block: 'start' });
-    });
-
     window.Panel = { esc, minutes, tiles, mapLayers, fullscreen, cssVar, openPhoto, confirm: confirmDialog, toast, cleanQuery, skeleton, filters, controls };
     window.Toast = Toast;
     window.openPhotoModal = openPhoto;

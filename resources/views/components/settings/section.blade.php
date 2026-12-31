@@ -1,12 +1,11 @@
-{{-- Bloque de Ajustes: título, explicación, acción opcional a la derecha y contenido --}}
-@props(['title', 'help' => null, 'flush' => false])
-<section {{ $attributes->class('cfg-section') }}>
-    <header class="cfg-section-head">
-        <div class="cfg-section-text">
-            <h2 class="cfg-section-title">{{ $title }}</h2>
-            @if($help)<p class="cfg-help mb-0">{{ $help }}</p>@endif
-        </div>
-        {{ $action ?? '' }}
-    </header>
-    <div class="{{ $flush ? 'cfg-rows' : 'cfg-section-body' }}">{{ $slot }}</div>
+{{-- Bloque dentro de una tarjeta de Ajustes: título y explicación opcionales y su contenido. grow = ocupa el alto que sobra --}}
+@props(['title' => null, 'help' => null, 'grow' => false])
+<section {{ $attributes->class(['cfg-section', 'is-grow' => $grow]) }}>
+    @if($title)
+        <header class="cfg-section-head">
+            <h3 class="cfg-section-title">{{ $title }}</h3>
+            @if($help)<p class="cfg-help mt-0 mb-0">{{ $help }}</p>@endif
+        </header>
+    @endif
+    {{ $slot }}
 </section>

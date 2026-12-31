@@ -46,6 +46,6 @@ class CompanySettingsWebController extends Controller
             'updated_by'         => Auth::id(),
         ]);
 
-        return redirect()->route('settings.mobile', array_filter(['tab' => $request->string('tab')->value()]))->with('success', 'Configuración de la app guardada. Los colaboradores la verán al refrescar.');
+        return back()->with('success', 'Configuración de la app guardada. Los colaboradores la verán al refrescar.');
     }
 }

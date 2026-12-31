@@ -588,7 +588,14 @@ class WhiteLabelSettingsTest extends TestCase
     public function test_branding_tabs_open_by_link_and_by_the_field_with_error(): void
     {
         $root = $this->makeUser(null, 'super_admin');
-        $active = fn (string $url) => preg_match('/tab-pane show active" id="pane-([a-z-]+)"/', $this->get($url)->assertOk()->getContent(), $m) ? $m[1] : null;
+        // La tarjeta pedida está dentro del grupo abierto y es a la que se vuelve al guardar
+        $active = function (string $url) {
+            $html = $this->get($url)->assertOk()->getContent();
+            preg_match('/name="tab" value="([a-z-]+)"/', $html, $tab);
+            $open = explode('class="tab-pane ', explode('tab-pane show active"', $html)[1])[0];
+
+            return str_contains($open, 'id="sec-' . $tab[1] . '"') ? $tab[1] : null;
+        };
         $this->actingAs($root);
 
         foreach (\App\Modules\Core\Controllers\Web\BrandingWebController::TABS as $tab) {

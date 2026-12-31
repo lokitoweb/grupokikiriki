@@ -8,38 +8,39 @@
     $has = fn (string $column) => in_array($column, $columns, true);
     $isRoot = auth()->user()->isSuperAdmin();
 
-    // Pestañas: grupo => [clave => [etiqueta, ícono, ¿se muestra?, campos (para abrirla si traen error), pantalla de la vista previa]]
-    // Cada una es settings/branding/{clave}.blade.php; las claves están en BrandingWebController::TABS
+    // Grupo (pestaña) => [ícono, [clave => [título, ayuda, ¿se muestra?, campos (para abrir su grupo si traen error), columnas de 12, vista previa al costado]]]
+    // Cada clave es una tarjeta: settings/branding/{clave}.blade.php; las claves están en BrandingWebController::TABS
+    $platform = $isRoot && $isGlobal;
     $groups = [
-        'Marca' => [
-            'marca'     => ['Identidad y contacto', 'building', true, ['trade_name', 'contact_email', 'contact_phone', 'website', 'address', 'login_email_domain'], 'panel'],
-            'logos'     => ['Logos e imágenes', 'image', true, ['logo', 'logo_dark', 'favicon', 'app_logo', 'splash'], 'panel'],
-            'colores'   => ['Colores', 'palette', true, ['primary_color', 'secondary_color', 'accent_color', 'navbar_color', 'login_color'], 'panel'],
-        ],
-        'Inicio de sesión' => [
-            'textos'    => ['Textos', 'fonts', $isRoot && $isGlobal && $has('login_texts'), ['login_texts'], 'login'],
-            'fondos'    => ['Fotos de fondo', 'images', $has('login_backgrounds'), ['login_backgrounds_add', 'login_slide_seconds', 'remove_login_backgrounds'], 'login'],
-            'login-app' => ['Diseño en la app', 'phone', $isGlobal && $has('login_design'), ['login_design'], null],
-        ],
-        'App móvil' => [
-            'plantilla' => ['Diseño por dentro', 'layout-text-window', $isGlobal && $has('app_design'), ['app_design'], null],
-            'marcacion' => ['Marcación y seguridad', 'fingerprint', true, ['selfie_required', 'face_detection_required', 'offline_mode_enabled', 'offline_max_hours', 'max_gps_accuracy_meters', 'self_password_change'], null],
-            'app'       => ['Versiones y servidor', 'cloud-arrow-down', true, ['api_base_url', 'min_supported_version', 'latest_version', 'force_update', 'update_url', 'update_deadline_hours', 'update_notes'], null],
-            'privacidad' => ['Privacidad', 'shield-check', $has('privacy_policy'), ['privacy_policy'], null],
-        ],
-        'Asistencia' => [
-            'reglas'    => ['Reglas de asistencia', 'sliders', true, ['default_grace_minutes', 'lunch_minutes', 'lunch_paid', 'vacation_days_per_year', 'punch_requires_schedule', 'punch_time_limits', 'clock_in_early_minutes', 'break_end_early_minutes', 'clock_out_early_minutes', 'trip_work_days', 'trip_rest_days'], null],
-            'geocerca'  => ['Geocerca y antifraude', 'geo-alt', true, ['default_geofence_radius', 'geofence_policy', 'mock_location_policy', 'max_time_drift_seconds'], null],
-            'avisos'    => ['Recordatorios', 'bell', true, ['entry_reminder_minutes', 'entry_reminder_timing', 'exit_reminder_minutes', 'exit_reminder_timing'], null],
-        ],
-        'Sistema' => [
-            'creditos'  => ['Créditos', 'award', $isRoot && $has('credit_name'), ['credit_label', 'credit_name', 'credit_url', 'credit_on_login', 'credit_on_panel'], null],
-        ],
+        'Marca' => ['award', [
+            'marca' => ['Identidad y contacto', 'El nombre y los datos con los que se presenta el sistema.', true, ['trade_name', 'contact_email', 'contact_phone', 'website', 'address', 'login_email_domain'], 7, ['panel']],
+            'logos' => ['Logos e imágenes', 'Arrastra cada archivo a su recuadro o haz clic. Se aplican al guardar.', true, ['logo', 'logo_dark', 'favicon', 'app_logo', 'splash'], 7, ['app']],
+            'colores' => ['Colores', 'Toca el cuadro para elegir o escribe el código. El texto sobre cada color se ajusta solo.', true, ['primary_color', 'secondary_color', 'accent_color', 'navbar_color', 'login_color'], 12, []],
+        ]],
+        'Inicio de sesión' => ['box-arrow-in-right', [
+            'textos' => ['Textos', 'Lo que dejes vacío no aparece en la pantalla.', $platform && $has('login_texts'), ['login_texts'], 7, ['login', 'app']],
+            'fondos' => ['Fotos de fondo', 'Se alternan con un fundido suave. Usa fotos horizontales (1920×1080), sin texto.', $has('login_backgrounds'), ['login_backgrounds_add', 'login_slide_seconds', 'remove_login_backgrounds'], $platform && $has('login_texts') ? 12 : 7, $platform && $has('login_texts') ? [] : ['login']],
+            'login-app' => ['Diseño del inicio de sesión de la app', 'Se ve al volver a abrir la app, sin instalar nada. Usa los colores «Login de la app» y «Secundario»; «Restaurante» y «Diagonal» llevan de fondo la primera foto.', $isGlobal && $has('login_design'), ['login_design'], 12, []],
+        ]],
+        'App móvil' => ['phone', [
+            'plantilla' => ['Diseño de la app por dentro', 'Se ve al volver a abrir la app, sin instalar nada. Usa los colores «Login de la app» y «Secundario»; «Clásico azul» usa el «Primario».', $isGlobal && $has('app_design'), ['app_design'], 12, []],
+            'marcacion' => ['Marcación y seguridad', 'Lo que la app exige al registrar una entrada o salida.', true, ['selfie_required', 'face_detection_required', 'offline_mode_enabled', 'offline_max_hours', 'max_gps_accuracy_meters', 'self_password_change'], 7, ['app']],
+            'app' => ['Versiones y servidor', 'La conexión y las actualizaciones de la app.', true, ['api_base_url', 'min_supported_version', 'latest_version', 'force_update', 'update_url', 'update_deadline_hours', 'update_notes'], 12, []],
+            'privacidad' => ['Política de privacidad', 'Se ve en la página pública de privacidad (la que pide Google Play y App Store) y dentro de la app, en Mi perfil › Privacidad y datos.', $has('privacy_policy'), ['privacy_policy'], 12, []],
+        ]],
+        'Asistencia' => ['clock-history', [
+            'reglas' => ['Reglas de asistencia', 'Valores base propuestos al crear turnos y sucursales, y cuándo se puede marcar.', true, ['default_grace_minutes', 'lunch_minutes', 'lunch_paid', 'vacation_days_per_year', 'punch_requires_schedule', 'punch_time_limits', 'clock_in_early_minutes', 'break_end_early_minutes', 'clock_out_early_minutes', 'trip_work_days', 'trip_rest_days'], 7, []],
+            'geocerca' => ['Geocerca y antifraude', 'Qué hace el sistema al marcar fuera del radio o con GPS falso.', true, ['default_geofence_radius', 'geofence_policy', 'mock_location_policy', 'max_time_drift_seconds'], 5, []],
+            'avisos' => ['Recordatorios', 'Notificaciones al celular para no olvidar la marcación. Llegan en Android y en iPhone.', true, ['entry_reminder_minutes', 'entry_reminder_timing', 'exit_reminder_minutes', 'exit_reminder_timing'], 12, []],
+        ]],
+        'Sistema' => ['gear', [
+            'creditos' => ['Créditos del desarrollador', ($isGlobal ? 'Quién desarrolló el sistema. Se ve igual en todas las empresas.' : 'Son iguales en todas las empresas: se editan aquí con «Todas las empresas» elegida en el selector superior.'), $isRoot && $has('credit_name'), ['credit_label', 'credit_name', 'credit_url', 'credit_on_login', 'credit_on_panel'], $isGlobal ? 7 : 12, $isGlobal ? ['login'] : []],
+        ]],
     ];
-    $groups = array_filter(array_map(fn ($items) => array_filter($items, fn ($s) => $s[2]), $groups));
-    $sections = array_merge(...array_values($groups));
+    $groups = array_filter(array_map(fn ($g) => [$g[0], array_filter($g[1], fn ($s) => $s[2])], $groups), fn ($g) => $g[1]);
+    $sections = array_merge(...array_column($groups, 1));
 
-    // Pestaña a abrir: la del primer campo con error, o la pedida
+    // Tarjeta a mostrar (y su grupo): la del primer campo con error, o la pedida
     $errorFields = array_unique(array_map(fn ($k) => \Illuminate\Support\Str::before($k, '.'), array_keys($errors->messages())));
     $tabsWithError = array_keys(array_filter($sections, fn ($s) => array_intersect($s[3], $errorFields)));
     $tab = $tabsWithError[0] ?? (isset($sections[$tab]) ? $tab : 'marca');
@@ -55,7 +56,7 @@
         'logo_dark' => ['Logo (fondo oscuro)', $values['logo_dark_url'], $raster, 'Versión clara para el tema oscuro. Si no lo subes se usa el logo normal.', 1200, 'PNG, JPG, WebP o SVG · máx. 2 MB'],
         'favicon'   => ['Favicon', $values['favicon_url'], 'image/png,image/x-icon,.ico,image/svg+xml,.svg', 'El ícono de la pestaña del navegador. Cuadrado, 32×32 o 64×64.', 256, 'PNG, ICO o SVG · máx. 2 MB'],
         'app_logo'  => ['Logo del inicio de sesión', $values['app_logo_url'], $raster, 'Sale al iniciar sesión en la web y en la app; no cambia el del panel. Se ve al volver a abrir la app. Sin imagen: el que trae el sistema.', 1200, 'PNG, JPG, WebP o SVG · máx. 2 MB'],
-        'splash'    => ['Ícono de la app (celular)', $values['splash_url'], $raster, 'Ícono que queda en el celular y pantalla de arranque; cambia también el de la pestaña. Cuadrado, mejor 512×512. Al cambiarlo se prepara sola una versión nueva de la app en unas horas y los celulares la reciben como actualización.', 1024, 'PNG, JPG, WebP o SVG · 512×512'],
+        'splash'    => ['Ícono de la app (celular)', $values['splash_url'], $raster, 'El que queda en el celular y al arrancar; cambia también el de la pestaña. Cuadrado, 512×512. Al cambiarlo, los celulares reciben sola una versión nueva en unas horas.', 1024, 'PNG, JPG, WebP o SVG · 512×512'],
     ];
     // La app instalada es una sola para todas las empresas: su ícono y su logo se cambian en la plataforma
     if (! $isGlobal) {
@@ -85,44 +86,52 @@
 
 @include('settings.partials.header', [
     'title' => 'Marca y personalización',
-    'subtitle' => 'Logotipos, colores, políticas de la app y reglas de asistencia de ' . rtrim($ownerName, '.') . '.',
+    'subtitle' => $isGlobal
+        ? 'Valores por defecto de la plataforma: los usan las empresas que no definieron los suyos. Para personalizar una sola, elígela arriba.'
+        : 'Logotipos, colores, políticas de la app y reglas de asistencia de ' . rtrim($ownerName, '.') . '.',
     'pill' => $isGlobal ? null : ['blue', $tenant->company_name],
     'active' => 'branding',
 ])
 
-@if($isGlobal)
-    <div class="cfg-scope" role="status">
-        <i class="bi bi-globe-americas" aria-hidden="true"></i>
-        <span><strong>Valores por defecto de la plataforma.</strong> Los usan todas las empresas que no definieron los suyos. Para personalizar una sola, elígela en el selector de arriba.</span>
-    </div>
-@endif
-
-<form method="POST" action="{{ route('settings.branding.update') }}" enctype="multipart/form-data" id="brandingForm" class="cfg-layout" novalidate>
+<form method="POST" action="{{ route('settings.branding.update') }}" enctype="multipart/form-data" id="brandingForm" class="cfg-page" novalidate
+      style="@foreach(['primary_color' => 'primary', 'secondary_color' => 'secondary', 'accent_color' => 'accent', 'navbar_color' => 'navbar', 'login_color' => 'login'] as $key => $var) --p-{{ $var }}: {{ $previewColor($key) }}; @endforeach">
     @csrf @method('PUT')
     <input type="hidden" name="tab" value="{{ $tab }}">
 
-    @include('settings.partials.nav')
+    <div class="cfg-groups" role="tablist" aria-label="Secciones">
+        @foreach($groups as $group => [$icon, $cards])
+            @php $slug = \Illuminate\Support\Str::slug($group); $open = isset($cards[$tab]); @endphp
+            <button type="button" class="cfg-group {{ $open ? 'active' : '' }}" id="tab-{{ $slug }}" role="tab" data-bs-toggle="tab" data-bs-target="#pane-{{ $slug }}" data-tab="{{ array_key_first($cards) }}" aria-controls="pane-{{ $slug }}" aria-selected="{{ $open ? 'true' : 'false' }}">
+                <i class="bi bi-{{ $icon }}" aria-hidden="true"></i>
+                <span><strong>{{ $group }}</strong><small>{{ count($cards) === 1 ? '1 sección' : count($cards) . ' secciones' }}</small></span>
+                @if(array_intersect(array_keys($cards), $tabsWithError))<i class="bi bi-exclamation-circle-fill cfg-group-error" title="Tiene datos por corregir"></i>@endif
+            </button>
+        @endforeach
+    </div>
 
-    <div class="cfg-content">
-        <div class="cfg-columns">
-            <div class="tab-content cfg-panes">
-                @foreach($sections as $key => $section)
-                    <div class="tab-pane {{ $tab === $key ? 'show active' : '' }}" id="pane-{{ $key }}" role="tabpanel" aria-labelledby="tab-{{ $key }}" tabindex="-1">
-                        @include('settings.branding.' . $key)
-                    </div>
-                @endforeach
+    <div class="tab-content">
+        @foreach($groups as $group => [$icon, $cards])
+            @php $slug = \Illuminate\Support\Str::slug($group); @endphp
+            <div class="tab-pane {{ isset($cards[$tab]) ? 'show active' : '' }}" id="pane-{{ $slug }}" role="tabpanel" aria-labelledby="tab-{{ $slug }}" tabindex="-1">
+                <div class="cfg-cards">
+                    @foreach($cards as $key => [$title, $help, , , $span, $views])
+                        <x-settings.card :key="$key" :title="$title" :help="$help" :span="$span" :error="in_array($key, $tabsWithError, true)">
+                            @include('settings.branding.' . $key)
+                        </x-settings.card>
+                        @includeWhen($views, 'settings.branding.preview', ['views' => $views])
+                    @endforeach
+                </div>
             </div>
-            @include('settings.branding.preview')
-        </div>
+        @endforeach
+    </div>
 
-        <div class="cfg-savebar">
-            <span class="cfg-help m-0" id="saveState" data-dirty="Hay cambios sin guardar">
-                @if($row->updated_at)
-                    <strong>Último cambio:</strong> {{ $row->updated_at->setTimezone(tenant_timezone())->format('d/m/Y h:i a') }}
-                @endif
-            </span>
-            <button type="submit" class="btn btn-primary cfg-btn"><i class="bi bi-floppy2-fill me-2"></i>Guardar configuración</button>
-        </div>
+    <div class="cfg-savebar">
+        <span class="cfg-help m-0" id="saveState" data-dirty="Hay cambios sin guardar">
+            @if($row->updated_at)
+                <strong>Último cambio:</strong> {{ $row->updated_at->setTimezone(tenant_timezone())->format('d/m/Y h:i a') }}
+            @endif
+        </span>
+        <button type="submit" class="btn btn-primary cfg-btn"><i class="bi bi-check-lg me-2"></i>Guardar configuración</button>
     </div>
 </form>
 @endsection
@@ -131,7 +140,6 @@
 <script>
 (function () {
     const form = document.getElementById('brandingForm');
-    const preview = document.getElementById('brandPreview');
     const HEX = /^#[0-9A-Fa-f]{6}$/;
     const $$ = (sel) => [...document.querySelectorAll(sel)];
 
@@ -150,8 +158,8 @@
     let appDesign = {{ Js::from(old('app_design', $effective->appDesign())) }};
     const designBar = { dorado: () => current.secondary_color, carbon: () => '#1E1A19', casa: () => '#FBF4E9' };
     const put = (name, hex) => {
-        preview.style.setProperty('--p-' + name, hex);
-        preview.style.setProperty('--p-' + name + '-text', contrastText(hex));
+        form.style.setProperty('--p-' + name, hex);
+        form.style.setProperty('--p-' + name + '-text', contrastText(hex));
     };
     function paintAll() {
         Object.entries(current).forEach(([key, hex]) => put(vars[key], hex));
@@ -197,15 +205,15 @@
             });
         });
     });
-    const photo = document.querySelector('[data-preview-photo]');
+    const photos = $$('[data-preview-photo]');
     const photoInput = document.getElementById('login_backgrounds_add');
-    if (photo && photoInput) {
-        const saved = photo.style.backgroundImage;
+    if (photos.length && photoInput) {
+        const saved = photos[0].style.backgroundImage;
         let url = null;
         photoInput.addEventListener('change', () => {
             if (url) URL.revokeObjectURL(url);
             url = photoInput.files[0] ? URL.createObjectURL(photoInput.files[0]) : null;
-            photo.style.backgroundImage = url ? 'url("' + url + '")' : saved;
+            photos.forEach((photo) => { photo.style.backgroundImage = url ? 'url("' + url + '")' : saved; });
         });
     }
 
@@ -231,32 +239,49 @@
     tradeName.addEventListener('input', writeName);
     if (tradeName.value.trim() !== '') writeName();
 
-    {{-- ── Vista previa: pantalla que se mira ── --}}
-    function showView(view) {
-        $$('[data-preview-view]').forEach((b) => { const on = b.dataset.previewView === view; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', on); });
-        $$('[data-preview-pane]').forEach((p) => { p.hidden = p.dataset.previewPane !== view; });
-    }
-    $$('[data-preview-view]').forEach((b) => b.addEventListener('click', () => showView(b.dataset.previewView)));
-    {{-- Al editar algo que solo se ve en otra pantalla, la vista previa pasa a esa pantalla --}}
-    const viewOf = { app_logo: 'login', login_color: 'app', navbar_color: 'app', app_title: 'app', app_subtitle: 'app', title: 'login', subtitle: 'login', footer: 'login' };
-    form.addEventListener('focusin', (e) => {
-        const d = e.target.dataset;
-        const key = d.previewInput || d.colorPicker || d.colorText || d.loginText;
-        if (key) showView(viewOf[key] || (d.loginText ? 'login' : 'panel'));
+    {{-- ── Vista previa: créditos del acceso ── --}}
+    const credit = ['credit_label', 'credit_name', 'credit_on_login'].map((id) => document.getElementById(id));
+    if (credit.every(Boolean)) credit.forEach((input) => input.addEventListener('input', () => $$('[data-preview-credit]').forEach((el) => {
+        el.children[0].textContent = credit[0].value;
+        el.children[1].textContent = credit[1].value;
+        el.hidden = !credit[2].checked;
+    })));
+
+    {{-- ── Diseños de la app: el elegido se ve en grande ── --}}
+    $$('.cfg-designer').forEach((box) => box.addEventListener('change', (e) => {
+        const card = e.target.closest('.cfg-design');
+        box.querySelector('[data-design-image]').src = card.querySelector('img').src;
+        box.querySelector('[data-design-name]').textContent = card.querySelector('.cfg-design-name').textContent;
+    }));
+
+    {{-- ── Jornada de ejemplo con el refrigerio escrito ── --}}
+    const lunch = document.getElementById('lunch_minutes');
+    const day = document.querySelector('[data-day]');
+    if (lunch && day) lunch.addEventListener('input', () => {
+        const min = Math.min(240, Math.max(0, parseInt(lunch.value || lunch.placeholder, 10) || 0));
+        day.style.setProperty('--l', min);
+        day.querySelector('[data-day-lunch]').textContent = min + ' min';
+        day.querySelector('[data-day-back]').textContent = (12 + Math.floor(min / 60)) + ':' + String(min % 60).padStart(2, '0');
     });
 
-    {{-- ── La vista previa solo sale en las pestañas de marca y muestra la pantalla que toca ── --}}
-    function onTab(btn) {
-        preview.hidden = !btn.dataset.view;
-        if (btn.dataset.view) showView(btn.dataset.view);
-    }
-    $$('.cfg-nav [data-tab]').forEach((btn) => btn.addEventListener('shown.bs.tab', () => onTab(btn)));
-    onTab(document.querySelector('.cfg-nav .active'));
+    {{-- ── Al guardar se vuelve a la tarjeta que se estaba editando (campo oculto «tab») ── --}}
+    const tab = form.querySelector('input[name="tab"]');
+    const box = form.closest('.panel-content');
+    const distance = (el) => el.getBoundingClientRect().top - box.getBoundingClientRect().top - 16;
+    form.addEventListener('focusin', (e) => { const card = e.target.closest('[data-section]'); if (card) tab.value = card.dataset.section; });
+    {{-- En el celular la barra de grupos se desliza: el abierto queda a la vista --}}
+    const reveal = (b) => { b.parentElement.scrollLeft = b.offsetLeft - b.parentElement.offsetLeft - 40; };
+    $$('.cfg-group').forEach((b) => b.addEventListener('shown.bs.tab', () => {
+        reveal(b);
+        tab.value = b.dataset.tab;
+        if (distance(form) < 0) box.scrollTop += distance(form);
+    }));
+    reveal(document.querySelector('.cfg-group.active'));
+    if (document.querySelector('.cfg-group.active').dataset.tab !== tab.value) box.scrollTop += distance(document.getElementById('sec-' + tab.value));
 
     {{-- ── Cambios sin guardar ── --}}
     const state = document.getElementById('saveState');
-    const markDirty = (e) => {
-        if (e.target.matches('[data-cfg-picker]')) return;
+    const markDirty = () => {
         state.textContent = state.dataset.dirty;
         state.classList.add('is-dirty');
     };

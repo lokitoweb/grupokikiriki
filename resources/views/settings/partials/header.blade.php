@@ -8,7 +8,7 @@
         @endisset
     </div>
     <nav class="page-actions" aria-label="Secciones de ajustes">
-        <div class="seg-tabs">
+        <div class="seg-tabs cfg-seg">
             @foreach (['branding' => ['Marca y apariencia', 'palette'], 'mobile' => ['App móvil', 'phone'], 'integrations' => ['Integraciones', 'plug']] as $key => [$label, $icon])
                 <a href="{{ route('settings.' . $key) }}" class="seg-tab {{ $active === $key ? 'is-active' : '' }}" @if($active === $key) aria-current="page" @endif>
                     <i class="bi bi-{{ $icon }}"></i>{{ $label }}

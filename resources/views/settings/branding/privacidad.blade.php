@@ -3,13 +3,11 @@
     $privacy = new \App\Modules\Core\Support\PrivacyPolicy(\App\Modules\Core\Models\TenantSetting::forTenant($isGlobal ? null : $tenant));
     $privacyOwn = filled($stored('privacy_policy'));
 @endphp
-<x-settings.section title="Política de privacidad" help="Se ve en la página pública de privacidad (la que pide Google Play y App Store) y dentro de la app, en Mi perfil › Privacidad y datos.">
-    <x-slot:action>
-        <a href="{{ route('legal.privacy') }}" target="_blank" rel="noopener" class="btn btn-outline-secondary cfg-btn text-nowrap"><i class="bi bi-box-arrow-up-right me-1"></i>Ver la página</a>
-    </x-slot:action>
+<x-settings.section grow>
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
         <span class="status-pill tone-{{ $privacyOwn ? 'brand' : 'neutral' }}">{{ $privacyOwn ? 'Texto propio de ' . $ownerName : ($isGlobal ? 'Texto predeterminado' : 'Heredado de la plataforma') }}</span>
         <span class="cfg-help m-0">Última actualización: {{ $privacy->updatedOn()->format('d/m/Y') }}</span>
+        <a href="{{ route('legal.privacy') }}" target="_blank" rel="noopener" class="btn btn-outline-secondary cfg-btn text-nowrap ms-auto"><i class="bi bi-box-arrow-up-right me-2"></i>Ver la página</a>
     </div>
     <label for="privacy_policy" class="visually-hidden">Texto de la política de privacidad</label>
     <textarea id="privacy_policy" name="privacy_policy" rows="16" maxlength="30000" spellcheck="true"
