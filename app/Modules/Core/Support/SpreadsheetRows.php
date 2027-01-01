@@ -16,11 +16,19 @@ final class SpreadsheetRows
 {
     /**
      * @param  array<string, array{0: string, 1: list<string>}>  $columns  encabezado => [campo, palabras clave]
+     * @param  ?string  $headerField  el encabezado es la primera fila con esta columna (planillas con el nombre de la
+     *                                empresa y el mes arriba); si ninguna la tiene, la fila 1
      * @return array<int, array<string, mixed>>  n.º de fila del archivo => [campo => valor]
      */
-    public static function read(string $path, array $columns): array
+    public static function read(string $path, array $columns, ?string $headerField = null): array
     {
         $data = self::grid($path);
+        $top = 0;
+        if ($headerField !== null) {
+            $found = array_find_key(array_slice($data, 0, 30), fn ($cells) => in_array($headerField, self::headerMap($cells, $columns), true));
+            $top = $found ?? 0;
+        }
+        $data = array_slice($data, $top);
         $map = self::headerMap(array_shift($data) ?? [], $columns);
         $rows = [];
         foreach ($data as $i => $cells) {
@@ -29,7 +37,7 @@ final class SpreadsheetRows
                 $row[$field] = is_string($cells[$index] ?? null) ? trim($cells[$index]) : ($cells[$index] ?? null);
             }
             if (array_filter($row, fn ($v) => $v !== null && $v !== '')) {
-                $rows[$i + 2] = $row; // +2: la fila 1 es el encabezado
+                $rows[$top + $i + 2] = $row; // +2: el encabezado va en la fila $top + 1
             }
         }
 

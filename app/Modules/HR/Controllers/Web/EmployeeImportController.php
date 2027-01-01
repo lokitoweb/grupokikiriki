@@ -4,17 +4,20 @@ namespace App\Modules\HR\Controllers\Web;
 
 use App\Modules\Core\Controllers\Controller;
 use App\Modules\Core\Models\Branch;
+use App\Modules\Core\Models\Position;
 use App\Modules\Core\Models\Tenant;
 use App\Modules\Core\Models\User;
 use App\Modules\Core\Support\SpreadsheetRows;
 use App\Modules\HR\Models\EmployeeProfile;
 use App\Modules\HR\Services\EmployeeProvisioner;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
@@ -31,13 +34,15 @@ class EmployeeImportController extends Controller
         'Apellidos'         => ['last_name', ['apellido']],
         'Nombres'           => ['first_name', ['nombre']],
         'Colaborador'       => ['full_name', ['colaborador', 'trabajador', 'personal']],
+        'Fecha de nacimiento' => ['birth_date', ['nacimiento']],
         'Cargo'             => ['position', ['cargo', 'puesto']],
         'Correo'            => ['email', ['correo', 'email']],
         'Teléfono'          => ['phone', ['telefono', 'celular']],
         'Dirección'         => ['address', ['direccion', 'domicilio']],
-        'Sueldo'            => ['base_salary', ['sueldo', 'remuneracion', 'basico']],
+        'Sueldo'            => ['base_salary', ['sueldo', 'remuneracion', 'basic', 'rmv']],
         'Banco'             => ['bank_name', ['banco']],
         'Tipo de cuenta'    => ['bank_account_type', ['tipo']],
+        'CCI'               => ['interbank_code', ['interbancari', 'cci']],
         'N.º de cuenta'     => ['bank_account_number', ['cuenta']],
         // sisgere guardaba la ciudad de cada colaborador; aquí lo ubica en la sede de esa ciudad
         'Ciudad'            => ['city', ['ciudad', 'sede']],
@@ -86,13 +91,14 @@ class EmployeeImportController extends Controller
             [$user] = $provisioner->create($tenant, [
                 'first_name' => $row['first_name'], 'last_name' => $row['last_name'], 'email' => $row['email'], 'role' => 'employee',
                 'document_type' => 'dni', 'document_number' => $row['dni'], 'phone' => $row['phone'], 'position' => $row['position'],
-                'base_salary' => $row['base_salary'],
+                'base_salary' => $row['base_salary'], 'birth_date' => $row['birth_date'],
+                'position_id' => $row['position'] ? $this->positionId($tenant, $row['position']) : null,
             ], [$branchId], $branchId);
             // Cuenta del legajo: queda pendiente de que RRHH la verifique (no se paga a una cuenta sin verificar)
             if ($row['address'] || $row['bank_account_number']) {
                 EmployeeProfile::updateOrCreate(['user_id' => $user->id], ['tenant_id' => $tenant->id, 'address' => $row['address'],
                     'bank_name' => $row['bank_name'], 'bank_account_type' => $row['bank_account_type'], 'bank_account_number' => $row['bank_account_number'],
-                    'payment_info_status' => $row['bank_account_number'] ? 'pending' : null]);
+                    'interbank_code' => $row['interbank_code'], 'payment_info_status' => $row['bank_account_number'] ? 'pending' : null]);
             }
 
             return $user->full_name;
@@ -107,7 +113,7 @@ class EmployeeImportController extends Controller
     {
         $path = tempnam(sys_get_temp_dir(), 'emp') . '.xlsx';
         SpreadsheetRows::template($path, 'Colaboradores', array_diff_key(self::COLUMNS, ['Colaborador' => 1]),
-            ['45871236', 'Ruiz Pérez', 'Ana', 'Cajera', 'ana.ruiz@correo.com', '987654321', 'Av. Larco 123, Trujillo', 1800, 'BCP', 'Ahorros', '191-12345678-0-12', 'Trujillo']);
+            ['45871236', 'Ruiz Pérez', 'Ana', '15/04/1995', 'Cajera', 'ana.ruiz@correo.com', '987654321', 'Av. Larco 123, Trujillo', 1800, 'BCP', 'Ahorros', '00219100123456780125', '191-12345678-0-12', 'Trujillo']);
 
         return response()->download($path, 'plantilla-colaboradores.xlsx')->deleteFileAfterSend();
     }
@@ -123,18 +129,26 @@ class EmployeeImportController extends Controller
         $rows = [];
         $errors = [];
         $seen = [];
-        foreach (SpreadsheetRows::read($request->file('file')->getRealPath(), self::COLUMNS) as $line => $r) {
+        foreach (SpreadsheetRows::read($request->file('file')->getRealPath(), self::COLUMNS, 'dni') as $line => $r) {
+            // Filas sin persona (subtítulos del encabezado, totales): sin DNI, apellidos ni nombres
+            if (! array_filter(array_intersect_key($r, array_flip(['dni', 'last_name', 'first_name', 'full_name'])))) {
+                continue;
+            }
             $dni = preg_replace('/\D/', '', (string) ($r['dni'] ?? ''));
             $dni = strlen($dni) === 7 ? "0{$dni}" : $dni; // Excel quita el cero inicial del DNI
             [$last, $first] = $this->names($r);
             $email = mb_strtolower(trim((string) ($r['email'] ?? '')));
             $salary = $r['base_salary'] ?? null;
+            $birth = $this->birthDate($r['birth_date'] ?? null);
+            $cci = preg_replace('/\D/', '', (string) ($r['interbank_code'] ?? ''));
             $error = match (true) {
                 strlen($dni) !== 8                                   => 'el DNI debe tener 8 dígitos',
                 isset($seen[$dni])                                   => "el DNI {$dni} se repite (fila {$seen[$dni]})",
                 $first === '' || $last === ''                        => 'faltan apellidos o nombres',
                 $email !== '' && ! filter_var($email, FILTER_VALIDATE_EMAIL) => 'el correo no es válido',
                 $salary !== null && $salary !== '' && (! is_numeric($salary) || $salary < 0) => 'el sueldo no es un número válido',
+                $birth === false                                     => 'la fecha de nacimiento no es válida (usa día/mes/año)',
+                $cci !== '' && strlen($cci) !== 20                   => 'el CCI debe tener 20 dígitos',
                 default                                              => null,
             };
             $seen[$dni] ??= $line;
@@ -146,7 +160,7 @@ class EmployeeImportController extends Controller
                 continue;
             }
             $clean = fn ($k, $max) => ($v = mb_substr(trim((string) ($r[$k] ?? '')), 0, $max)) === '' ? null : $v;
-            $rows[] = ['dni' => $dni, 'first_name' => $first, 'last_name' => $last, 'email' => $email ?: null, 'phone' => $clean('phone', 30),
+            $rows[] = ['dni' => $dni, 'first_name' => $first, 'last_name' => $last, 'email' => $email ?: null, 'birth_date' => $birth, 'interbank_code' => $cci ?: null, 'phone' => $clean('phone', 30),
                 'position' => $clean('position', 100), 'address' => $clean('address', 250), 'base_salary' => $salary === null || $salary === '' ? null : round((float) $salary, 2),
                 'bank_name' => $clean('bank_name', 100), 'bank_account_type' => $this->accountType($r['bank_account_type'] ?? null), 'bank_account_number' => $clean('bank_account_number', 40), 'city' => $clean('city', 100)];
         }
@@ -155,6 +169,38 @@ class EmployeeImportController extends Controller
         }
 
         return [$rows, $tenant];
+    }
+
+    /** Cargo del catálogo de la empresa con ese nombre; si no está, se agrega (queda disponible en Organización) */
+    private function positionId(Tenant $tenant, string $name): int
+    {
+        $position = Position::where('tenant_id', $tenant->id)->whereRaw('lower(trim(name)) = ?', [mb_strtolower($name)])->first();
+        if (! $position) {
+            $position = Position::create(['tenant_id' => $tenant->id, 'name' => $name, 'is_active' => true]);
+            app(\App\Modules\Core\Services\AuditLogger::class)->logCreated('position.created', $position, ['name' => $position->name]);
+        }
+
+        return $position->id;
+    }
+
+    /** Fecha de Excel (número de serie) o escrita día/mes/año; vacía = null, imposible = false */
+    private function birthDate(mixed $value): string|false|null
+    {
+        $value = trim((string) $value);
+        if ($value === '') {
+            return null;
+        }
+        if (is_numeric($value)) {
+            $date = CarbonImmutable::instance(ExcelDate::excelToDateTimeObject((float) $value));
+        } elseif (preg_match('#^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$#', $value, $m) && checkdate((int) $m[2], (int) $m[1], (int) $m[3])) {
+            $date = CarbonImmutable::create((int) $m[3], (int) $m[2], (int) $m[1]);
+        } elseif (preg_match('#^(\d{4})-(\d{2})-(\d{2})$#', $value, $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+            $date = CarbonImmutable::create((int) $m[1], (int) $m[2], (int) $m[3]);
+        } else {
+            return false;
+        }
+
+        return $date->year > 1900 && $date->isPast() ? $date->toDateString() : false;
     }
 
     /** "Ahorros", "CTE", "cuenta sueldo"… al tipo del legajo (savings, checking, payroll); lo desconocido queda vacío */

@@ -58,6 +58,40 @@ class EmployeeImportTest extends TestCase
         $this->assertContains($this->actingAs($old)->postJson('/employees/import/preview', ['file' => $this->csv($good)])->status(), [302, 403]); // sin acceso al panel
     }
 
+    /** Planilla real del cliente: empresa, RUC y mes arriba; fecha como número de Excel; CCI y cargos */
+    public function test_payroll_file_with_title_rows_birth_date_cci_and_positions(): void
+    {
+        $this->seedRoles();
+        $acme = $this->makeTenant('acme');
+        $otra = $this->makeTenant('otra');
+        $hr = $this->makeUser($acme, 'hr_manager');
+        $csv = fn (string $salary) => "ACME SAC,,,,,,,,,,\nRUC 20000000001,,,,,,,,,,\n,,,,,,,,,,\n1,2,,3,4,6,13,15,15,15,15\n"
+            . "COD,APELLIDOS,NOMBRES,DNI,FECHA NACIMIENTO,CARGO,RMV,BANCO,TIPO DE CUENTA,N° DE CUENTA,N° DE CUENTA INTERBANCARIA\n,,,,,,1130,,,,\n"
+            . "1,PRUEBA UNO,ROSA,41111111,30000,GERENTE,{$salary},BCP,AHORROS,310-1-0-90,002-19100123456780125\n"
+            . "2,PRUEBA DOS,LUIS,42222222,07/02/1990,MOZO,1230,BBVA ,AHORROS,0011-1,\n3,PRUEBA TRES,EVA,43333333,,mozo,1230,,,,\n";
+        $branch = $this->makeBranch($acme);
+        $branch2 = $this->makeBranch($otra);
+
+        $this->actingAs($hr)->postJson('/employees/import', ['file' => $this->csv($csv('4000')), 'branch_id' => $branch->id])->assertOk()->assertJsonPath('created', 3);
+        $rosa = User::where('document_number', '41111111')->sole();
+        $this->assertSame(['1982-02-18', '4000.00', 'GERENTE', '00219100123456780125'], [$rosa->birth_date->toDateString(), (string) $rosa->base_salary, $rosa->position, $rosa->profile->interbank_code]);
+        $this->assertTrue($rosa->must_change_password && \Illuminate\Support\Facades\Hash::check('41111111', $rosa->password));
+        $this->assertSame('1990-02-07', User::where('document_number', '42222222')->sole()->birth_date->toDateString());
+        $this->assertSame(['GERENTE', 'MOZO'], \App\Modules\Core\Models\Position::withoutGlobalScopes()->where('tenant_id', $acme->id)->orderBy('name')->pluck('name')->all());
+        $this->assertSame(0, User::where('tenant_id', $acme->id)->whereNotNull('document_number')->whereIn('document_number', ['41111111', '42222222', '43333333'])->whereNull('position_id')->count());
+
+        // La misma persona en otra empresa del grupo: registro aparte, con su sueldo
+        app(\App\Modules\Core\Services\TenantContext::class)->clear();
+        $this->actingAs($this->makeUser($otra, 'hr_manager'))->postJson('/employees/import', ['file' => $this->csv($csv('4500')), 'branch_id' => $branch2->id])->assertOk()->assertJsonPath('created', 3);
+        $both = User::withoutGlobalScopes()->where('document_number', '41111111')->orderBy('id')->get();
+        $this->assertSame(['4000.00', '4500.00'], $both->map(fn ($u) => (string) $u->base_salary)->all());
+        $this->assertSame(str_replace('@', '-2@', $both[0]->email), $both[1]->email);
+
+        // Fecha imposible o CCI incompleto: se avisa con su fila y no se crea nadie
+        $this->postJson('/employees/import/preview', ['file' => $this->csv("TITULO,,,\nDNI,COLABORADOR,NACIMIENTO,CCI\n44444444,RUIZ PEREZ ANA,31/02/1990,\n45555555,SOTO DIAZ LUIS,,123\n")])
+            ->assertStatus(422)->assertJsonPath('errors.file.0', fn ($m) => str_contains($m, 'Fila 3: la fecha') && str_contains($m, 'Fila 4: el CCI'));
+    }
+
     public function test_city_column_places_each_employee_in_that_city_branch_like_sisgere(): void
     {
         $this->seedRoles();

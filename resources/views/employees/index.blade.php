@@ -689,7 +689,8 @@ Estilos del Modal Dialog de Nuevo Colaborador
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body">
-                    <p class="small text-body-secondary">Columnas: DNI, Apellidos y Nombres (o Colaborador), Cargo, Correo, Teléfono, Dirección, Sueldo, Banco, Tipo de cuenta y N.º de cuenta.
+                    <p class="small text-body-secondary">Columnas: DNI, Apellidos y Nombres (o Colaborador), Fecha de nacimiento, Cargo, Correo, Teléfono, Dirección, Sueldo, Banco, Tipo de cuenta, N.º de cuenta y CCI.
+                        El archivo puede llevar títulos encima de los encabezados. Sin correo, el usuario es DNI@dominio y la clave inicial, su DNI.
                         Solo se dan de alta los DNI nuevos; nadie se da de baja. <a href="{{ route('employees.import.template') }}">Descargar plantilla</a></p>
                     <div class="row g-2">
                         <div class="col-md-7">
@@ -714,7 +715,7 @@ Estilos del Modal Dialog de Nuevo Colaborador
                             <span class="badge bg-warning-subtle text-warning-emphasis fs-6" id="impMissingCount"></span>
                         </div>
                         <div class="table-responsive" style="max-height: 240px">
-                            <table class="table table-sm small mb-0"><thead class="table-light"><tr><th>DNI</th><th>Apellidos y nombres</th><th>Cargo</th><th>Cuenta</th></tr></thead><tbody id="impNewRows"></tbody></table>
+                            <table class="table table-sm small mb-0"><thead class="table-light"><tr><th>DNI</th><th>Apellidos y nombres</th><th>Nacimiento</th><th>Cargo</th><th class="text-end">Sueldo</th><th>Cuenta</th></tr></thead><tbody id="impNewRows"></tbody></table>
                         </div>
                         <details class="small mt-2" id="impMissingBox"><summary>En el sistema y no en el archivo (solo para revisar)</summary><ul id="impMissingRows" class="mb-0"></ul></details>
                     </div>
@@ -900,7 +901,7 @@ document.addEventListener('DOMContentLoaded', function () {
             $('impNewCount').textContent = `${r.new.length} nuevo(s)`;
             $('impExistingCount').textContent = `${r.existing} ya registrado(s)`;
             $('impMissingCount').textContent = `${r.missing.length} no están en el archivo`;
-            $('impNewRows').innerHTML = r.new.map((n) => `<tr><td class="font-monospace">${esc(n.dni)}</td><td>${esc(n.last_name)}, ${esc(n.first_name)}</td><td>${esc(n.position || '—')}</td><td>${esc(n.bank_account_number ? `${n.bank_name || ''} ${n.bank_account_number}` : '—')}</td></tr>`).join('');
+            $('impNewRows').innerHTML = r.new.map((n) => `<tr><td class="font-monospace">${esc(n.dni)}</td><td>${esc(n.last_name)}, ${esc(n.first_name)}</td><td>${esc(n.birth_date ? n.birth_date.split('-').reverse().join('/') : '—')}</td><td>${esc(n.position || '—')}</td><td class="text-end">${esc(n.base_salary ?? '—')}</td><td>${esc(n.bank_account_number ? `${n.bank_name || ''} ${n.bank_account_number}` : '—')}</td></tr>`).join('');
             $('impMissingRows').innerHTML = r.missing.map((m) => `<li>${esc(m.name)} · ${esc(m.dni)}</li>`).join('');
             $('impMissingBox').classList.toggle('d-none', !r.missing.length);
             $('impResult').classList.remove('d-none');
