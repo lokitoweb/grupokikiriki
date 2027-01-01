@@ -441,34 +441,34 @@
                                 <div class="modal-section-card mb-0">
                                     <div class="modal-section-title">
                                         <i class="bi bi-person-badge"></i>
-                                        <span>Credenciales del Administrador Principal</span>
+                                        <span>Credenciales del Administrador Principal (opcional)</span>
                                     </div>
                                     <div class="alert alert-light border small text-secondary mb-3 d-flex align-items-center gap-2 rounded-3">
                                         <i class="bi bi-shield-check text-primary fs-5"></i>
-                                        <span>Se creará la cuenta del Administrador de la Empresa. Ingresará con la contraseña temporal y deberá actualizarla al iniciar sesión.</span>
+                                        <span>Si aún no lo tienes, déjalo vacío y regístralo después en Personal, con el rol Administrador. Si lo llenas, ingresará con la contraseña temporal y deberá actualizarla al iniciar sesión.</span>
                                     </div>
                                     <div class="row g-3">
                                         <div class="col-12 col-md-6">
                                             <label for="admin_first_name" class="form-label small fw-semibold text-secondary mb-1">
-                                                Nombres <span class="text-danger">*</span>
+                                                Nombres
                                             </label>
                                             <input type="text" id="admin_first_name" name="admin_first_name" maxlength="100" class="form-control" placeholder="Ej. Carlos">
                                         </div>
                                         <div class="col-12 col-md-6">
                                             <label for="admin_last_name" class="form-label small fw-semibold text-secondary mb-1">
-                                                Apellidos <span class="text-danger">*</span>
+                                                Apellidos
                                             </label>
                                             <input type="text" id="admin_last_name" name="admin_last_name" maxlength="100" class="form-control" placeholder="Ej. Pérez">
                                         </div>
                                         <div class="col-12 col-md-6">
                                             <label for="admin_email" class="form-label small fw-semibold text-secondary mb-1">
-                                                Correo Electrónico de Acceso <span class="text-danger">*</span>
+                                                Correo Electrónico de Acceso
                                             </label>
                                             <input type="email" id="admin_email" name="admin_email" class="form-control" placeholder="admin@empresa.com">
                                         </div>
                                         <div class="col-12 col-md-6">
                                             <label for="admin_password" class="form-label small fw-semibold text-secondary mb-1">
-                                                Contraseña Temporal <span class="text-danger">*</span>
+                                                Contraseña Temporal
                                             </label>
                                             <div class="input-group">
                                                 <input type="text" id="admin_password" name="admin_password" minlength="8" autocomplete="off" class="form-control font-monospace" placeholder="Temporal123">
@@ -584,17 +584,13 @@
         document.getElementById('companyFormMethod').value = '';
 
         document.getElementById('companyModalLabel').textContent = 'Nueva empresa';
-        document.getElementById('companyModalSublabel').textContent = 'Crea la empresa y su primer administrador para la plataforma.';
+        document.getElementById('companyModalSublabel').textContent = 'Crea la empresa y, si ya lo tienes, su primer administrador.';
         document.getElementById('companySubmitBtnText').textContent = 'Crear empresa';
         document.getElementById('companyModalHeaderIconEl').className = 'bi bi-plus-circle';
 
         {{-- Admin fields (Create mode) --}}
         document.getElementById('adminCreateFields').classList.remove('d-none');
         document.getElementById('adminEditList').classList.add('d-none');
-        document.getElementById('admin_first_name').required = true;
-        document.getElementById('admin_last_name').required = true;
-        document.getElementById('admin_email').required = true;
-        document.getElementById('admin_password').required = true;
 
         {{-- Branding --}}
         document.getElementById('logoPreviewImg').classList.add('d-none');
@@ -638,10 +634,6 @@
         {{-- Admin fields (Edit mode: list instead of create fields) --}}
         document.getElementById('adminCreateFields').classList.add('d-none');
         document.getElementById('adminEditList').classList.remove('d-none');
-        document.getElementById('admin_first_name').required = false;
-        document.getElementById('admin_last_name').required = false;
-        document.getElementById('admin_email').required = false;
-        document.getElementById('admin_password').required = false;
 
         {{-- Show loading state inside modal --}}
         document.getElementById('companyModalLoading').classList.remove('d-none');

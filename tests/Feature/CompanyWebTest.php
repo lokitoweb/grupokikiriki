@@ -125,4 +125,20 @@ class CompanyWebTest extends TestCase
         $this->get("/companies/{$acme->id}/edit")->assertForbidden();
         $this->get('/dashboard')->assertDontSee(route('companies.index'));
     }
+
+    /** Sin administrador: la empresa se crea igual; con datos a medias, se pide el resto */
+    public function test_company_can_be_created_without_an_administrator(): void
+    {
+        $this->seedRoles();
+        $none = ['admin_first_name' => '', 'admin_last_name' => '', 'admin_email' => '', 'admin_password' => ''];
+        $this->actingAs($this->makeUser(null, 'super_admin'));
+
+        $this->post('/companies', $this->payload(['admin_email' => 'a@b.pe'] + $none))->assertSessionHasErrors(['admin_first_name', 'admin_last_name', 'admin_password']);
+        $this->post('/companies', $this->payload($none))->assertSessionHasNoErrors()->assertRedirect(route('companies.index'));
+
+        $company = \App\Modules\Core\Models\Tenant::latest('id')->firstOrFail();
+        $this->assertSame(0, \App\Modules\Core\Models\User::withoutGlobalScopes()->where('tenant_id', $company->id)->count());
+        $this->get('/companies')->assertOk()->assertSee($company->company_name);
+        $this->get("/companies/{$company->id}/edit")->assertOk();
+    }
 }

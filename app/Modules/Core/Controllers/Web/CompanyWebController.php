@@ -113,10 +113,11 @@ class CompanyWebController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate(array_merge($this->rules(), [
-            'admin_first_name' => ['required', 'string', 'max:100'],
-            'admin_last_name'  => ['required', 'string', 'max:100'],
-            'admin_email'      => ['required', 'email', 'unique:users,email'],
-            'admin_password'   => ['required', 'string', 'min:8'],
+            // Opcional: sin él, el Super Admin maneja la empresa y luego registra a su administrador en Personal
+            'admin_first_name' => ['nullable', 'required_with:admin_last_name,admin_email,admin_password', 'string', 'max:100'],
+            'admin_last_name'  => ['nullable', 'required_with:admin_first_name,admin_email,admin_password', 'string', 'max:100'],
+            'admin_email'      => ['nullable', 'required_with:admin_first_name,admin_last_name,admin_password', 'email', 'unique:users,email'],
+            'admin_password'   => ['nullable', 'required_with:admin_first_name,admin_last_name,admin_email', 'string', 'min:8'],
         ]), [], $this->attributes());
 
         // La empresa nueva no es la elegida en el selector: su administrador
@@ -132,24 +133,28 @@ class CompanyWebController extends Controller
                 $tenant->update(['logo_path' => $request->file('logo')->store("logos/{$tenant->id}", 'public')]);
             }
 
-            User::create([
-                'tenant_id'            => $tenant->id,
-                'first_name'           => $validated['admin_first_name'],
-                'last_name'            => $validated['admin_last_name'],
-                'email'                => $validated['admin_email'],
-                'password'             => $validated['admin_password'],
-                'role'                 => Role::COMPANY_ADMIN,
-                'status'               => 'active',
-                'must_change_password' => true,
-            ]);
+            if (! empty($validated['admin_email'])) {
+                User::create([
+                    'tenant_id'            => $tenant->id,
+                    'first_name'           => $validated['admin_first_name'],
+                    'last_name'            => $validated['admin_last_name'],
+                    'email'                => $validated['admin_email'],
+                    'password'             => $validated['admin_password'],
+                    'role'                 => Role::COMPANY_ADMIN,
+                    'status'               => 'active',
+                    'must_change_password' => true,
+                ]);
+            }
 
             return $tenant;
         });
 
-        $this->audit->log('tenant.created', $tenant, ['admin_email' => $validated['admin_email']]);
+        $this->audit->log('tenant.created', $tenant, ['admin_email' => $validated['admin_email'] ?? null]);
 
         return redirect()->route('companies.index')
-            ->with('success', "Empresa {$tenant->company_name} creada. Su administrador ({$validated['admin_email']}) deberá cambiar la contraseña temporal al ingresar.");
+            ->with('success', empty($validated['admin_email'])
+                ? "Empresa {$tenant->company_name} creada sin administrador. Regístralo cuando lo tengas en Personal, con el rol Administrador."
+                : "Empresa {$tenant->company_name} creada. Su administrador ({$validated['admin_email']}) deberá cambiar la contraseña temporal al ingresar.");
     }
 
     public function edit(int $id): View|JsonResponse

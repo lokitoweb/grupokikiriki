@@ -148,25 +148,26 @@
 
             @if(! $isEdit)
                 <div class="card border-0">
-                    <div class="card-header fw-semibold">Primer administrador de la empresa</div>
+                    <div class="card-header fw-semibold">Primer administrador de la empresa (opcional)</div>
                     <div class="card-body">
+                        <p class="text-body-secondary small">Si aún no lo tienes, déjalo vacío: lo registras después en Personal, con el rol Administrador.</p>
                         <div class="row g-3 mb-3">
                             <div class="col-sm-6">
-                                <label for="admin_first_name" class="form-label">Nombres <span class="text-danger">*</span></label>
-                                <input type="text" id="admin_first_name" name="admin_first_name" value="{{ old('admin_first_name') }}" required maxlength="100" class="form-control @error('admin_first_name') is-invalid @enderror">
+                                <label for="admin_first_name" class="form-label">Nombres</label>
+                                <input type="text" id="admin_first_name" name="admin_first_name" value="{{ old('admin_first_name') }}" maxlength="100" class="form-control @error('admin_first_name') is-invalid @enderror">
                             </div>
                             <div class="col-sm-6">
-                                <label for="admin_last_name" class="form-label">Apellidos <span class="text-danger">*</span></label>
-                                <input type="text" id="admin_last_name" name="admin_last_name" value="{{ old('admin_last_name') }}" required maxlength="100" class="form-control @error('admin_last_name') is-invalid @enderror">
+                                <label for="admin_last_name" class="form-label">Apellidos</label>
+                                <input type="text" id="admin_last_name" name="admin_last_name" value="{{ old('admin_last_name') }}" maxlength="100" class="form-control @error('admin_last_name') is-invalid @enderror">
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label for="admin_email" class="form-label">Correo <span class="text-danger">*</span></label>
-                            <input type="email" id="admin_email" name="admin_email" value="{{ old('admin_email') }}" required class="form-control @error('admin_email') is-invalid @enderror">
+                            <label for="admin_email" class="form-label">Correo</label>
+                            <input type="email" id="admin_email" name="admin_email" value="{{ old('admin_email') }}" class="form-control @error('admin_email') is-invalid @enderror">
                         </div>
                         <div>
-                            <label for="admin_password" class="form-label">Contraseña temporal <span class="text-danger">*</span></label>
-                            <input type="text" id="admin_password" name="admin_password" required minlength="8" autocomplete="off" class="form-control @error('admin_password') is-invalid @enderror">
+                            <label for="admin_password" class="form-label">Contraseña temporal</label>
+                            <input type="text" id="admin_password" name="admin_password" minlength="8" autocomplete="off" class="form-control @error('admin_password') is-invalid @enderror">
                             <div class="form-text">Mínimo 8 caracteres. Se le pedirá cambiarla en su primer ingreso.</div>
                         </div>
                     </div>
