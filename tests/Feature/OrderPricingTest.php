@@ -174,7 +174,7 @@ class OrderPricingTest extends TestCase
         $this->assertSame('Pagos por compra de propiedades, planta y equipo', $r->fresh()->cash_flow_concept);
 
         $accountant = $this->makeUser($r->tenant, 'accountant');
-        $from = now(tenant_timezone())->subMonth()->format('Y-m');
+        $from = '2026-11'; // mes de la primera cuota de orderPayload: no depende del día en que corre
         $this->actingAs($accountant)->get("/cash-flow?by=flow&from={$from}")->assertOk()->assertInertia(fn ($p) => $p
             ->where('filters.by', 'flow')
             ->where('projected.0.concept', 'Actividades de inversión · Pagos por compra de propiedades, planta y equipo')
